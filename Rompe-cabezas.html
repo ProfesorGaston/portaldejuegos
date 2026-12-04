@@ -138,10 +138,29 @@
 
         /* ===== Mejoras visuales: estética gamer con luces de neón ===== */
         body{font-family:'Fredoka One','Segoe UI',sans-serif}
-        #game-container{background:radial-gradient(ellipse at 50% 0%,#3b2a8a 0%,#1a1440 55%,#0e0b24 100%);color:#fff}
-        #game-container::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.35;
-          background-image:linear-gradient(rgba(140,120,255,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(140,120,255,.25) 1px,transparent 1px);background-size:46px 46px;
-          -webkit-mask:linear-gradient(transparent 40%,#000);mask:linear-gradient(transparent 40%,#000)}
+        /* Fondo "arcade synthwave": cielo, sol rayado, montañas y piso de grilla que avanza.
+           Todo se anima solo con transform/opacity (lo mueve la placa de video, no frena la PC). */
+        #game-container{background:linear-gradient(#12062e 0%,#2a0b5c 38%,#6a1b7a 62%,#ff4f9a 74%,#1a0630 74.2%,#0c0320 100%);color:#fff;overflow:hidden}
+        .bg{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+        .estrellas{position:absolute;inset:0 0 30% 0;opacity:.8;background-image:radial-gradient(1.6px 1.6px at 10% 20%,#fff 50%,transparent 52%),radial-gradient(1.2px 1.2px at 30% 8%,#fff 50%,transparent 52%),radial-gradient(1.4px 1.4px at 55% 25%,#ffd6f5 50%,transparent 52%),radial-gradient(1.2px 1.2px at 75% 12%,#fff 50%,transparent 52%),radial-gradient(1.6px 1.6px at 90% 30%,#cfe9ff 50%,transparent 52%),radial-gradient(1px 1px at 45% 40%,#fff 50%,transparent 52%);background-size:520px 360px;animation:titila 4s ease-in-out infinite alternate}
+        @keyframes titila{to{opacity:.4}}
+        .sol{position:absolute;left:50%;top:38%;width:34vmin;height:34vmin;transform:translate(-50%,-50%);border-radius:50%;
+             background:linear-gradient(#fff36b 0%,#ffb13d 45%,#ff4f9a 100%);box-shadow:0 0 80px 20px rgba(255,90,170,.45);
+             -webkit-mask:linear-gradient(#000 0 52%,transparent 52% 56%,#000 56% 64%,transparent 64% 69%,#000 69% 76%,transparent 76% 82%,#000 82% 88%,transparent 88% 95%,#000 95%);
+                     mask:linear-gradient(#000 0 52%,transparent 52% 56%,#000 56% 64%,transparent 64% 69%,#000 69% 76%,transparent 76% 82%,#000 82% 88%,transparent 88% 95%,#000 95%)}
+        .monte{position:absolute;left:0;right:0;bottom:25.8%;height:22%}
+        .m1{background:#3b0f6b;clip-path:polygon(0 100%,0 55%,8% 30%,16% 62%,26% 18%,36% 58%,44% 40%,52% 70%,60% 28%,70% 60%,80% 22%,90% 55%,100% 35%,100% 100%)}
+        .m2{background:#1d0640;height:13%;clip-path:polygon(0 100%,0 40%,12% 70%,22% 30%,34% 75%,48% 45%,58% 80%,70% 35%,84% 72%,94% 42%,100% 60%,100% 100%)}
+        .piso{position:absolute;left:-50%;right:-50%;bottom:0;height:26%;perspective:260px;perspective-origin:50% 0%;overflow:hidden}
+        .grilla{position:absolute;left:0;right:0;top:0;height:300%;transform-origin:50% 0;transform:rotateX(62deg);
+                background-image:linear-gradient(rgba(255,79,154,.9) 2px,transparent 2px),linear-gradient(90deg,rgba(160,110,255,.85) 2px,transparent 2px);background-size:60px 60px;
+                animation:avanza 1.6s linear infinite}
+        @keyframes avanza{from{transform:rotateX(62deg) translateY(0)}to{transform:rotateX(62deg) translateY(60px)}}
+        .flota{position:absolute;bottom:-10%;font-size:5vmin;opacity:.22;animation:sube linear infinite;font-family:system-ui,'Segoe UI Emoji',sans-serif;filter:saturate(1.3)}
+        @keyframes sube{from{transform:translateY(0) rotate(0)}to{transform:translateY(-120vh) rotate(360deg)}}
+        #header,#grid-container{position:relative;z-index:2}
+        #header .stat-box,h1{backdrop-filter:none}
+        .stat-box{background:rgba(20,6,46,.72)!important}
         #header{position:relative;z-index:2}
         h1{color:#fff;font-size:2.4rem;font-weight:normal;text-shadow:0 0 18px rgba(162,155,254,.9),0 3px 0 #4b3bc4}
         .stat-box{background:rgba(255,255,255,.1);border:2px solid rgba(162,155,254,.55);color:#fff;font-weight:normal;font-size:1.4rem;box-shadow:0 0 14px rgba(108,92,231,.35)}
@@ -158,7 +177,7 @@
         #overlay{background:rgba(14,11,36,.92)}
         #overlay h2{color:#fff}
         #overlay p{color:#cfc9ff}
-        #credits{color:#a9a3d9!important}
+        #credits{color:#ffc6e6!important;z-index:3}
         /* Créditos Abajo a la Derecha */
         #credits {
             position: absolute;
@@ -174,6 +193,7 @@
 <body>
 
 <div id="game-container">
+    <div class="bg"><div class="estrellas"></div><div class="sol"></div><div class="monte m1"></div><div class="monte m2"></div><div class="piso"><div class="grilla"></div></div><span class="flota" style="left:4%;animation-duration:26s;animation-delay:-3s">🎮</span><span class="flota" style="left:14%;animation-duration:32s;animation-delay:-18s">👾</span><span class="flota" style="left:26%;animation-duration:28s;animation-delay:-9s">⭐</span><span class="flota" style="left:70%;animation-duration:30s;animation-delay:-2s">🕹️</span><span class="flota" style="left:82%;animation-duration:24s;animation-delay:-14s">💎</span><span class="flota" style="left:92%;animation-duration:34s;animation-delay:-22s">🏆</span><span class="flota" style="left:40%;animation-duration:36s;animation-delay:-27s">🍄</span><span class="flota" style="left:58%;animation-duration:29s;animation-delay:-6s">🪙</span></div>
     <div id="header">
         <div id="level-indicator" class="stat-box">Nivel 1</div>
         <h1>🎮 Memoria Gamer</h1>

@@ -2,548 +2,261 @@
 <html lang="es">
 <head>
 <script src="lib/rendimiento.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Armando el Cuerpo - Prof. Gastón</title>
-    <style>
-        @import url('fuentes/fuentes.css');
-
-        :root {
-            --bg-body: #a29bfe;
-            --bg-app: #f7f1e3;
-            --slot-bg: rgba(0,0,0,0.08);
-            --skin: #ffeaa7;
-            --shirt: #ff7675;
-            --pants: #0984e3;
-            --shoes: #2d3436;
-        }
-
-        body {
-            background-color: var(--bg-body);
-            background-image: radial-gradient(#6c5ce7 20%, transparent 20%),
-                              radial-gradient(#6c5ce7 20%, transparent 20%);
-            background-size: 40px 40px;
-            background-position: 0 0, 20px 20px;
-            font-family: 'Open Sans', sans-serif;
-            margin: 0; height: 100vh;
-            display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            overflow: hidden; user-select: none; touch-action: none;
-        }
-
-        #game-app {
-            position: relative;
-            width: 360px;
-            height: 720px; 
-            background: var(--bg-app);
-            border-radius: 35px;
-            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
-            display: flex; flex-direction: column;
-            overflow: hidden;
-            border: 8px solid #2d3436;
-        }
-
-        header {
-            padding: 15px; text-align: center;
-            background: white; 
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-            z-index: 10; flex-shrink: 0; cursor: pointer;
-        }
-        h1 { font-family: 'Fredoka One'; margin: 0; font-size: 1.4rem; color: #2d3436; }
-        .level-badge { 
-            background: #fdcb6e; padding: 4px 15px; 
-            border-radius: 15px; font-size: 0.85rem; margin-top: 5px; 
-            display: inline-block; font-weight: bold; color: #2d3436;
-        }
-
-        /* MENU OCULTO */
-        #debug-menu {
-            position: absolute; top: 75px; right: 10px;
-            background: rgba(45, 52, 54, 0.95); padding: 10px; border-radius: 10px;
-            z-index: 5000; display: none; flex-direction: column; gap: 8px;
-        }
-        .btn-debug {
-            background: #00cec9; border: none; color: white; padding: 8px 12px;
-            border-radius: 5px; font-weight: bold; font-size: 0.8rem; cursor: pointer;
-        }
-
-        #play-area {
-            flex: 1; position: relative;
-            background: linear-gradient(180deg, #ffffff 0%, #dfe6e9 100%);
-            overflow: hidden; 
-        }
-
-        #silhouette-board {
-            position: absolute;
-            top: 68%; left: 50%; 
-            transform: translate(-50%, -50%);
-            width: 300px; height: 500px;
-        }
-
-        .slot {
-            position: absolute;
-            background: var(--slot-bg);
-            border: 2px dashed #b2bec3;
-            border-radius: 10px;
-            box-sizing: border-box;
-        }
-        .slot.highlight {
-            background: #fdcb6e; border-color: #e17055; transform: scale(1.1); opacity: 0.8;
-        }
-        .slot.small-slot { border-width: 1px; border-style: solid; border-color: rgba(0,0,0,0.2); }
-
-        .piece {
-            position: absolute;
-            cursor: grab;
-            filter: drop-shadow(0 3px 3px rgba(0,0,0,0.2));
-            z-index: 100;
-            touch-action: none;
-            display: flex; justify-content: center; align-items: center;
-        }
-        .piece:active { cursor: grabbing; z-index: 1000; }
-        .piece.placed { cursor: default; pointer-events: none; filter: none; }
-
-        /* --- ARTE CSS --- */
-        .p-torso { width: 90px; height: 110px; background: var(--shirt); border-radius: 20px 20px 10px 10px; }
-        .p-torso::before { content: '★'; color: white; font-size: 40px; opacity: 0.8; }
-        
-        .p-head { width: 80px; height: 85px; background: var(--skin); border-radius: 40px; }
-        .p-head::before { content: ''; position: absolute; top: -5px; left: 0; width: 100%; height: 30px; background: #636e72; border-radius: 40px 40px 0 0; }
-
-        .p-eye { width: 14px; height: 14px; background: #2d3436; border-radius: 50%; border: 2px solid white; }
-        .p-nose { width: 10px; height: 14px; background: #e17055; border-radius: 4px; opacity: 0.6; }
-        .p-mouth { width: 22px; height: 10px; border-bottom: 3px solid #d63031; border-radius: 0 0 10px 10px; background: white; }
-        .p-ear { width: 14px; height: 20px; background: var(--skin); border-radius: 6px; border: 1px solid rgba(0,0,0,0.1); }
-
-        .p-arm-basic { width: 26px; height: 75px; background: var(--skin); border-radius: 13px; }
-        .p-arm-basic.sleeve { background: linear-gradient(to bottom, var(--shirt) 40%, var(--skin) 40%); }
-        .p-leg-basic { width: 32px; height: 85px; background: var(--pants); border-radius: 10px; }
-        
-        .p-foot { width: 36px; height: 18px; background: var(--skin); border-radius: 10px 20px 5px 10px; border-right: 4px solid rgba(0,0,0,0.1); }
-        .p-foot::before { content: '||||'; font-size: 8px; color: rgba(0,0,0,0.2); position: absolute; right: 4px; top: 4px; }
-        
-        /* MANOS (Dedos abajo) */
-        .p-hand {
-            width: 28px; height: 26px; background: var(--skin); border-radius: 6px; position: relative;
-        }
-        /* Dedos */
-        .p-hand::after {
-            content: ''; position: absolute; bottom: -8px; left: 4px; width: 6px; height: 10px; 
-            background: var(--skin); border-radius: 3px;
-            box-shadow: 7px 0 0 var(--skin), 14px 0 0 var(--skin);
-        }
-        /* Pulgar */
-        .p-hand::before {
-            content: ''; position: absolute; top: 2px; left: -4px; width: 8px; height: 16px;
-            background: var(--skin); border-radius: 8px; transform: rotate(30deg);
-        }
-
-        #tray {
-            height: 120px; background: white; box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
-            display: flex; align-items: center; justify-content: center;
-            gap: 15px; padding: 0 10px; z-index: 20; flex-shrink: 0;
-        }
-
-        .modal-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(45, 52, 54, 0.95); z-index: 2000;
-            display: none; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center; border-radius: 25px;
-        }
-        .btn-game {
-            margin-top: 20px; padding: 12px 40px;
-            font-size: 1.3rem; background: #00cec9; border: none;
-            color: white; border-radius: 50px; font-family: 'Fredoka One'; cursor: pointer;
-            box-shadow: 0 5px 0 #00b894;
-        }
-
-        .watermark { 
-            position: fixed; bottom: 10px; right: 15px; 
-            color: rgba(255,255,255,0.4); font-family: 'Fredoka One'; 
-            pointer-events: none; font-size: 0.9rem;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Armando el Cuerpo - Prof. Gastón</title>
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<style>
+/* =====================================================================
+   ARMANDO EL CUERPO — rediseño
+   Personaje ilustrado (SVG), partes con NOMBRE y voz, silueta guía,
+   ocupa toda la pantalla y el personaje festeja al completarlo.
+   ===================================================================== */
+:root{--u:min(1vw,1.7vh);--ink:#2b2d42}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Fredoka One','Trebuchet MS',sans-serif;color:var(--ink);touch-action:none}
+body{background:radial-gradient(circle at 30% 20%,#fff6c9 0,#ffe08a 18%,transparent 19%),linear-gradient(#8fd3ff,#cdeeff 55%,#9be07a 55.2%,#6cc35a)}
+.nube{position:fixed;height:7vmin;width:20vmin;background:#fff;border-radius:99px;opacity:.9;animation:nube linear infinite;z-index:0}
+.nube::before{content:"";position:absolute;width:9vmin;height:9vmin;border-radius:50%;background:#fff;left:3vmin;top:-4.5vmin}
+@keyframes nube{from{transform:translateX(-25vmin)}to{transform:translateX(125vw)}}
+.arbusto{position:fixed;bottom:40vh;font-size:12vmin;z-index:0;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+#app{position:relative;z-index:1;height:100vh;overflow:hidden;display:grid;grid-template-columns:auto minmax(240px,32vw);gap:3vw;align-items:center;justify-content:center;padding:2vh 3vw}
+/* ---- tablero ---- */
+#escenario{position:relative;background:rgba(255,255,255,.88);border-radius:calc(var(--u)*4);border:calc(var(--u)*.7) solid #fff;
+  box-shadow:0 calc(var(--u)*1.2) 0 rgba(0,0,0,.08),0 calc(var(--u)*3) calc(var(--u)*6) rgba(0,60,0,.2);padding:calc(var(--u)*1.4)}
+#marco{position:relative}
+#board{position:absolute;left:0;top:0;width:300px;height:420px;transform-origin:0 0}
+.slot{position:absolute;border-radius:12px;transition:background .15s,box-shadow .15s}
+.slot.cerca{background:rgba(255,200,60,.45);box-shadow:0 0 0 3px #ffb703}
+.pieza{position:absolute;cursor:grab;touch-action:none}
+.pieza svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pieza.puesta{cursor:default;animation:encaja .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes encaja{40%{transform:scale(1.15)}}
+.pieza.arrastra{position:fixed;z-index:1000;cursor:grabbing;filter:drop-shadow(0 10px 10px rgba(0,0,0,.3))}
+#board.baila{animation:baila .7s ease-in-out 3}
+@keyframes baila{25%{transform:var(--esc) rotate(-4deg) translateY(-8px)}75%{transform:var(--esc) rotate(4deg) translateY(-8px)}}
+.etiqueta{position:absolute;z-index:40;background:#2b2d42;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;white-space:nowrap;transform:translate(-50%,-140%);animation:etq 1.6s forwards;pointer-events:none}
+@keyframes etq{0%{opacity:0;transform:translate(-50%,-90%)}15%{opacity:1;transform:translate(-50%,-140%)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-170%)}}
+/* ---- panel derecho ---- */
+#panel{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);align-items:stretch}
+h1{margin:0;text-align:center;font-weight:normal;font-size:calc(var(--u)*3.4);white-space:nowrap;color:#fff;text-shadow:0 calc(var(--u)*.45) 0 #2f8f3f,0 calc(var(--u)*1) calc(var(--u)*2) rgba(0,0,0,.18)}
+.nivel{display:flex;justify-content:center;gap:calc(var(--u)*.8)}
+.nivel span{background:#fff;border-radius:999px;padding:calc(var(--u)*.4) calc(var(--u)*1.4);font-size:calc(var(--u)*1.8);color:#6b7280;border:calc(var(--u)*.35) solid #e5e7eb}
+.nivel span.on{background:#ffb703;color:#4a3000;border-color:#ffb703}
+.titulo{text-align:center;font-size:calc(var(--u)*2.1);color:#1f5a2a;background:rgba(255,255,255,.8);border-radius:999px;padding:calc(var(--u)*.5)}
+#bandeja{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.4);background:rgba(255,255,255,.9);border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.6);border:calc(var(--u)*.6) solid #fff;box-shadow:0 calc(var(--u)*1) 0 rgba(0,0,0,.08)}
+.casilla{height:calc(var(--u)*13);background:linear-gradient(#f7fbff,#e9f2fb);border-radius:calc(var(--u)*2);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border:calc(var(--u)*.35) dashed #c9d9ea}
+.casilla .nom{position:absolute;bottom:calc(var(--u)*.5);font-size:calc(var(--u)*1.7);color:#3b5b7a}
+.casilla .pieza{position:relative}
+.quedan{text-align:center;font-size:calc(var(--u)*1.9);color:#1f5a2a}
+.ov{position:fixed;inset:0;z-index:2000;background:rgba(20,60,30,.45);display:none;align-items:center;justify-content:center}
+.ov.on{display:flex}
+.box{background:#fff;border-radius:calc(var(--u)*4);padding:calc(var(--u)*3) calc(var(--u)*6);text-align:center;animation:pop .4s cubic-bezier(.2,1.5,.4,1);max-width:90vw}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.box .e{font-size:calc(var(--u)*10);font-family:system-ui,'Segoe UI Emoji',sans-serif}
+.box h2{margin:0;font-weight:normal;font-size:calc(var(--u)*4.4);color:#2f8f3f}
+.box p{font-size:calc(var(--u)*2.3);color:#4b5563;margin:calc(var(--u)*1) 0 calc(var(--u)*2.2)}
+.btn{font:inherit;font-size:calc(var(--u)*3);color:#fff;background:linear-gradient(#5fd068,#2f9e44);border:0;border-radius:999px;padding:calc(var(--u)*1) calc(var(--u)*4.4);cursor:pointer;box-shadow:0 calc(var(--u)*.8) 0 #1f6e2e}
+.btn:active{transform:translateY(4px)}
+.confe{position:fixed;top:-6vh;z-index:2100;font-size:4vmin;pointer-events:none;animation:fall linear forwards;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+#credits{position:fixed;right:1.4vw;bottom:1vh;z-index:3;color:#fff;font-size:calc(var(--u)*1.5);text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none}
+@media (max-aspect-ratio:1/1){#app{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
+<div class="nube" style="top:8vh;animation-duration:80s;animation-delay:-30s"></div>
+<div class="nube" style="top:20vh;animation-duration:110s;animation-delay:-70s"></div>
+<div class="arbusto" style="left:2vw">🌳</div><div class="arbusto" style="right:2vw;font-size:9vmin">🌷</div>
 
-    <div class="watermark">Creado por el Prof. Gastón</div>
-
-    <div id="game-app">
-        <header id="app-header">
-            <h1>🧩 El Cuerpo Humano</h1>
-            <span class="level-badge" id="level-display">Nivel 1</span>
-        </header>
-
-        <div id="debug-menu">
-            <button class="btn-debug" onclick="jumpToLevel(0)">Nivel 1 (Básico)</button>
-            <button class="btn-debug" onclick="jumpToLevel(1)">Nivel 2 (Rostro)</button>
-            <button class="btn-debug" onclick="jumpToLevel(2)">Nivel 3 (Manos)</button>
-        </div>
-
-        <div id="play-area">
-            <div id="silhouette-board"></div>
-        </div>
-
-        <div id="tray"></div>
-
-        <div id="win-modal" class="modal-overlay">
-            <div style="font-size: 4rem;">🎉</div>
-            <h2 id="win-msg">¡Excelente!</h2>
-            <button class="btn-game" onclick="nextLevel()">Siguiente</button>
-        </div>
-    </div>
+<div id="app">
+  <div id="escenario"><div id="marco"><div id="board"></div></div></div>
+  <div id="panel">
+    <h1>🧩 Armando el Cuerpo</h1>
+    <div class="nivel" id="niv"><span class="on">1</span><span>2</span><span>3</span></div>
+    <div class="titulo" id="tit">Cabeza, tronco y extremidades</div>
+    <div id="bandeja"></div>
+    <div class="quedan" id="quedan"></div>
+  </div>
+</div>
+<div id="credits">Creado por el Prof. Gastón</div>
+<div class="ov" id="win"><div class="box"><div class="e" id="winE">🎉</div><h2 id="winT">¡Muy bien!</h2><p id="winP"></p><button class="btn" id="winB">Siguiente</button></div></div>
 
 <script>
-    // --- Lógica del Menú Secreto ---
-    let tapCount = 0;
-    let tapTimer = null;
-    document.getElementById('app-header').addEventListener('click', () => {
-        tapCount++; clearTimeout(tapTimer);
-        tapTimer = setTimeout(() => { tapCount = 0; }, 800);
-        if (tapCount === 3) {
-            const menu = document.getElementById('debug-menu');
-            menu.style.display = (menu.style.display === 'flex') ? 'none' : 'flex';
-            tapCount = 0;
-        }
-    });
-    function jumpToLevel(lvlIndex) {
-        document.getElementById('debug-menu').style.display = 'none';
-        document.getElementById('win-modal').style.display = 'none';
-        currentLvl = lvlIndex; initLevel();
-    }
+"use strict";
+/* ------------------------- colores del personaje ------------------------- */
+const C = { piel: '#ffd2a8', pielS: '#f0b483', pelo: '#5b3a24', remera: '#ff6b6b', remeraS: '#e04848', jean: '#3d7be0', jeanS: '#2b5cb0', zapa: '#ffb703', zapaS: '#e08a00', linea: '#5a3b2a' };
+const ST = 'stroke="' + C.linea + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+/* Dibujos de cada parte (SVG). w,h = tamaño en el tablero de 300x420 */
+const ARTE = {
+  cabeza: (cara) => ({ w: 100, h: 104, svg: `<svg viewBox="0 0 100 104">
+    <ellipse cx="50" cy="56" rx="44" ry="45" fill="${C.piel}" ${ST}/>
+    <path d="M8 50 C6 16 30 4 52 6 C78 6 96 22 92 52 C84 34 70 28 58 30 C50 20 36 22 28 32 C20 30 12 38 8 50 Z" fill="${C.pelo}" ${ST}/>
+    <path d="M30 14 C40 8 56 8 66 12" stroke="#ffffff55" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="22" cy="74" rx="8" ry="5" fill="#ff8fa3" opacity=".55"/><ellipse cx="78" cy="74" rx="8" ry="5" fill="#ff8fa3" opacity=".55"/>
+    ${cara ? `<ellipse cx="34" cy="60" rx="6" ry="7.5" fill="#2b2d42"/><ellipse cx="66" cy="60" rx="6" ry="7.5" fill="#2b2d42"/><circle cx="36" cy="57" r="2.2" fill="#fff"/><circle cx="68" cy="57" r="2.2" fill="#fff"/>
+      <path d="M46 72 Q50 77 54 72" fill="none" ${ST}/><path d="M36 84 Q50 96 64 84" fill="#fff" ${ST}/>` : ''}
+  </svg>` }),
+  tronco: () => ({ w: 112, h: 124, svg: `<svg viewBox="0 0 112 124">
+    <path d="M14 18 C24 8 40 4 56 4 C72 4 88 8 98 18 L106 116 C90 122 22 122 6 116 Z" fill="${C.remera}" ${ST}/>
+    <path d="M40 6 Q56 22 72 6" fill="${C.piel}" ${ST}/>
+    <path d="M56 46 l7 14 15 2 -11 10 3 15 -14 -7 -14 7 3 -15 -11 -10 15 -2 z" fill="#fff3b0" stroke="#e8b400" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M10 96 L102 96" stroke="${C.remeraS}" stroke-width="4"/><path d="M18 22 L22 100" stroke="#ffffff40" stroke-width="6" stroke-linecap="round"/>
+  </svg>` }),
+  brazo: (mano, izq) => ({ w: 36, h: mano ? 128 : 100, svg: `<svg viewBox="0 0 36 ${mano ? 128 : 100}" ${izq ? 'style="transform:scaleX(-1)"' : ''}>
+    <path d="M8 4 C20 0 32 6 32 20 L30 44 L6 44 L4 18 C4 10 6 6 8 4 Z" fill="${C.remera}" ${ST}/>
+    <rect x="8" y="42" width="20" height="56" rx="10" fill="${C.piel}" ${ST}/>
+    <path d="M6 44 L30 44" stroke="${C.remeraS}" stroke-width="4"/>
+    ${mano ? `<path d="M6 98 C4 112 8 124 18 124 C28 124 32 112 30 98 Z" fill="${C.piel}" ${ST}/><path d="M12 112 L12 120 M18 113 L18 122 M24 112 L24 120" stroke="${C.pielS}" stroke-width="2" stroke-linecap="round"/>` : ''}
+  </svg>` }),
+  mano: (izq) => ({ w: 40, h: 38, svg: `<svg viewBox="0 0 40 38" ${izq ? 'style="transform:scaleX(-1)"' : ''}>
+    <path d="M8 4 L32 4 L32 22 C32 32 26 36 20 36 C12 36 8 30 8 22 Z" fill="${C.piel}" ${ST}/>
+    <path d="M8 10 C2 10 0 18 6 22" fill="${C.piel}" ${ST}/>
+    <path d="M14 22 L14 33 M20 23 L20 35 M26 22 L26 33" stroke="${C.pielS}" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>` }),
+  pierna: () => ({ w: 42, h: 118, svg: `<svg viewBox="0 0 42 118">
+    <path d="M4 4 L38 4 L36 114 L6 114 Z" fill="${C.jean}" ${ST}/>
+    <path d="M10 10 L10 108" stroke="#ffffff35" stroke-width="5" stroke-linecap="round"/><path d="M4 100 L38 100" stroke="${C.jeanS}" stroke-width="3" stroke-dasharray="4 3"/>
+  </svg>` }),
+  pie: (izq) => ({ w: 54, h: 30, svg: `<svg viewBox="0 0 54 30" ${izq ? 'style="transform:scaleX(-1)"' : ''}>
+    <path d="M4 22 C4 8 12 4 22 4 L28 4 C40 6 50 12 50 22 L50 26 L4 26 Z" fill="${C.zapa}" ${ST}/>
+    <path d="M4 24 L50 24" stroke="${C.zapaS}" stroke-width="5"/><circle cx="20" cy="12" r="2" fill="${C.linea}"/><circle cx="27" cy="11" r="2" fill="${C.linea}"/>
+  </svg>` }),
+  ojo: () => ({ w: 18, h: 22, svg: `<svg viewBox="0 0 18 22"><ellipse cx="9" cy="11" rx="7" ry="9" fill="#2b2d42"/><circle cx="11.5" cy="7" r="2.8" fill="#fff"/></svg>` }),
+  nariz: () => ({ w: 18, h: 14, svg: `<svg viewBox="0 0 18 14"><path d="M3 4 Q9 13 15 4" fill="none" stroke="${C.linea}" stroke-width="2.6" stroke-linecap="round"/></svg>` }),
+  boca: () => ({ w: 34, h: 20, svg: `<svg viewBox="0 0 34 20"><path d="M3 3 Q17 22 31 3 Z" fill="#c2384f" ${ST}/><path d="M8 5 L26 5" stroke="#fff" stroke-width="3"/><ellipse cx="17" cy="13" rx="5" ry="2.6" fill="#ff8fa3"/></svg>` }),
+  oreja: (izq) => ({ w: 18, h: 28, svg: `<svg viewBox="0 0 18 28" ${izq ? 'style="transform:scaleX(-1)"' : ''}><path d="M4 4 C14 2 16 10 15 15 C14 22 10 26 4 24 Z" fill="${C.piel}" ${ST}/><path d="M7 9 C11 9 12 14 9 18" fill="none" stroke="${C.pielS}" stroke-width="2"/></svg>` })
+};
+/* ------------------------- niveles ------------------------- */
+function base(manoEnBrazo, cara){ return [
+  { id: 'tronco', nom: 'Tronco', art: ARTE.tronco(), x: 94, y: 136 },
+  { id: 'cabeza', nom: 'Cabeza', art: ARTE.cabeza(cara), x: 100, y: 36 },
+  { id: 'brazoI', nom: 'Brazo', art: ARTE.brazo(manoEnBrazo, true), x: 64, y: 140 },
+  { id: 'brazoD', nom: 'Brazo', art: ARTE.brazo(manoEnBrazo, false), x: 200, y: 140 },
+  { id: 'piernaI', nom: 'Pierna', art: ARTE.pierna(), x: 108, y: 252 },
+  { id: 'piernaD', nom: 'Pierna', art: ARTE.pierna(), x: 150, y: 252 },
+  { id: 'pieI', nom: 'Pie', art: ARTE.pie(true), x: 92, y: 362 },
+  { id: 'pieD', nom: 'Pie', art: ARTE.pie(false), x: 154, y: 362 }]; }
+const CARA = [
+  { id: 'ojoI', nom: 'Ojo', art: ARTE.ojo(), x: 125, y: 87 }, { id: 'ojoD', nom: 'Ojo', art: ARTE.ojo(), x: 157, y: 87 },
+  { id: 'nariz', nom: 'Nariz', art: ARTE.nariz(), x: 141, y: 106 }, { id: 'boca', nom: 'Boca', art: ARTE.boca(), x: 133, y: 118 },
+  { id: 'orejaI', nom: 'Oreja', art: ARTE.oreja(true), x: 86, y: 80 }, { id: 'orejaD', nom: 'Oreja', art: ARTE.oreja(false), x: 196, y: 80 }];
+const NIVELES = [
+  { nombre: 'Cabeza, tronco y extremidades', partes: base(true, true) },
+  { nombre: 'La cara y los sentidos', partes: base(true, false).concat(CARA) },
+  { nombre: 'Las manos', partes: base(false, false).concat(CARA, [
+      { id: 'manoI', nom: 'Mano', art: ARTE.mano(true), x: 62, y: 238 }, { id: 'manoD', nom: 'Mano', art: ARTE.mano(false), x: 198, y: 238 }]) }];
+/* Orden de capas: el tronco tapa el borde de brazos/piernas, la cara va arriba de la cabeza */
+const CAPA = { brazoI: 3, brazoD: 3, manoI: 4, manoD: 4, piernaI: 2, piernaD: 2, pieI: 3, pieD: 3, tronco: 6, orejaI: 6, orejaD: 6, cabeza: 8, ojoI: 10, ojoD: 10, nariz: 10, boca: 10 };
 
-    // --- Definición de Niveles ---
-    const levels = [
-        {
-            id: 1, name: "Tronco y Extremidades",
-            parts: [
-                { id: 'torso', type: 'p-torso', x: 105, y: 140, z: 10 },
-                { id: 'head', type: 'p-head', x: 110, y: 60, z: 10 },
-                { id: 'armL', type: 'p-arm-basic sleeve', x: 70, y: 145, z: 5 },
-                { id: 'armR', type: 'p-arm-basic sleeve', x: 200, y: 145, z: 5 },
-                { id: 'legL', type: 'p-leg-basic', x: 110, y: 245, z: 5 },
-                { id: 'legR', type: 'p-leg-basic', x: 155, y: 245, z: 5 },
-                { id: 'footL', type: 'p-foot flip-x', x: 108, y: 330, z: 4 }, 
-                { id: 'footR', type: 'p-foot', x: 153, y: 330, z: 4 }
-            ]
-        },
-        {
-            id: 2, name: "Rostro y Sentidos",
-            parts: [
-                { id: 'torso', type: 'p-torso', x: 105, y: 140, z: 10 },
-                { id: 'head', type: 'p-head', x: 110, y: 60, z: 10 },
-                { id: 'armL', type: 'p-arm-basic sleeve', x: 70, y: 145, z: 5 },
-                { id: 'armR', type: 'p-arm-basic sleeve', x: 200, y: 145, z: 5 },
-                { id: 'legL', type: 'p-leg-basic', x: 110, y: 245, z: 5 },
-                { id: 'legR', type: 'p-leg-basic', x: 155, y: 245, z: 5 },
-                { id: 'footL', type: 'p-foot flip-x', x: 108, y: 330, z: 4 },
-                { id: 'footR', type: 'p-foot', x: 153, y: 330, z: 4 },
-                { id: 'eyeL', type: 'p-eye', x: 125, y: 95, z: 20 },
-                { id: 'eyeR', type: 'p-eye', x: 160, y: 95, z: 20 },
-                { id: 'nose', type: 'p-nose', x: 145, y: 110, z: 20 },
-                { id: 'mouth', type: 'p-mouth', x: 140, y: 125, z: 20 },
-                { id: 'earL', type: 'p-ear', x: 100, y: 95, z: 4 },
-                { id: 'earR', type: 'p-ear', x: 188, y: 95, z: 4 }
-            ]
-        },
-        {
-            id: 3, name: "Manos y Dedos",
-            parts: [
-                { id: 'torso', type: 'p-torso', x: 105, y: 140, z: 10 },
-                { id: 'head', type: 'p-head', x: 110, y: 60, z: 10 },
-                { id: 'armL', type: 'p-arm-basic sleeve', x: 70, y: 145, z: 5 },
-                { id: 'armR', type: 'p-arm-basic sleeve', x: 200, y: 145, z: 5 },
-                { id: 'legL', type: 'p-leg-basic', x: 110, y: 245, z: 5 },
-                { id: 'legR', type: 'p-leg-basic', x: 155, y: 245, z: 5 },
-                { id: 'footL', type: 'p-foot flip-x', x: 108, y: 330, z: 4 },
-                { id: 'footR', type: 'p-foot', x: 153, y: 330, z: 4 },
-                { id: 'eyeL', type: 'p-eye', x: 125, y: 95, z: 20 },
-                { id: 'eyeR', type: 'p-eye', x: 160, y: 95, z: 20 },
-                { id: 'nose', type: 'p-nose', x: 145, y: 110, z: 20 },
-                { id: 'mouth', type: 'p-mouth', x: 140, y: 125, z: 20 },
-                { id: 'earL', type: 'p-ear', x: 100, y: 95, z: 4 },
-                { id: 'earR', type: 'p-ear', x: 188, y: 95, z: 4 },
-                // MANOS CON AJUSTE FINAL
-                { id: 'handL', type: 'p-hand flip-x', x: 68, y: 223, z: 15 }, 
-                { id: 'handR', type: 'p-hand', x: 200, y: 190, z: 15 } // Subida 3px (193 -> 190)
-            ]
-        }
-    ];
+const $ = id => document.getElementById(id);
+const board = $('board'), bandeja = $('bandeja');
+let nivel = 0, S = 1, reserva = [], quedan = 0, AC = null, arr = null;
 
-    let currentLvl = 0;
-    let piecesLeft = 0;
-    let reservePieces = []; 
-    const MAX_ON_TRAY = 4;
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+/* ------------------------- sonido y voz ------------------------- */
+function tono(f, d, tipo, v, del){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+  const t = AC.currentTime + (del || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = tipo || 'triangle'; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(v || .1, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); }catch(e){} }
+const SFX = { agarra: () => tono(520, .06, 'sine', .06), encaja: () => { tono(660, .08); tono(990, .12, 'triangle', .1, .06); }, vuelve: () => tono(220, .15, 'sine', .06), gana: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tono(f, .2, 'triangle', .1, i * .1)) };
+function hablar(t){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-AR'; u.rate = .95; speechSynthesis.speak(u); }catch(e){} }
 
-    function playSound(type) {
-        if(audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        const now = audioCtx.currentTime;
+/* ------------------------- escala del tablero ------------------------- */
+function escalar(){
+  const alto = innerHeight * .9 - 40, ancho = innerWidth * .5;
+  S = Math.max(.7, Math.min(alto / 420, ancho / 300));
+  $('marco').style.width = 300 * S + 'px'; $('marco').style.height = 420 * S + 'px';
+  board.style.setProperty('--esc', 'scale(' + S + ')'); board.style.transform = 'scale(' + S + ')';
+}
+addEventListener('resize', escalar);
 
-        if (type === 'snap') {
-            osc.frequency.setValueAtTime(500, now);
-            osc.frequency.exponentialRampToValueAtTime(1000, now + 0.1);
-            gain.gain.setValueAtTime(0.3, now);
-            gain.gain.linearRampToValueAtTime(0, now + 0.1);
-            osc.start(); osc.stop(now + 0.15);
-        } else if (type === 'win') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(300, now);
-            osc.frequency.linearRampToValueAtTime(600, now + 0.2);
-            osc.frequency.linearRampToValueAtTime(900, now + 0.4);
-            gain.gain.setValueAtTime(0.3, now);
-            gain.gain.linearRampToValueAtTime(0, now + 0.8);
-            osc.start(); osc.stop(now + 0.8);
-        } else if (type === 'pop') {
-            osc.frequency.setValueAtTime(800, now);
-            gain.gain.setValueAtTime(0.1, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-            osc.start(); osc.stop(now + 0.1);
-        }
-    }
-
-    function initLevel() {
-        const data = levels[currentLvl];
-        document.getElementById('level-display').innerText = data.name;
-        
-        const board = document.getElementById('silhouette-board');
-        const tray = document.getElementById('tray');
-        board.innerHTML = '';
-        tray.innerHTML = '';
-        reservePieces = [];
-        
-        piecesLeft = data.parts.length;
-
-        // Crear Slots
-        data.parts.forEach(p => {
-            const slot = document.createElement('div');
-            let typeClass = p.type.split(' ')[0]; // Solo la clase base para el slot
-            slot.className = `slot ${typeClass}`;
-            
-            // Forzamos el tamaño del slot si es 'p-hand' para que coincida con el borde
-            if (p.type.includes('p-hand')) {
-                slot.classList.add('p-hand'); 
-                if (p.type.includes('flip-x')) slot.style.transform = "scaleX(-1)";
-            } else if (p.type.includes('flip-x')) {
-                slot.style.transform = "scaleX(-1)";
-            }
-
-            if(p.type.includes('p-eye') || p.type.includes('p-nose') || p.type.includes('p-ear')) {
-                slot.classList.add('small-slot');
-            }
-            
-            slot.id = `slot-${p.id}`;
-            slot.style.left = p.x + 'px';
-            slot.style.top = p.y + 'px';
-            slot.style.zIndex = p.z - 1; 
-            board.appendChild(slot);
-        });
-
-        // Crear Piezas
-        let partsToPlay = [...data.parts];
-        partsToPlay.sort(() => Math.random() - 0.5);
-
-        const initialTray = partsToPlay.slice(0, MAX_ON_TRAY);
-        reservePieces = partsToPlay.slice(MAX_ON_TRAY);
-
-        initialTray.forEach(p => createPieceInTray(p));
-    }
-
-    function createPieceInTray(p) {
-        const tray = document.getElementById('tray');
-        const piece = document.createElement('div');
-        piece.className = `piece ${p.type}`;
-        piece.id = `piece-${p.id}`;
-        piece.dataset.target = `slot-${p.id}`;
-        
-        // Estilos iniciales
-        piece.style.position = 'relative'; 
-        
-        // Manejo robusto de escala y flip
-        let baseScale = "1";
-        if(p.type.includes('p-eye') || p.type.includes('p-nose') || p.type.includes('p-ear') || p.type.includes('p-hand')) {
-            baseScale = "1.5"; 
-        } else {
-            baseScale = "0.7"; // Piezas grandes un poco más chicas en bandeja
-        }
-        
-        // Guardamos si está volteada en dataset para usarlo luego
-        const isFlipped = p.type.includes('flip-x');
-        piece.dataset.baseScale = baseScale;
-        piece.dataset.flipped = isFlipped ? "true" : "false";
-
-        // Aplicar transformación inicial
-        applyTransform(piece, baseScale, isFlipped);
-
-        setupDrag(piece);
-        tray.appendChild(piece);
-        playSound('pop');
-    }
-
-    function applyTransform(el, scale, flipped) {
-        let transformString = `scale(${scale})`;
-        if (flipped) {
-            transformString = `scaleX(-1) ${transformString}`;
-        }
-        el.style.transform = transformString;
-    }
-
-    function refillTray() {
-        if(reservePieces.length > 0) {
-            const nextP = reservePieces.shift(); 
-            setTimeout(() => {
-                createPieceInTray(nextP);
-            }, 200); 
-        }
-    }
-
-    // --- Motor de Arrastre ---
-    let activePiece = null;
-    let startX, startY;
-    let isDragging = false;
-
-    function setupDrag(el) {
-        el.addEventListener('mousedown', dragStart);
-        el.addEventListener('touchstart', dragStart, {passive: false});
-    }
-
-    function dragStart(e) {
-        e.preventDefault();
-        activePiece = e.target;
-        isDragging = true;
-        
-        const isFlipped = activePiece.dataset.flipped === "true";
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const rect = activePiece.getBoundingClientRect();
-        
-        activePiece.style.position = 'fixed';
-        activePiece.style.left = rect.left + 'px';
-        activePiece.style.top = rect.top + 'px';
-        activePiece.style.margin = 0;
-        activePiece.style.zIndex = 1000;
-
-        // Al arrastrar, hacemos la pieza un poco más grande (1.2x su base)
-        applyTransform(activePiece, 1.2, isFlipped);
-
-        startX = clientX - rect.left;
-        startY = clientY - rect.top;
-
-        document.addEventListener('mousemove', dragMove);
-        document.addEventListener('touchmove', dragMove, {passive: false});
-        document.addEventListener('mouseup', dragEnd);
-        document.addEventListener('touchend', dragEnd);
-    }
-
-    function dragMove(e) {
-        if (!isDragging || !activePiece) return;
-        e.preventDefault();
-        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        activePiece.style.left = (clientX - startX) + 'px';
-        activePiece.style.top = (clientY - startY) + 'px';
-        checkProximity();
-    }
-
-    function checkProximity() {
-        const targetId = activePiece.dataset.target;
-        const slot = document.getElementById(targetId);
-        if(!slot) return;
-        
-        const pRect = activePiece.getBoundingClientRect();
-        const sRect = slot.getBoundingClientRect();
-        const dist = Math.hypot(
-            (pRect.left + pRect.width/2) - (sRect.left + sRect.width/2),
-            (pRect.top + pRect.height/2) - (sRect.top + sRect.height/2)
-        );
-
-        if(dist < 50) slot.classList.add('highlight');
-        else slot.classList.remove('highlight');
-    }
-
-    function dragEnd(e) {
-        if(!isDragging || !activePiece) return;
-        isDragging = false;
-        
-        const targetId = activePiece.dataset.target;
-        const slot = document.getElementById(targetId);
-        const isFlipped = activePiece.dataset.flipped === "true";
-        
-        const pRect = activePiece.getBoundingClientRect();
-        const sRect = slot.getBoundingClientRect();
-        const dist = Math.hypot(
-            (pRect.left + pRect.width/2) - (sRect.left + sRect.width/2),
-            (pRect.top + pRect.height/2) - (sRect.top + sRect.height/2)
-        );
-
-        document.removeEventListener('mousemove', dragMove);
-        document.removeEventListener('touchmove', dragMove);
-        document.removeEventListener('mouseup', dragEnd);
-        document.removeEventListener('touchend', dragEnd);
-        slot.classList.remove('highlight');
-
-        if(dist < 50) {
-            playSound('snap');
-            document.getElementById('silhouette-board').appendChild(activePiece);
-            
-            // Colocar en posición exacta
-            activePiece.style.position = 'absolute';
-            activePiece.style.left = slot.style.left;
-            activePiece.style.top = slot.style.top;
-            
-            // Al soltar en el slot, escala 1 normal
-            applyTransform(activePiece, 1, isFlipped);
-            
-            // Z-Index según tipo
-            if(activePiece.className.includes('p-eye') || activePiece.className.includes('p-nose')) {
-                activePiece.style.zIndex = 30;
-            } else {
-                activePiece.style.zIndex = 15; 
-            }
-            
-            activePiece.classList.add('placed');
-            slot.style.opacity = 0; 
-            refillTray();
-            piecesLeft--;
-            if(piecesLeft === 0) setTimeout(winLevel, 500);
-
-        } else {
-            // Devolver a la bandeja
-            activePiece.style.position = 'relative';
-            activePiece.style.left = 'auto';
-            activePiece.style.top = 'auto';
-            activePiece.style.zIndex = 10;
-            
-            const baseScale = activePiece.dataset.baseScale || "1";
-            applyTransform(activePiece, baseScale, isFlipped);
-            
-            document.getElementById('tray').appendChild(activePiece);
-        }
-        activePiece = null;
-    }
-
-    function winLevel() {
-        playSound('win');
-        document.getElementById('win-modal').style.display = 'flex';
-        if(currentLvl === levels.length - 1) {
-             document.getElementById('win-msg').innerText = "¡Cuerpo Completo!";
-             document.querySelector('.btn-game').innerText = "Reiniciar";
-             document.querySelector('.btn-game').onclick = () => location.reload();
-        }
-    }
-
-    function nextLevel() {
-        document.getElementById('win-modal').style.display = 'none';
-        currentLvl++;
-        initLevel();
-    }
-
-    // Iniciar juego
-    initLevel();
-
+/* ------------------------- armar nivel ------------------------- */
+function iniciar(){
+  const N = NIVELES[nivel]; board.innerHTML = ''; bandeja.innerHTML = '';
+  document.querySelectorAll('#niv span').forEach((s, i) => s.classList.toggle('on', i === nivel));
+  $('tit').textContent = N.nombre;
+  /* silueta guía: todas las partes en gris claro */
+  N.partes.forEach(p => {
+    const sl = document.createElement('div'); sl.className = 'slot'; sl.id = 'slot-' + p.id;
+    Object.assign(sl.style, { left: p.x + 'px', top: p.y + 'px', width: p.art.w + 'px', height: p.art.h + 'px', zIndex: (CAPA[p.id] || 5) });
+    sl.innerHTML = p.art.svg.replace(/fill="[^"]*"/g, 'fill="#d9e2ec"').replace(/stroke="[^"]*"/g, 'stroke="#b8c6d6"').replace('<svg ', '<svg style="width:100%;height:100%;opacity:.9;' + (p.art.svg.includes('scaleX(-1)') ? 'transform:scaleX(-1)' : '') + '" ');
+    board.appendChild(sl);
+  });
+  reserva = N.partes.slice().sort(() => Math.random() - .5); quedan = reserva.length;
+  for (let i = 0; i < 4; i++){ const c = document.createElement('div'); c.className = 'casilla'; bandeja.appendChild(c); }
+  rellenar(); contar();
+}
+function contar(){ $('quedan').textContent = quedan ? 'Faltan ' + quedan + ' partes' : '¡Listo!'; }
+function rellenar(){
+  document.querySelectorAll('.casilla').forEach(c => { if (!c.querySelector('.pieza') && reserva.length) ponerEnBandeja(reserva.shift(), c); });
+}
+function ponerEnBandeja(p, casilla){
+  const el = document.createElement('div'); el.className = 'pieza'; el.innerHTML = p.art.svg; el._p = p;
+  const lado = casilla.clientHeight * .7, k = Math.min(lado / p.art.h, (casilla.clientWidth * .8) / p.art.w, 2.2);
+  el._k = k; el.style.width = p.art.w * k + 'px'; el.style.height = p.art.h * k + 'px'; el.style.marginBottom = '1.2em';
+  casilla.innerHTML = '<span class="nom">' + p.nom + '</span>'; casilla.insertBefore(el, casilla.firstChild);
+  el.addEventListener('pointerdown', agarrar);
+}
+/* ------------------------- arrastrar (mouse y pantalla táctil) ------------------------- */
+function agarrar(e){
+  e.preventDefault(); const el = e.currentTarget, p = el._p; if (arr) return;
+  SFX.agarra(); hablar(p.nom);
+  const w = p.art.w * S, h = p.art.h * S;
+  el._casilla = el.parentNode; document.body.appendChild(el); el.classList.add('arrastra');
+  el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.margin = 0;
+  arr = { el, p, dx: w / 2, dy: h / 2 };
+  mover(e);
+  addEventListener('pointermove', mover); addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar);
+}
+function distancia(el, slot){ const a = el.getBoundingClientRect(), b = slot.getBoundingClientRect(); return Math.hypot(a.left + a.width / 2 - b.left - b.width / 2, a.top + a.height / 2 - b.top - b.height / 2); }
+function mover(e){
+  if (!arr) return; arr.el.style.left = (e.clientX - arr.dx) + 'px'; arr.el.style.top = (e.clientY - arr.dy) + 'px';
+  /* se ilumina el lugar correcto si está cerca; en cualquier parte del mismo tipo (ej. cualquier ojo) */
+  document.querySelectorAll('.slot').forEach(s => s.classList.remove('cerca'));
+  const s = destino(arr); if (s) s.classList.add('cerca');
+}
+function destino(a){
+  /* acepta la pieza en su lugar o en el lugar gemelo (ojo izq/der, etc.) si está libre */
+  const ids = [a.p.id], gem = a.p.id.endsWith('I') ? a.p.id.slice(0, -1) + 'D' : a.p.id.endsWith('D') ? a.p.id.slice(0, -1) + 'I' : null;
+  if (gem && NIVELES[nivel].partes.some(q => q.id === gem && q.art.svg === a.p.art.svg)) ids.push(gem);
+  let mejor = null, md = 55 * S;
+  ids.forEach(id => { const s = $('slot-' + id); if (s && !s.dataset.ok){ const d = distancia(a.el, s); if (d < md){ md = d; mejor = s; } } });
+  return mejor;
+}
+function soltar(){
+  if (!arr) return; removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); removeEventListener('pointercancel', soltar);
+  const a = arr; arr = null; const s = destino(a); document.querySelectorAll('.slot').forEach(x => x.classList.remove('cerca'));
+  if (s){
+    s.dataset.ok = 1; s.style.visibility = 'hidden';
+    a.el.classList.remove('arrastra'); a.el.classList.add('puesta');
+    Object.assign(a.el.style, { left: s.style.left, top: s.style.top, width: a.p.art.w + 'px', height: a.p.art.h + 'px', zIndex: s.style.zIndex });
+    a.el.removeEventListener('pointerdown', agarrar); board.appendChild(a.el); if (a.el._casilla) a.el._casilla.innerHTML = '';
+    const et = document.createElement('div'); et.className = 'etiqueta'; et.textContent = a.p.nom;
+    et.style.left = (parseFloat(s.style.left) + a.p.art.w / 2) + 'px'; et.style.top = s.style.top; board.appendChild(et); setTimeout(() => et.remove(), 1700);
+    SFX.encaja(); quedan--; contar(); rellenar();
+    if (!quedan) setTimeout(gano, 600);
+  } else {
+    SFX.vuelve(); const c = a.el._casilla; a.el.classList.remove('arrastra');
+    Object.assign(a.el.style, { left: '', top: '', width: a.p.art.w * a.el._k + 'px', height: a.p.art.h * a.el._k + 'px', marginBottom: '1.2em' });
+    c.insertBefore(a.el, c.firstChild);
+  }
+}
+function confeti(){ for (let i = 0; i < 36; i++){ const c = document.createElement('span'); c.className = 'confe'; c.textContent = ['🎉', '⭐', '🎈', '✨'][i % 4];
+  c.style.left = Math.random() * 100 + 'vw'; c.style.animationDuration = (2 + Math.random() * 2) + 's'; c.style.animationDelay = Math.random() * .5 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 4800); } }
+function gano(){
+  SFX.gana(); confeti(); board.classList.add('baila'); setTimeout(() => board.classList.remove('baila'), 2200);
+  const ultimo = nivel === NIVELES.length - 1;
+  const nombres = [...new Set(NIVELES[nivel].partes.map(p => p.nom))];
+  setTimeout(() => {
+    $('winE').textContent = ultimo ? '🏆' : '🎉'; $('winT').textContent = ultimo ? '¡Cuerpo completo!' : '¡Muy bien!';
+    $('winP').textContent = 'Partes que usaste: ' + nombres.join(', ') + '.';
+    $('winB').textContent = ultimo ? 'Jugar de nuevo' : 'Siguiente nivel';
+    $('winB').onclick = () => { $('win').classList.remove('on'); nivel = ultimo ? 0 : nivel + 1; iniciar(); };
+    $('win').classList.add('on'); hablar(ultimo ? '¡Armaste el cuerpo completo!' : '¡Muy bien!');
+  }, 1600);
+}
+/* atajo para docentes: tocar 3 veces el título para cambiar de nivel */
+let toques = 0, tt; document.querySelector('h1').addEventListener('click', () => { toques++; clearTimeout(tt); tt = setTimeout(() => toques = 0, 800); if (toques === 3){ toques = 0; nivel = (nivel + 1) % NIVELES.length; iniciar(); } });
+escalar(); iniciar();
 </script>
 </body>
 </html>

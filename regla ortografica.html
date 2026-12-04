@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Travesía Ortográfica - Prof. Gastón</title>
     <script src="lib/three.min.js"></script>
+    <script src="lib/three-liviano.js"></script>
     <style>
         @import url('fuentes/fuentes.css');
 
@@ -502,7 +503,10 @@
             gameTime += delta * speedMultiplier;
 
             // 1. OLAS DEL MAR LÍQUIDO ULTRA OPTIMIZADO
-            if (water.geometry.attributes && water.geometry.attributes.position) {
+            /* En PCs lentas el mar se recalcula cuadro por medio y las normales cada 3 cuadros (se ve casi igual) */
+            window._olaN = (window._olaN || 0) + 1;
+            const olaCada = (window.CALIDAD_3D === 0) ? 2 : 1;
+            if (window._olaN % olaCada === 0 && water.geometry.attributes && water.geometry.attributes.position) {
                 const pos = water.geometry.attributes.position.array;
                 const T = gameTime * 1.5;
                 const sinT = Math.sin(T);
@@ -518,7 +522,7 @@
                     pos[i+2] = 0.4 * (sinX * cosT + cosX * sinT + cosY * cosT - sinY * sinT);
                 }
                 water.geometry.attributes.position.needsUpdate = true; 
-                water.geometry.computeVertexNormals();
+                if (window.CALIDAD_3D === 2 || window._olaN % 3 === 0) water.geometry.computeVertexNormals();
             }
 
             // 2. BARCO DE PAPEL

@@ -187,9 +187,32 @@
         .btn{font-size:2rem}
         #modal{border-radius:20px}
         @media (max-aspect-ratio:1/1){#game-box{flex-direction:column;align-items:center}.panel{width:min(90vw,420px)}#grid{width:min(90vw,52vh);height:min(90vw,52vh)}}
+
+        /* ===== Segunda mejora: robot que se desliza, mira hacia donde va, planeta y estrellas ===== */
+        #gridwrap{position:relative}
+        #bot{position:absolute;left:0;top:0;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:center;transition:transform .42s cubic-bezier(.3,1.3,.5,1)}
+        #bot .robot-sprite{font-size:min(8.4vh,6vw);filter:drop-shadow(0 6px 4px rgba(0,0,0,.35));animation:flotaBot 1.6s ease-in-out infinite}
+        @keyframes flotaBot{50%{translate:0 -4px}}
+        #bot .flecha{position:absolute;width:0;height:0;border:9px solid transparent;border-left:14px solid #ffd23f;filter:drop-shadow(0 0 4px #ffd23f);transition:transform .3s}
+        #bot[data-dir=right] .flecha{transform:translateX(min(5vh,3.6vw))}
+        #bot[data-dir=left] .flecha{transform:translateX(calc(-1 * min(5vh,3.6vw))) rotate(180deg)}
+        #bot[data-dir=up] .flecha{transform:translateY(calc(-1 * min(5vh,3.6vw))) rotate(-90deg)}
+        #bot[data-dir=down] .flecha{transform:translateY(min(5vh,3.6vw)) rotate(90deg)}
+        #bot::before{content:"";position:absolute;bottom:8%;width:56%;height:12%;border-radius:50%;background:radial-gradient(rgba(80,220,255,.55),transparent 70%)}
+        .cell{background:linear-gradient(145deg,#eef3f9,#d5dfea);box-shadow:inset 0 -4px 0 rgba(0,0,0,.08),inset 0 0 0 2px rgba(255,255,255,.6)}
+        .cell::before{content:"";position:absolute;inset:6px;border-radius:6px;background:radial-gradient(circle at 8px 8px,#b9c6d6 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 8px) 8px,#b9c6d6 2px,transparent 2.5px),radial-gradient(circle at 8px calc(100% - 8px),#b9c6d6 2px,transparent 2.5px),radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),#b9c6d6 2px,transparent 2.5px);pointer-events:none}
+        .cell.goal::after{content:"";position:absolute;inset:-4px;border-radius:12px;border:3px solid #ffd23f;animation:carga 1.4s ease-in-out infinite;pointer-events:none}
+        .cell.wall{background:linear-gradient(145deg,#6d7a8e,#4b5668)!important}
+        .planeta{position:fixed;right:-8vmin;bottom:-10vmin;width:42vmin;height:42vmin;border-radius:50%;z-index:0;pointer-events:none;
+          background:radial-gradient(circle at 35% 30%,#ffb38a,#e8673d 45%,#8e2f3c 80%);box-shadow:inset -3vmin -3vmin 6vmin rgba(0,0,0,.35),0 0 8vmin rgba(255,120,80,.25)}
+        .planeta::after{content:"";position:absolute;left:-18%;top:42%;width:136%;height:16%;border-radius:50%;border:1.4vmin solid rgba(255,214,150,.55);transform:rotate(-16deg)}
+        .luna{position:fixed;left:6vmin;top:10vmin;width:9vmin;height:9vmin;border-radius:50%;z-index:0;pointer-events:none;background:radial-gradient(circle at 35% 35%,#f2f4ff,#aab3d6);box-shadow:inset -1vmin -1vmin 2vmin rgba(0,0,0,.25)}
+        .fugaz{position:fixed;top:8vh;left:-20vw;width:16vw;height:2px;z-index:0;background:linear-gradient(90deg,transparent,#fff);animation:fugaz 7s linear infinite;pointer-events:none}
+        @keyframes fugaz{0%{transform:translate(0,0) rotate(18deg);opacity:0}5%{opacity:1}25%{transform:translate(140vw,46vw) rotate(18deg);opacity:0}100%{opacity:0}}
     </style>
 </head>
 <body>
+    <div class="planeta"></div><div class="luna"></div><div class="fugaz"></div>
 
     <div id="game-wrapper">
         <div class="watermark">Creado por el Prof. Gastón</div>
@@ -201,7 +224,7 @@
         </div>
 
         <div id="game-box">
-            <div id="grid"></div>
+            <div id="gridwrap"><div id="grid"></div></div>
             <div class="panel">
             <div class="panel-t">🧾 Mi programa</div>
             <div id="screen"></div> 
@@ -344,13 +367,7 @@
                 const cell = document.createElement('div');
                 cell.className = 'cell';
                 
-                if(x === robot.x && y === robot.y) {
-                    const botSpan = document.createElement('span');
-                    botSpan.innerText = '🤖';
-                    botSpan.className = 'robot-sprite';
-                    botSpan.id = 'active-robot';
-                    cell.appendChild(botSpan);
-                } else if(x === lvl.end[0] && y === lvl.end[1]) {
+                if(x === lvl.end[0] && y === lvl.end[1]) {
                     cell.innerText = '🔋'; cell.classList.add('goal');
                 } else if(lvl.walls.some(w => w[0] === x && w[1] === y)) {
  cell.innerText = '🔩'; cell.classList.add('wall');
@@ -361,7 +378,28 @@
                 grid.appendChild(cell);
             }
         }
+        moverRobot();
     }
+
+    /* El robot es una figura aparte que se DESLIZA de casillero en casillero y mira hacia donde va */
+    let mirada = 'right';
+    function moverRobot(sinAnim) {
+        const grid = document.getElementById('grid'), cell = grid.children[robot.y*5 + robot.x];
+        let bot = document.getElementById('bot');
+        if (!bot) {
+            bot = document.createElement('div'); bot.id = 'bot';
+            bot.innerHTML = '<span class="robot-sprite" id="active-robot">🤖</span><i class="ojitos"></i><b class="flecha"></b>';
+            grid.parentNode.appendChild(bot); sinAnim = true;
+        }
+        if (!cell) return;
+        if (sinAnim) bot.style.transition = 'none';
+        bot.style.width = cell.offsetWidth + 'px'; bot.style.height = cell.offsetHeight + 'px';
+        bot.style.transform = 'translate(' + (grid.offsetLeft + cell.offsetLeft) + 'px,' + (grid.offsetTop + cell.offsetTop) + 'px)';
+        bot.dataset.dir = mirada;
+        if (sinAnim) { void bot.offsetWidth; bot.style.transition = ''; }
+        const spr = document.getElementById('active-robot'); if (spr) spr.classList.remove('jump-anim');
+    }
+    addEventListener('resize', () => moverRobot(true));
 
     function toggleJumpMode() {
         if(isRunning) return;
@@ -452,6 +490,7 @@
                 if(dir === 'right') dx = 1;
 
                 let steps = isJump ? 2 : 1;
+                mirada = dir;
                 let targetX = robot.x + (dx * steps);
                 let targetY = robot.y + (dy * steps);
 

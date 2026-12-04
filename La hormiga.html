@@ -2,489 +2,348 @@
 <html lang="es">
 <head>
 <script src="lib/rendimiento.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Ant Adventure - Supervivencia</title>
-    <style>
-        @import url('fuentes/fuentes.css');
-
-        :root {
-            --forest-accent: #0be881;
-            --gold: #ffd32a;
-            --danger: #ff4757;
-        }
-
-        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-
-        body {
-            margin: 0; padding: 0; 
-            background: radial-gradient(circle at center, #2f3640 0%, #111418 100%);
-            font-family: 'Nunito', sans-serif;
-            display: flex; flex-direction: column;
-            justify-content: center; align-items: center;
-            height: 100vh; overflow: hidden;
-        }
-
-        /* --- CONTENEDOR DIORAMA (+30% DE TAMAÑO) --- */
-        #game-container {
-            position: relative; width: 858px; height: 644px;
-            background-color: #27ae60;
-            background-image: url('https://media.istockphoto.com/id/486620678/es/vector/fondo-de-hierba.jpg?s=612x612&w=0&k=20&c=J20Yff_T3pgJsCCLBC4hteRsbXibP0cpwkomouKvMF0=');
-            background-size: cover; background-position: center;
-            border-radius: 20px;
-            box-shadow: 0 30px 60px rgba(0,0,0,0.6), inset 0 0 0 8px #1e272e, inset 0 0 0 12px #34495e;
-            overflow: hidden;
-        }
-
-        canvas { position: absolute; top: 0; left: 0; display: block; border-radius: 20px; }
-
-        /* --- UI MAGICAL GLASS --- */
-        #ui-layer {
-            position: absolute; top: 15px; left: 15px; right: 15px;
-            display: flex; justify-content: space-between; align-items: center;
-            z-index: 10; pointer-events: none;
-        }
-
-        .glass-stat {
-            background: rgba(30, 39, 46, 0.85); backdrop-filter: blur(8px);
-            padding: 5px 20px; border-radius: 15px;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.3); text-align: center;
-            border: 1px solid rgba(255,255,255,0.1); border-top: 1px solid rgba(255,255,255,0.2);
-        }
-
-        .stat-val { font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: var(--gold); display: block; text-shadow: 0 2px 5px rgba(0,0,0,0.5);}
-        .stat-lbl { font-size: 0.6rem; font-weight: 900; color: #d2dae2; text-transform: uppercase; letter-spacing: 1px;}
-
-        #timer-box .stat-val { color: #ff5e57; }
-
-        /* --- BARRA DE VIDA --- */
-        #health-box { display: flex; flex-direction: column; align-items: center; }
-        #health-bar { display: flex; gap: 5px; margin-top: 5px; }
-        .hp-segment { 
-            width: 20px; height: 10px; background: #2ecc71; 
-            border-radius: 3px; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3);
-            transition: 0.3s;
-        }
-        .hp-lost { background: #e74c3c; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.5); }
-
-        /* --- PANTALLAS (OVERLAYS) --- */
-        .overlay {
-            position: absolute; inset: 0;
-            background: rgba(17, 20, 24, 0.9); backdrop-filter: blur(8px);
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            z-index: 100; text-align: center; padding: 20px;
-        }
-
-        h1 { font-family: 'Fredoka One', cursive; color: var(--forest-accent); margin-bottom: 5px; font-size: 3rem; text-shadow: 0 5px 15px rgba(11, 232, 129, 0.4); line-height: 1.1; }
-        p { color: #d2dae2; font-weight: 600; font-size: 1rem; margin-bottom: 20px; max-width: 90%; }
-
-        button {
-            background: linear-gradient(135deg, #0fb9b1, #20bf6b); color: white; border: none;
-            padding: 12px 40px; border-radius: 50px; font-family: 'Fredoka One', cursive; font-size: 1.2rem;
-            cursor: pointer; transition: all 0.3s; box-shadow: 0 10px 20px rgba(32, 191, 107, 0.4), inset 0 -4px 0 rgba(0,0,0,0.1);
-        }
-        button:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 15px 25px rgba(32, 191, 107, 0.5); }
-
-        /* --- TABLA DE RÉCORDS --- */
-        #records-table {
-            width: 80%; max-width: 300px; margin-bottom: 20px;
-            border-collapse: collapse; background: rgba(0,0,0,0.3); border-radius: 10px; overflow: hidden;
-        }
-        #records-table th { background: #34495e; color: #f1c40f; padding: 8px; font-family: 'Fredoka One'; font-size: 0.9rem;}
-        #records-table td { padding: 8px; color: white; font-weight: 800; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        #records-table tr:last-child td { border-bottom: none; }
-
-        #watermark { margin-top: 15px; font-size: 12px; font-weight: 800; color: rgba(255,255,255,0.2); }
-        @media (max-width: 880px) { #game-container { width: 95vw; height: 90vh; } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>La Hormiga - Bosque Peligroso - Prof. Gastón</title>
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<style>
+/* =====================================================================
+   LA HORMIGA — Bosque peligroso (rediseño visual completo)
+   - Suelo del bosque dibujado una sola vez (pasto, hojas, piedras, hongos,
+     flores y hormiguero) y reutilizado: liviano para PCs del laboratorio.
+   - Ocupa toda la pantalla y se adapta al tamaño.
+   - Ya no depende de una imagen externa de internet.
+   ===================================================================== */
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#13261a;font-family:'Nunito','Trebuchet MS',sans-serif}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 0 6px #3b2a1a,0 0 0 10px #6b4a2b}
+canvas{display:block;width:100%;height:100%;cursor:pointer;touch-action:none}
+/* ---- marcador ---- */
+#hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+.pill{display:flex;align-items:center;gap:10px;background:linear-gradient(#fffdf4,#f4ead0);border:3px solid #8a5a2b;border-radius:18px;padding:6px 16px 6px 10px;
+  box-shadow:0 5px 0 #6b4320,0 10px 18px rgba(0,0,0,.35);font-family:'Fredoka One',sans-serif;color:#5a3417}
+.pill .ico{font-size:1.9em;line-height:1;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+.pill .v{font-size:1.6em;line-height:1}
+.pill small{display:block;font-family:'Nunito',sans-serif;font-weight:900;font-size:.62em;letter-spacing:1px;color:#9a6a3a;text-transform:uppercase}
+#hearts{font-size:1.5em;letter-spacing:3px;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+.pop{animation:pop .35s}
+@keyframes pop{40%{transform:scale(1.25)}}
+#tip{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;pointer-events:none;background:rgba(40,25,10,.72);color:#fff3d6;
+  font-weight:800;padding:6px 18px;border-radius:999px;font-size:1rem;transition:opacity .6s}
+/* ---- pantallas ---- */
+.ov{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:rgba(18,30,14,.55)}
+.ov.hide{display:none}
+.panel{background:linear-gradient(#fffdf5,#f3e6c4);border:5px solid #8a5a2b;border-radius:28px;padding:26px 40px 30px;text-align:center;max-width:min(92%,640px);
+  box-shadow:0 10px 0 #6b4320,0 24px 50px rgba(0,0,0,.45);animation:entra .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes entra{from{transform:scale(.7) translateY(30px);opacity:0}}
+.panel h1{margin:0;font-family:'Fredoka One',sans-serif;font-weight:normal;font-size:clamp(2rem,5vw,3.3rem);color:#2f7d32;line-height:1.05;text-shadow:0 3px 0 #c8e6b0}
+.panel h1 span{color:#c0392b;text-shadow:0 3px 0 #f5c6c0}
+.panel p{color:#6b4a2b;font-weight:800;font-size:1.1rem;margin:12px 0}
+.how{display:flex;gap:14px;justify-content:center;margin:16px 0 20px;flex-wrap:wrap}
+.how div{background:#fff;border:3px solid #e3cfa3;border-radius:16px;padding:10px 12px;width:150px;font-weight:800;color:#6b4a2b;font-size:.92rem}
+.how b{display:block;font-size:2rem;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+.btn{font-family:'Fredoka One',sans-serif;font-size:1.5rem;color:#fff;background:linear-gradient(#5fd068,#2f9e44);border:0;border-radius:999px;padding:12px 44px;cursor:pointer;
+  box-shadow:0 6px 0 #1f6e2e,0 12px 20px rgba(0,0,0,.25)}
+.btn:hover{filter:brightness(1.07)}.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #1f6e2e}
+table{margin:8px auto 18px;border-collapse:collapse;min-width:240px;background:#fff;border-radius:12px;overflow:hidden;border:3px solid #e3cfa3}
+th{background:#8a5a2b;color:#ffe9b8;font-family:'Fredoka One',sans-serif;font-weight:normal;padding:6px 12px}
+td{padding:6px 12px;font-weight:900;color:#5a3417;border-top:2px solid #f1e4c4}
+tr.me td{background:#e4f8dc;color:#2f7d32}
+#credits{position:fixed;right:12px;bottom:8px;color:rgba(255,255,255,.55);font-weight:800;font-size:13px;z-index:20;pointer-events:none}
+</style>
 </head>
 <body>
-
-    <div id="game-container">
-        <canvas id="bgCanvas"></canvas>
-        <canvas id="gameCanvas"></canvas>
-
-        <div id="ui-layer">
-            <div class="glass-stat">
-                <span class="stat-lbl">Bayas</span>
-                <span class="stat-val" id="score-val">0</span>
-            </div>
-            <div class="glass-stat" id="health-box">
-                <span class="stat-lbl">Salud (<span id="hp-text">3/3</span>)</span>
-                <div id="health-bar">
-                    <div class="hp-segment" id="hp-1"></div>
-                    <div class="hp-segment" id="hp-2"></div>
-                    <div class="hp-segment" id="hp-3"></div>
-                </div>
-            </div>
-            <div class="glass-stat" id="timer-box">
-                <span class="stat-lbl">Tiempo</span>
-                <span class="stat-val" id="time-val">02:30</span>
-            </div>
-        </div>
-
-        <div id="start-screen" class="overlay">
-            <h1>BOSQUE<br>PELIGROSO</h1>
-            <p>Recolecta las bayas. ¡Cuidado con la hormiga roja! Sobrevive 2 minutos y medio.</p>
-            <button onclick="startGame()">INICIAR AVENTURA</button>
-        </div>
-
-        <div id="end-screen" class="overlay" style="display:none;">
-            <h1 id="end-title" style="color: #ff5e57;">FIN DEL JUEGO</h1>
-            <p id="end-msg"></p>
-            
-            <table id="records-table">
-                <thead><tr><th>PUESTO</th><th>PUNTOS</th></tr></thead>
-                <tbody id="records-body"></tbody>
-            </table>
-
-            <button onclick="location.reload()">VOLVER A JUGAR</button>
-        </div>
+<div id="wrap">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hud">
+      <div class="pill"><span class="ico">🍓</span><div><small>Bayas al nido</small><span class="v" id="score">0</span></div></div>
+      <div class="pill"><div><small>Vidas</small><span id="hearts">❤️❤️❤️</span></div></div>
+      <div class="pill"><span class="ico">⏳</span><div><small>Tiempo</small><span class="v" id="time">2:30</span></div></div>
     </div>
+    <div id="tip">👆 Hacé clic donde quieras que camine la hormiga</div>
 
-    <div id="watermark">Creado por el Prof. Gastón</div>
+    <div class="ov" id="start"><div class="panel">
+      <h1>La Hormiga<br><span>en el Bosque Peligroso</span></h1>
+      <p>Juntá bayas y llevalas al hormiguero antes de que se termine el tiempo.</p>
+      <div class="how">
+        <div><b>👆</b>Hacé clic para mover a la hormiga</div>
+        <div><b>🍓</b>Agarrá una baya y llevala al nido</div>
+        <div><b>🐜</b>¡Escapá de la hormiga roja!</div>
+      </div>
+      <button class="btn" id="go">¡A JUGAR!</button>
+    </div></div>
+
+    <div class="ov hide" id="end"><div class="panel">
+      <h1 id="endT">¡Tiempo!</h1>
+      <p id="endM"></p>
+      <table><thead><tr><th>Puesto</th><th>Bayas</th></tr></thead><tbody id="rec"></tbody></table>
+      <button class="btn" id="again">VOLVER A JUGAR</button>
+    </div></div>
+  </div>
+</div>
+<div id="credits">Creado por el Prof. Gastón</div>
 
 <script>
-    // --- MOTOR DE AUDIO SINTÉTICO (SIN ARCHIVOS) ---
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    const audioCtx = new AudioContext();
+"use strict";
+/* ---------------- tamaño lógico fijo, se escala a la pantalla ---------------- */
+const W = 960, H = 640;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const stage = document.getElementById('stage');
+let K = 1;   /* escala interna (resolución) */
+function ajustar(){
+  const s = Math.min(innerWidth * .96 / W, innerHeight * .94 / H);
+  stage.style.width = Math.round(W * s) + 'px'; stage.style.height = Math.round(H * s) + 'px';
+  stage.style.fontSize = Math.max(11, 15 * s) + 'px';
+  const k = Math.min(2, Math.max(1, s * (window.devicePixelRatio || 1)));
+  if (Math.abs(k - K) > .05 || !cv.width){ K = k; cv.width = Math.round(W * K); cv.height = Math.round(H * K); fondo = null; }
+}
+addEventListener('resize', ajustar);
 
-    function playTone(freq, type, duration, vol = 0.1) {
-        if(audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-    }
+/* ---------------- sonido sintetizado (un único motor) ---------------- */
+let AC = null;
+function tono(f, d, tipo, v, del){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+  const t = AC.currentTime + (del || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = tipo || 'sine'; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(v || .1, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); }catch(e){} }
+const SFX = {
+  comer: () => { tono(800, .1); tono(1200, .15, 'sine', .1, .05); },
+  nido: () => { tono(523, .12, 'triangle', .1); tono(659, .12, 'triangle', .1, .1); tono(784, .22, 'triangle', .1, .2); },
+  oro: () => [784, 988, 1175, 1568].forEach((f, i) => tono(f, .14, 'triangle', .09, i * .07)),
+  golpe: () => { tono(180, .3, 'sawtooth', .12); tono(110, .35, 'sawtooth', .12, .1); },
+  inicio: () => [392, 523, 659].forEach((f, i) => tono(f, .2, 'triangle', .1, i * .12)),
+  fin: () => [392, 330, 262].forEach((f, i) => tono(f, .3, 'triangle', .1, i * .25))
+};
 
-    const sfx = {
-        eat: () => {
-            playTone(800, 'sine', 0.1, 0.1);
-            setTimeout(() => playTone(1200, 'sine', 0.15, 0.1), 50);
-        },
-        deposit: () => {
-            playTone(440, 'square', 0.1, 0.05);
-            setTimeout(() => playTone(554, 'square', 0.1, 0.05), 100);
-            setTimeout(() => playTone(659, 'square', 0.2, 0.05), 200);
-        },
-        hit: () => {
-            playTone(150, 'sawtooth', 0.3, 0.2);
-            setTimeout(() => playTone(100, 'sawtooth', 0.4, 0.2), 100);
-        },
-        start: () => {
-            playTone(300, 'sine', 0.2, 0.1);
-            setTimeout(() => playTone(400, 'sine', 0.2, 0.1), 150);
-            setTimeout(() => playTone(500, 'sine', 0.4, 0.1), 300);
-        },
-        gameover: () => {
-            playTone(300, 'sawtooth', 0.4, 0.1);
-            setTimeout(() => playTone(250, 'sawtooth', 0.4, 0.1), 300);
-            setTimeout(() => playTone(200, 'sawtooth', 0.6, 0.15), 600);
-        }
-    };
-    // -----------------------------------------------
+/* ---------------- números pseudoaleatorios fijos (el bosque es siempre igual) ---------------- */
+let semilla = 7;
+const rnd = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
 
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-    const bgCanvas = document.getElementById('bgCanvas');
-    const bgCtx = bgCanvas.getContext('2d');
+/* ---------------- suelo del bosque: se dibuja UNA vez ---------------- */
+const NIDO = { x: W / 2, y: H / 2 + 20, r: 46 };
+let fondo = null, rocas = [];
+function hoja(c, x, y, s, a, col){ c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = col; c.beginPath(); c.moveTo(-s, 0); c.quadraticCurveTo(0, -s * .55, s, 0); c.quadraticCurveTo(0, s * .55, -s, 0); c.fill();
+  c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-s * .9, 0); c.lineTo(s * .9, 0); c.stroke(); c.restore(); }
+function construirFondo(){
+  semilla = 7;
+  const f = document.createElement('canvas'); f.width = cv.width; f.height = cv.height;
+  const c = f.getContext('2d'); c.scale(K, K);
+  /* tierra con luz */
+  let g = c.createRadialGradient(W * .45, H * .4, 60, W / 2, H / 2, W * .75);
+  g.addColorStop(0, '#8fcf5c'); g.addColorStop(.55, '#6cb546'); g.addColorStop(1, '#3f7f2e');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  /* manchas de tierra */
+  for (let i = 0; i < 14; i++){ const x = rnd() * W, y = rnd() * H, r = 30 + rnd() * 70;
+    const gg = c.createRadialGradient(x, y, 0, x, y, r); gg.addColorStop(0, 'rgba(140,100,55,.45)'); gg.addColorStop(1, 'rgba(140,100,55,0)'); c.fillStyle = gg; c.fillRect(x - r, y - r, r * 2, r * 2); }
+  /* camino de tierra hacia el nido */
+  c.strokeStyle = 'rgba(150,108,60,.35)'; c.lineWidth = 34; c.lineCap = 'round'; c.beginPath(); c.moveTo(-20, H * .8); c.bezierCurveTo(W * .25, H * .85, W * .3, H * .55, NIDO.x, NIDO.y); c.stroke();
+  /* pastito */
+  for (let i = 0; i < 900; i++){ const x = rnd() * W, y = rnd() * H, h = 4 + rnd() * 8, v = rnd();
+    c.strokeStyle = v < .5 ? 'rgba(60,130,40,.55)' : 'rgba(150,215,95,.55)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 2, y - h * .6, x + (rnd() - .5) * 5, y - h); c.stroke(); }
+  /* hojas caídas */
+  const COL = ['#e0a33a', '#c9792a', '#a9c43f', '#d9622b', '#8bb83a'];
+  for (let i = 0; i < 55; i++) hoja(c, rnd() * W, rnd() * H, 7 + rnd() * 9, rnd() * 6.3, COL[(rnd() * COL.length) | 0]);
+  /* ramitas */
+  c.strokeStyle = '#6b4423'; c.lineCap = 'round';
+  for (let i = 0; i < 9; i++){ const x = rnd() * W, y = rnd() * H, l = 30 + rnd() * 40, a = rnd() * 6.3; c.lineWidth = 3 + rnd() * 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke();
+    c.lineWidth = 2; c.beginPath(); c.moveTo(x + Math.cos(a) * l * .5, y + Math.sin(a) * l * .5); c.lineTo(x + Math.cos(a + .7) * l * .8, y + Math.sin(a + .7) * l * .8); c.stroke(); }
+  /* piedras (también son obstáculos suaves) */
+  rocas = [];
+  for (let i = 0; i < 6; i++){ let x, y; do { x = 70 + rnd() * (W - 140); y = 90 + rnd() * (H - 160); } while (Math.hypot(x - NIDO.x, y - NIDO.y) < 160);
+    const r = 16 + rnd() * 14; rocas.push({ x, y, r });
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x + 5, y + 7, r * 1.15, r * .8, 0, 0, 7); c.fill();
+    const gr = c.createLinearGradient(x - r, y - r, x + r, y + r); gr.addColorStop(0, '#c9ccd2'); gr.addColorStop(1, '#7c8089');
+    c.fillStyle = gr; c.beginPath(); c.ellipse(x, y, r * 1.15, r * .85, rnd(), 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(x - r * .35, y - r * .3, r * .35, r * .18, -.4, 0, 7); c.fill();
+    c.fillStyle = 'rgba(110,170,70,.6)'; c.beginPath(); c.ellipse(x + r * .2, y - r * .55, r * .45, r * .18, .2, 0, 7); c.fill(); }
+  /* hongos */
+  for (let i = 0; i < 7; i++){ const x = 30 + rnd() * (W - 60), y = 40 + rnd() * (H - 60); if (Math.hypot(x - NIDO.x, y - NIDO.y) < 120) continue; const s = .8 + rnd() * .6;
+    c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(3, 10, 13, 4, 0, 0, 7); c.fill();
+    c.fillStyle = '#f6ecd6'; c.fillRect(-4, -2, 8, 12); c.fillStyle = i % 2 ? '#e0453a' : '#d98a2b'; c.beginPath(); c.ellipse(0, -2, 14, 10, 0, Math.PI, 0); c.fill();
+    c.fillStyle = '#fff'; [[-6, -6], [3, -9], [7, -4]].forEach(([a, b]) => { c.beginPath(); c.arc(a, b, 2, 0, 7); c.fill(); }); c.restore(); }
+  /* flores */
+  const FL = ['#ffffff', '#ffd23f', '#ff8fb3', '#b48cff'];
+  for (let i = 0; i < 26; i++){ const x = rnd() * W, y = rnd() * H, col = FL[(rnd() * 4) | 0];
+    c.fillStyle = col; for (let k = 0; k < 5; k++){ const a = k / 5 * 6.28; c.beginPath(); c.arc(x + Math.cos(a) * 4, y + Math.sin(a) * 4, 3, 0, 7); c.fill(); }
+    c.fillStyle = '#ffb300'; c.beginPath(); c.arc(x, y, 2.4, 0, 7); c.fill(); }
+  /* hormiguero: montículo de tierra con entrada */
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(NIDO.x + 6, NIDO.y + 10, 82, 40, 0, 0, 7); c.fill();
+  const gm = c.createRadialGradient(NIDO.x - 20, NIDO.y - 30, 10, NIDO.x, NIDO.y, 85);
+  gm.addColorStop(0, '#d9a868'); gm.addColorStop(.6, '#b07a3f'); gm.addColorStop(1, '#7d5227');
+  c.fillStyle = gm; c.beginPath(); c.ellipse(NIDO.x, NIDO.y, 80, 48, 0, 0, 7); c.fill();
+  for (let i = 0; i < 160; i++){ const a = rnd() * 6.28, d = Math.sqrt(rnd()); c.fillStyle = rnd() < .5 ? 'rgba(90,55,20,.5)' : 'rgba(240,200,140,.5)';
+    c.fillRect(NIDO.x + Math.cos(a) * 76 * d, NIDO.y + Math.sin(a) * 44 * d, 2, 2); }
+  c.fillStyle = '#3a2410'; c.beginPath(); c.ellipse(NIDO.x, NIDO.y - 4, 20, 11, 0, 0, 7); c.fill();
+  c.fillStyle = '#1c1006'; c.beginPath(); c.ellipse(NIDO.x, NIDO.y - 2, 14, 7, 0, 0, 7); c.fill();
+  /* cartelito */
+  c.fillStyle = '#7a4a22'; c.fillRect(NIDO.x + 62, NIDO.y - 62, 5, 44);
+  c.fillStyle = '#f4e1b8'; c.strokeStyle = '#7a4a22'; c.lineWidth = 3; c.beginPath(); c.rect(NIDO.x + 34, NIDO.y - 84, 62, 26); c.fill(); c.stroke();
+  c.fillStyle = '#7a4a22'; c.font = "16px 'Fredoka One', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('NIDO', NIDO.x + 65, NIDO.y - 70);
+  /* sombra de copas de árboles en las esquinas */
+  [[0, 0], [W, 0], [0, H], [W, H]].forEach(([x, y]) => { const gg = c.createRadialGradient(x, y, 20, x, y, 260); gg.addColorStop(0, 'rgba(10,40,10,.55)'); gg.addColorStop(1, 'rgba(10,40,10,0)'); c.fillStyle = gg; c.fillRect(x - 260, y - 260, 520, 520); });
+  fondo = f;
+}
 
-    let w, h;
-    let score = 0;
-    let timeLeft = 150; 
-    let gameActive = false;
-    let particles = [], crumbs = [], fireflies = [];
-    
-    let playerLives = 3; 
-    let isInvulnerable = 0; 
-    
-    const ant = { x: 400, y: 300, targetX: 400, targetY: 300, angle: 0, speed: 0, maxSpeed: 4, accel: 0.3, hasFood: false };
-    
-    const redAnt = { 
-        x: 100, y: 100, targetX: 100, targetY: 100, angle: 0, speed: 0, 
-        maxSpeed: 2.3, 
-        accel: 0.18,   
-        state: 'wander',
-        wanderTimer: 0
-    };
+/* ---------------- manchas de luz que se mueven (sprite reutilizado) ---------------- */
+const luz = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,250,210,.28)'); g.addColorStop(1, 'rgba(255,250,200,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return c; })();
+const LUCES = Array.from({ length: 6 }, (_, i) => ({ x: (i * 173) % W, y: (i * 251) % H, r: 90 + (i % 3) * 40, f: i }));
 
-    // Nido ajustado al tamaño de 858x644 (+30%)
-    const nest = { x: 429, y: 322, radius: 35 };
-    
-    const nestImg = new Image();
-    nestImg.src = "Hormi.png";
-    let imgSuccess = false;
+/* ---------------- estado del juego ---------------- */
+let jugando = false, puntos = 0, vidas = 3, tiempo = 150, inv = 0, ultimo = 0, acTiempo = 0;
+let bayas = [], parts = [], huellas = [], hojasCaen = [], marca = null;
+const hormiga = { x: W / 2, y: H / 2 + 90, tx: W / 2, ty: H / 2 + 90, a: -Math.PI / 2, v: 0, vmax: 4, acc: .3, lleva: 0, paso: 0 };
+const roja = { x: 120, y: 120, tx: 120, ty: 120, a: 0, v: 0, vmax: 2.3, acc: .18, t: 0, paso: 0 };
 
-    function init() {
-        w = canvas.width = bgCanvas.width = 858;
-        h = canvas.height = bgCanvas.height = 644;
-        
-        nestImg.onload = () => { imgSuccess = true; drawEnvironment(); };
-        nestImg.onerror = () => { imgSuccess = false; drawEnvironment(); };
+function libre(x, y){ return Math.hypot(x - NIDO.x, y - NIDO.y) > 110 && rocas.every(r => Math.hypot(x - r.x, y - r.y) > r.r + 26); }
+function nuevaBaya(){ let x, y, n = 0; do { x = 50 + Math.random() * (W - 100); y = 90 + Math.random() * (H - 140); } while (!libre(x, y) && ++n < 50);
+  bayas.push({ x, y, f: Math.random() * 6.3, oro: Math.random() < .12 }); }
 
-        if(nestImg.complete) {
-            imgSuccess = (nestImg.naturalWidth !== 0);
-            drawEnvironment();
-        }
-        
-        initFireflies();
-    }
+function chispas(x, y, col, n){ for (let i = 0; i < n; i++) parts.push({ x, y, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6 - 1, v: 1, s: 2 + Math.random() * 4, c: col }); }
+function texto(x, y, t, col){ parts.push({ x, y, vx: 0, vy: -1, v: 1.4, txt: t, c: col }); }
 
-    function drawEnvironment() {
-        bgCtx.clearRect(0,0,w,h); 
-        const rayGrad = bgCtx.createLinearGradient(0, 0, w, h);
-        rayGrad.addColorStop(0, 'rgba(255, 234, 167, 0.2)');
-        rayGrad.addColorStop(0.5, 'rgba(255, 234, 167, 0.05)');
-        rayGrad.addColorStop(1, 'rgba(255, 234, 167, 0)');
-        bgCtx.fillStyle = rayGrad;
-        bgCtx.beginPath(); bgCtx.moveTo(0,0); bgCtx.lineTo(w/2, 0); bgCtx.lineTo(w, h); bgCtx.lineTo(w/2, h); bgCtx.fill();
+function actualizarHUD(){
+  document.getElementById('score').textContent = puntos;
+  document.getElementById('hearts').textContent = '❤️'.repeat(Math.max(0, vidas)) + '🤍'.repeat(3 - Math.max(0, vidas));
+  const m = Math.floor(tiempo / 60), s = tiempo % 60; document.getElementById('time').textContent = m + ':' + String(s).padStart(2, '0');
+}
+function popEl(id){ const e = document.getElementById(id); e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); }
 
-        bgCtx.save();
-        if(imgSuccess) {
-            bgCtx.drawImage(nestImg, nest.x - 50, nest.y - 35, 100, 75);
-        } else {
-            bgCtx.fillStyle = '#5c3a21'; 
-            bgCtx.beginPath();
-            bgCtx.ellipse(nest.x, nest.y, nest.radius, nest.radius * 0.7, 0, 0, Math.PI * 2);
-            bgCtx.fill();
-        }
-        bgCtx.restore();
+function empezar(){
+  puntos = 0; vidas = 3; tiempo = 150; inv = 0; acTiempo = 0; bayas = []; parts = []; huellas = [];
+  Object.assign(hormiga, { x: W / 2, y: H / 2 + 100, tx: W / 2, ty: H / 2 + 100, v: 0, lleva: 0 });
+  Object.assign(roja, { x: 110, y: 110, tx: 110, ty: 110, v: 0, t: 0 });
+  for (let i = 0; i < 6; i++) nuevaBaya();
+  document.getElementById('start').classList.add('hide'); document.getElementById('end').classList.add('hide');
+  document.getElementById('tip').style.opacity = 1; setTimeout(() => document.getElementById('tip').style.opacity = 0, 5000);
+  actualizarHUD(); SFX.inicio(); jugando = true; ultimo = 0;
+}
+function terminar(motivo){
+  jugando = false; SFX.fin();
+  document.getElementById('endT').textContent = motivo;
+  document.getElementById('endM').innerHTML = 'Llevaste <b style="color:#2f7d32;font-size:1.3em">' + puntos + ' bayas</b> al nido.';
+  let r = []; try { r = JSON.parse(localStorage.getItem('antRecords')) || []; } catch (e) {}
+  r.push(puntos); r.sort((a, b) => b - a); r = r.slice(0, 5); try { localStorage.setItem('antRecords', JSON.stringify(r)); } catch (e) {}
+  let marcado = false;
+  document.getElementById('rec').innerHTML = r.map((s, i) => { const me = !marcado && s === puntos; if (me) marcado = true; return '<tr' + (me ? ' class="me"' : '') + '><td>#' + (i + 1) + '</td><td>' + s + ' 🍓</td></tr>'; }).join('');
+  document.getElementById('end').classList.remove('hide');
+}
 
-        bgCtx.fillStyle = 'rgba(10, 5, 3, 0.8)';
-        bgCtx.beginPath(); bgCtx.ellipse(nest.x, nest.y - 10, 10, 4, 0, 0, Math.PI*2); bgCtx.fill();
-        
-        const vigGrad = bgCtx.createRadialGradient(w/2, h/2, h/3, w/2, h/2, w/1.2);
-        vigGrad.addColorStop(0, 'rgba(0,0,0,0)'); vigGrad.addColorStop(1, 'rgba(0,0,0,0.6)');
-        bgCtx.fillStyle = vigGrad; bgCtx.fillRect(0,0,w,h);
-    }
+/* ---------------- control ---------------- */
+function destino(e){
+  if (!jugando) return; const r = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e;
+  hormiga.tx = (p.clientX - r.left) / r.width * W; hormiga.ty = (p.clientY - r.top) / r.height * H; marca = { x: hormiga.tx, y: hormiga.ty, t: 1 };
+}
+cv.addEventListener('mousedown', destino);
+cv.addEventListener('mousemove', e => { if (e.buttons & 1) destino(e); });
+cv.addEventListener('touchstart', e => { e.preventDefault(); destino(e); }, { passive: false });
+cv.addEventListener('touchmove', e => { e.preventDefault(); destino(e); }, { passive: false });
 
-    function initFireflies() {
-        for(let i=0; i<15; i++) {
-            fireflies.push({ x: Math.random()*w, y: Math.random()*h, angle: Math.random() * Math.PI*2, speed: 0.2 + Math.random()*0.5, pulse: Math.random() * Math.PI*2 });
-        }
-    }
+/* ---------------- movimiento ---------------- */
+function girarHacia(o, gx, gy, giro, dt){
+  const dx = gx - o.x, dy = gy - o.y, d = Math.hypot(dx, dy);
+  if (d > 5){ let df = Math.atan2(dy, dx) - o.a; while (df < -Math.PI) df += 6.2832; while (df > Math.PI) df -= 6.2832;
+    o.a += df * Math.min(1, giro * dt); o.v = Math.min(o.v + o.acc * dt, o.vmax); }
+  else o.v *= Math.pow(.7, dt);
+  let nx = o.x + Math.cos(o.a) * o.v * dt, ny = o.y + Math.sin(o.a) * o.v * dt;
+  for (const r of rocas){ const d2 = Math.hypot(nx - r.x, ny - r.y), min = r.r + 12; if (d2 < min){ nx = r.x + (nx - r.x) / d2 * min; ny = r.y + (ny - r.y) / d2 * min; } }
+  o.x = Math.max(16, Math.min(W - 16, nx)); o.y = Math.max(16, Math.min(H - 16, ny)); o.paso += o.v * dt * .25;
+}
+function paso(dt){
+  girarHacia(hormiga, hormiga.tx, hormiga.ty, .2, dt);
+  if (hormiga.v > 1 && Math.random() < .25 * dt) huellas.push({ x: hormiga.x - Math.cos(hormiga.a) * 12, y: hormiga.y - Math.sin(hormiga.a) * 12, v: 1 });
+  /* hormiga roja: misma inteligencia que el juego original, un poco más rápida a medida que pasa el tiempo */
+  roja.vmax = 2.3 + (150 - tiempo) / 150 * .6;
+  const dist = Math.hypot(hormiga.x - roja.x, hormiga.y - roja.y);
+  if (dist < 60){ roja.tx = hormiga.x; roja.ty = hormiga.y; }
+  else if ((roja.t -= dt) <= 0){ const e = Math.random();
+    if (e < .6){ roja.tx = hormiga.x + (Math.random() - .5) * 170; roja.ty = hormiga.y + (Math.random() - .5) * 170; }
+    else if (e < .8){ roja.tx = NIDO.x + (Math.random() - .5) * 150; roja.ty = NIDO.y + (Math.random() - .5) * 150; }
+    else { roja.tx = 40 + Math.random() * (W - 80); roja.ty = 40 + Math.random() * (H - 80); }
+    roja.tx = Math.max(30, Math.min(W - 30, roja.tx)); roja.ty = Math.max(30, Math.min(H - 30, roja.ty)); roja.t = 40 + Math.random() * 50; }
+  girarHacia(roja, roja.tx, roja.ty, .1, dt);
+  if (inv > 0) inv -= dt;
+  if (dist < 34 && inv <= 0){
+    inv = 90; vidas--; SFX.golpe(); chispas(hormiga.x, hormiga.y, '#ff5a4a', 16); popEl('hearts');
+    hormiga.x -= Math.cos(roja.a) * 45; hormiga.y -= Math.sin(roja.a) * 45; hormiga.tx = hormiga.x; hormiga.ty = hormiga.y;
+    if (hormiga.lleva){ texto(hormiga.x, hormiga.y - 20, '¡Se te cayó!', '#ff5a4a'); hormiga.lleva = 0; }
+    actualizarHUD(); if (vidas <= 0) terminar('¡Te atrapó la hormiga roja!');
+  }
+  for (let i = bayas.length - 1; i >= 0; i--){ const b = bayas[i];
+    if (!hormiga.lleva && Math.hypot(b.x - hormiga.x, b.y - hormiga.y) < 24){ hormiga.lleva = b.oro ? 3 : 1; bayas.splice(i, 1); SFX.comer(); chispas(b.x, b.y, b.oro ? '#ffd23f' : '#ff4757', 12); nuevaBaya(); } }
+  if (hormiga.lleva && Math.hypot(NIDO.x - hormiga.x, NIDO.y - 4 - hormiga.y) < NIDO.r){
+    puntos += hormiga.lleva; (hormiga.lleva > 1 ? SFX.oro : SFX.nido)(); texto(NIDO.x, NIDO.y - 50, '+' + hormiga.lleva, '#ffd23f'); chispas(NIDO.x, NIDO.y, '#ffd23f', 18);
+    hormiga.lleva = 0; actualizarHUD(); popEl('score'); }
+  if (Math.random() < .004 * dt) hojasCaen.push({ x: Math.random() * W, y: -20, a: Math.random() * 6, col: ['#e0a33a', '#c9792a', '#d9622b'][(Math.random() * 3) | 0] });
+}
 
-    function startGame() {
-        if(audioCtx.state === 'suspended') audioCtx.resume();
-        sfx.start(); // Sonido de inicio
-        
-        document.getElementById('start-screen').style.display = 'none';
-        gameActive = true; score = 0; spawnCrumbs(5); requestAnimationFrame(update);
-        
-        let timer = setInterval(() => {
-            if(!gameActive) { clearInterval(timer); return; }
-            timeLeft--;
-            const m = Math.floor(timeLeft/60); const s = timeLeft%60;
-            document.getElementById('time-val').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
-            if(timeLeft <= 0) endGame("¡Tiempo agotado!");
-        }, 1000);
-    }
+/* ---------------- dibujo ---------------- */
+function dibujarHormiga(o, roja2, t){
+  const c = ctx; c.save(); c.translate(o.x, o.y); c.rotate(o.a); c.scale(1.25, 1.25);
+  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(-3, 6, 22, 11, 0, 0, 7); c.fill();
+  const mov = o.v > .4 ? Math.sin(o.paso * 2.2) * 6 : 0, pata = roja2 ? '#7a1f16' : '#1a1a1a';
+  c.strokeStyle = pata; c.lineWidth = 2.6; c.lineCap = 'round';
+  [[5, 12, 1], [-2, -1, -1], [-9, -13, 1]].forEach(([x0, x1, s]) => { const m = mov * s;
+    c.beginPath(); c.moveTo(x0, -3); c.quadraticCurveTo(x0 + 2, -12, x1 + m, -17); c.stroke();
+    c.beginPath(); c.moveTo(x0, 3); c.quadraticCurveTo(x0 + 2, 12, x1 - m, 17); c.stroke(); });
+  const C1 = roja2 ? '#e0402f' : '#3a3a44', C2 = roja2 ? '#9e1f14' : '#121216';
+  const cuerpo = (x, y, rx, ry) => { const g = c.createRadialGradient(x - rx * .35, y - ry * .45, 1, x, y, rx * 1.1); g.addColorStop(0, C1); g.addColorStop(1, C2); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
+  cuerpo(-13, 0, 12, 9); cuerpo(0, 0, 6.5, 5.5); cuerpo(12, 0, 9, 8);
+  c.fillStyle = 'rgba(255,255,255,.28)'; c.beginPath(); c.ellipse(-15, -4, 5, 2.4, .4, 0, 7); c.fill();
+  /* antenas */
+  const an = Math.sin(t / 120) * 2; c.strokeStyle = pata; c.lineWidth = 1.8;
+  c.beginPath(); c.moveTo(17, -4); c.quadraticCurveTo(24, -12 + an, 29, -9 + an); c.stroke(); c.beginPath(); c.moveTo(17, 4); c.quadraticCurveTo(24, 12 - an, 29, 9 - an); c.stroke();
+  c.fillStyle = pata; c.beginPath(); c.arc(29, -9 + an, 2, 0, 7); c.arc(29, 9 - an, 2, 0, 7); c.fill();
+  /* ojos grandes */
+  c.fillStyle = '#fff'; c.beginPath(); c.ellipse(15, -4, 3.6, 3, 0, 0, 7); c.ellipse(15, 4, 3.6, 3, 0, 0, 7); c.fill();
+  c.fillStyle = roja2 ? '#ffd23f' : '#111'; c.beginPath(); c.arc(16.5, -4, 1.8, 0, 7); c.arc(16.5, 4, 1.8, 0, 7); c.fill();
+  if (roja2){ c.strokeStyle = '#4a0e08'; c.lineWidth = 2; c.beginPath(); c.moveTo(12, -8.5); c.lineTo(18, -5.5); c.moveTo(12, 8.5); c.lineTo(18, 5.5); c.stroke(); }
+  if (o.lleva){ const oro = o.lleva > 1; c.fillStyle = oro ? '#ffcf33' : '#e8324a'; c.beginPath(); c.arc(25, 0, 8, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.arc(22.5, -2.5, 2.4, 0, 7); c.fill(); c.fillStyle = '#3c9a3a'; c.beginPath(); c.ellipse(25, -8, 4, 2, 0, 0, 7); c.fill(); }
+  c.restore();
+}
+function dibujarBaya(b, t){
+  const y = b.y + Math.sin(t / 250 + b.f) * 3, c = ctx;
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(b.x, b.y + 10, 9, 3.5, 0, 0, 7); c.fill();
+  if (b.oro){ c.globalAlpha = .35 + .2 * Math.sin(t / 200 + b.f); c.drawImage(luz, b.x - 26, y - 26, 52, 52); c.globalAlpha = 1; }
+  const g = c.createRadialGradient(b.x - 3, y - 3, 1, b.x, y, 10); g.addColorStop(0, b.oro ? '#fff2a8' : '#ff7a8a'); g.addColorStop(1, b.oro ? '#e0a400' : '#c4142c');
+  c.fillStyle = g; c.beginPath(); c.arc(b.x - 4, y + 1, 6.5, 0, 7); c.arc(b.x + 4, y + 1, 6.5, 0, 7); c.arc(b.x, y - 4, 6.5, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(b.x - 3, y - 6, 2, 0, 7); c.fill();
+  c.fillStyle = '#3c9a3a'; c.beginPath(); c.ellipse(b.x + 4, y - 10, 5, 2.4, -.5, 0, 7); c.fill();
+}
+function dibujar(t){
+  const c = ctx; c.setTransform(K, 0, 0, K, 0, 0);
+  if (!fondo) construirFondo();
+  c.drawImage(fondo, 0, 0, W, H);
+  for (let i = huellas.length - 1; i >= 0; i--){ const h = huellas[i]; h.v -= .006; if (h.v <= 0){ huellas.splice(i, 1); continue; }
+    c.fillStyle = 'rgba(60,40,20,' + (h.v * .3) + ')'; c.beginPath(); c.arc(h.x, h.y, 2, 0, 7); c.fill(); }
+  if (marca){ marca.t -= .03; if (marca.t <= 0) marca = null; else { c.strokeStyle = 'rgba(255,255,255,' + marca.t + ')'; c.lineWidth = 3; c.beginPath(); c.arc(marca.x, marca.y, 18 - marca.t * 8, 0, 7); c.stroke(); } }
+  bayas.forEach(b => dibujarBaya(b, t));
+  /* flecha que indica el nido cuando lleva comida */
+  if (hormiga.lleva && jugando){ const a = Math.atan2(NIDO.y - hormiga.y, NIDO.x - hormiga.x), d = Math.hypot(NIDO.y - hormiga.y, NIDO.x - hormiga.x);
+    if (d > 110){ c.save(); c.translate(hormiga.x + Math.cos(a) * 44, hormiga.y + Math.sin(a) * 44); c.rotate(a); c.globalAlpha = .55 + .3 * Math.sin(t / 150);
+      c.fillStyle = '#fff'; c.beginPath(); c.moveTo(10, 0); c.lineTo(-6, -8); c.lineTo(-2, 0); c.lineTo(-6, 8); c.closePath(); c.fill(); c.restore(); c.globalAlpha = 1; } }
+  dibujarHormiga(roja, true, t);
+  if (!(inv > 0 && Math.floor(t / 100) % 2)) dibujarHormiga(hormiga, false, t);
+  for (let i = parts.length - 1; i >= 0; i--){ const p = parts[i]; p.x += p.vx; p.y += p.vy; p.v -= .03; if (p.v <= 0){ parts.splice(i, 1); continue; }
+    c.globalAlpha = Math.min(1, p.v);
+    if (p.txt){ c.font = "28px 'Fredoka One', sans-serif"; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = '#5a3417'; c.strokeText(p.txt, p.x, p.y); c.fillStyle = p.c; c.fillText(p.txt, p.x, p.y); }
+    else { c.fillStyle = p.c; c.beginPath(); c.arc(p.x, p.y, p.s, 0, 7); c.fill(); } }
+  c.globalAlpha = 1;
+  for (let i = hojasCaen.length - 1; i >= 0; i--){ const h = hojasCaen[i]; h.y += .8; h.a += .03; h.x += Math.sin(h.a) * .8; if (h.y > H + 20){ hojasCaen.splice(i, 1); continue; } hoja(c, h.x, h.y, 9, h.a, h.col); }
+  LUCES.forEach(L => { const x = L.x + Math.sin(t / 3000 + L.f) * 40, y = L.y + Math.cos(t / 3700 + L.f) * 30; c.drawImage(luz, x - L.r, y - L.r, L.r * 2, L.r * 2); });
+}
 
-    function spawnCrumbs(num) {
-        for(let i=0; i<num; i++) crumbs.push({ x: 40 + Math.random()*(w-80), y: 40 + Math.random()*(h-80), offsetY: Math.random() * Math.PI * 2 });
-    }
-
-    canvas.addEventListener('mousedown', (e) => setTarget(e.offsetX, e.offsetY));
-    canvas.addEventListener('touchstart', (e) => { const rect = canvas.getBoundingClientRect(); setTarget(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top); });
-
-    function setTarget(x, y) { ant.targetX = x; ant.targetY = y; createParticles(x, y, '#0be881', 5); }
-
-    function update() {
-        if(!gameActive) return;
-
-        const dx = ant.targetX - ant.x; const dy = ant.targetY - ant.y; const dist = Math.hypot(dx, dy);
-        if(dist > 5) {
-            let diff = Math.atan2(dy, dx) - ant.angle;
-            while (diff < -Math.PI) diff += Math.PI * 2; while (diff > Math.PI) diff -= Math.PI * 2;
-            ant.angle += diff * 0.2; 
-            ant.speed = Math.min(ant.speed + ant.accel, ant.maxSpeed);
-            ant.x += Math.cos(ant.angle) * ant.speed; ant.y += Math.sin(ant.angle) * ant.speed;
-        } else { ant.speed *= 0.7; }
-        ant.x = Math.max(15, Math.min(w - 15, ant.x)); ant.y = Math.max(15, Math.min(h - 15, ant.y));
-
-        const distToPlayer = Math.hypot(ant.x - redAnt.x, ant.y - redAnt.y);
-        
-        if(distToPlayer < 37) {
-            redAnt.state = 'chase';
-            redAnt.targetX = ant.x; redAnt.targetY = ant.y;
-        } else {
-            redAnt.state = 'wander';
-            redAnt.wanderTimer--;
-            
-            if(redAnt.wanderTimer <= 0) {
-                let strategy = Math.random();
-                if (strategy < 0.6) {
-                    redAnt.targetX = Math.max(30, Math.min(w-30, ant.x + (Math.random()-0.5)*150));
-                    redAnt.targetY = Math.max(30, Math.min(h-30, ant.y + (Math.random()-0.5)*150));
-                } else if (strategy < 0.8) {
-                    redAnt.targetX = nest.x + (Math.random()-0.5)*120;
-                    redAnt.targetY = nest.y + (Math.random()-0.5)*120;
-                } else {
-                    redAnt.targetX = 30 + Math.random()*(w-60); 
-                    redAnt.targetY = 30 + Math.random()*(h-60);
-                }
-                redAnt.wanderTimer = 40 + Math.random()*50; 
-            }
-        }
-
-        const edx = redAnt.targetX - redAnt.x; const edy = redAnt.targetY - redAnt.y; const edist = Math.hypot(edx, edy);
-        if(edist > 5) {
-            let ediff = Math.atan2(edy, edx) - redAnt.angle;
-            while (ediff < -Math.PI) ediff += Math.PI * 2; while (ediff > Math.PI) ediff -= Math.PI * 2;
-            redAnt.angle += ediff * 0.1;
-            redAnt.speed = Math.min(redAnt.speed + redAnt.accel, redAnt.maxSpeed);
-            redAnt.x += Math.cos(redAnt.angle) * redAnt.speed; redAnt.y += Math.sin(redAnt.angle) * redAnt.speed;
-        }
-
-        if(isInvulnerable > 0) isInvulnerable--;
-        
-        if(distToPlayer < 35 && isInvulnerable <= 0) {
-            isInvulnerable = 90; 
-            sfx.hit(); // Sonido de daño
-            createParticles(ant.x, ant.y, '#e74c3c', 15); 
-            
-            ant.x -= Math.cos(redAnt.angle) * 45;
-            ant.y -= Math.sin(redAnt.angle) * 45;
-            ant.targetX = ant.x; ant.targetY = ant.y; 
-
-            playerLives--;
-            document.getElementById('hp-' + (playerLives + 1)).classList.add('hp-lost');
-            document.getElementById('hp-text').innerText = playerLives + '/3';
-            
-            if(playerLives <= 0) endGame("¡La hormiga roja te ha devorado!");
-        }
-
-        crumbs.forEach((c, i) => {
-            if(Math.hypot(c.x - ant.x, c.y - ant.y) < 22 && !ant.hasFood) {
-                ant.hasFood = true; crumbs.splice(i, 1);
-                sfx.eat(); // Sonido al agarrar la baya
-                createParticles(ant.x, ant.y, '#ff4757', 12); spawnCrumbs(1);
-            }
-        });
-
-        if(Math.hypot(nest.x - ant.x, nest.y - ant.y) < nest.radius - 10 && ant.hasFood) {
-            ant.hasFood = false; score += 1; document.getElementById('score-val').innerText = score;
-            sfx.deposit(); // Sonido feliz al dejar la baya en el nido
-            createParticles(nest.x, nest.y, '#ffd32a', 15); 
-            const scoreEl = document.getElementById('score-val');
-            scoreEl.style.transform = 'scale(1.5)'; setTimeout(() => scoreEl.style.transform = 'scale(1)', 200);
-        }
-        
-        draw(); requestAnimationFrame(update);
-    }
-
-    function draw() {
-        ctx.clearRect(0,0,w,h);
-
-        fireflies.forEach(f => {
-            f.x += Math.cos(f.angle) * f.speed; f.y += Math.sin(f.angle) * f.speed;
-            f.angle += (Math.random() - 0.5) * 0.1; f.pulse += 0.05;
-            if(f.x<0 || f.x>w) f.angle = Math.PI - f.angle; if(f.y<0 || f.y>h) f.angle = -f.angle;
-            let alpha = 0.3 + Math.sin(f.pulse) * 0.3;
-            ctx.fillStyle = `rgba(255, 234, 167, ${alpha})`; ctx.shadowColor = '#ffeaa7'; ctx.shadowBlur = 10;
-            ctx.beginPath(); ctx.arc(f.x, f.y, 2, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0; 
-        });
-
-        let time = Date.now() / 250;
-        crumbs.forEach(c => {
-            let floatY = Math.sin(time + c.offsetY) * 3;
-            ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.beginPath(); ctx.ellipse(c.x, c.y + 8, 8, 3, 0, 0, Math.PI*2); ctx.fill();
-            ctx.shadowColor = '#ff4757'; ctx.shadowBlur = 15; ctx.fillStyle = '#ff4757';
-            ctx.beginPath(); ctx.arc(c.x, c.y + floatY, 7, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
-            ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(c.x - 2, c.y - 2 + floatY, 2.5, 0, Math.PI*2); ctx.fill();
-        });
-
-        particles.forEach((p, i) => {
-            p.x += p.vx; p.y += p.vy; p.life -= 0.03;
-            if(p.life <= 0) { particles.splice(i, 1); return; }
-            ctx.fillStyle = p.color; ctx.globalAlpha = p.life;
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1;
-        });
-
-        if(isInvulnerable === 0 || Math.floor(Date.now() / 100) % 2 === 0) drawAnt(ant, '#1e272e', '#111');
-        
-        drawAnt(redAnt, '#c0392b', '#922b21', true);
-    }
-
-    function drawAnt(entity, bodyColor, legColor, isEnemy = false) {
-        ctx.save(); ctx.translate(entity.x, entity.y); ctx.rotate(entity.angle);
-        ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.ellipse(-2, 4, 18, 10, 0, 0, Math.PI*2); ctx.fill();
-
-        ctx.strokeStyle = legColor; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-        let walk = entity.speed > 0.5 ? Math.sin(Date.now() / 50) * 5 : 0; 
-        ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(10 + walk, -14); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(10 - walk, 14); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(-2 - walk, -16); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(-2 + walk, 16); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-12 + walk, -14); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-12 - walk, 14); ctx.stroke();
-
-        ctx.fillStyle = bodyColor;
-        ctx.beginPath(); ctx.ellipse(-10, 0, 10, 8, 0, 0, Math.PI*2); ctx.fill(); 
-        ctx.beginPath(); ctx.ellipse(0, 0, 6, 5, 0, 0, Math.PI*2); ctx.fill();  
-        ctx.beginPath(); ctx.ellipse(10, 0, 8, 7, 0, 0, Math.PI*2); ctx.fill();  
-
-        ctx.fillStyle = 'rgba(255,255,255,0.15)';
-        ctx.beginPath(); ctx.ellipse(-12, -3, 4, 2, Math.PI/6, 0, Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(9, -2, 3, 1.5, Math.PI/6, 0, Math.PI*2); ctx.fill(); 
-
-        ctx.strokeStyle = legColor; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(15, -2); ctx.quadraticCurveTo(22, -10, 24, -5); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(15, 2); ctx.quadraticCurveTo(22, 10, 24, 5); ctx.stroke();
-
-        if(isEnemy) {
-            ctx.fillStyle = '#f1c40f'; 
-            ctx.beginPath(); ctx.arc(11, -3, 1.5, 0, Math.PI*2); ctx.fill();
-            ctx.beginPath(); ctx.arc(11, 3, 1.5, 0, Math.PI*2); ctx.fill();
-        }
-
-        if(entity.hasFood) {
-            ctx.shadowColor = '#ff4757'; ctx.shadowBlur = 10; ctx.fillStyle = '#ff4757';
-            ctx.beginPath(); ctx.arc(19, 0, 7, 0, Math.PI*2); ctx.fill(); ctx.shadowBlur = 0;
-            ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(17, -2, 2, 0, Math.PI*2); ctx.fill();
-        }
-        ctx.restore();
-    }
-
-    function createParticles(x, y, color, amount) {
-        for(let i=0; i<amount; i++) {
-            particles.push({ x, y, color, vx: (Math.random()-0.5)*6, vy: (Math.random()-0.5)*6, life: 1, size: 2 + Math.random()*4 });
-        }
-    }
-
-    function saveAndDisplayRecords(currentScore) {
-        let scores = JSON.parse(localStorage.getItem('antRecords')) || [];
-        scores.push(currentScore);
-        scores.sort((a, b) => b - a);
-        scores = scores.slice(0, 5);
-        localStorage.setItem('antRecords', JSON.stringify(scores));
-
-        const tbody = document.getElementById('records-body');
-        tbody.innerHTML = '';
-        scores.forEach((s, index) => {
-            let tr = document.createElement('tr');
-            if(s === currentScore) tr.style.color = '#0be881';
-            tr.innerHTML = `<td>#${index + 1}</td><td>${s} Bayas</td>`;
-            tbody.appendChild(tr);
-        });
-    }
-
-    function endGame(reason) {
-        gameActive = false; 
-        sfx.gameover(); // Sonido triste al terminar
-        document.getElementById('end-screen').style.display = 'flex';
-        document.getElementById('end-title').innerText = reason;
-        document.getElementById('end-msg').innerHTML = `Llevaste <b style="color:var(--gold); font-size:1.2rem;">${score} bayas</b> al nido.`;
-        saveAndDisplayRecords(score);
-    }
-
-    init();
+/* ---------------- bucle con tiempo real ---------------- */
+function bucle(t){
+  requestAnimationFrame(bucle);
+  const dt = ultimo ? Math.min(3, (t - ultimo) / 16.667) : 1; ultimo = t;
+  if (jugando){ paso(dt); acTiempo += dt * 16.667; if (acTiempo >= 1000){ acTiempo -= 1000; tiempo--; actualizarHUD(); if (tiempo <= 10) popEl('time'); if (tiempo <= 0) terminar('¡Se terminó el tiempo!'); } }
+  dibujar(t);
+}
+document.getElementById('go').onclick = empezar;
+document.getElementById('again').onclick = empezar;
+ajustar(); requestAnimationFrame(bucle);
 </script>
 </body>
 </html>

@@ -2,403 +2,228 @@
 <html lang="es">
 <head>
 <script src="lib/rendimiento.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>El Relojito - Prof. Gastón</title>
-    <style>
-        @import url('fuentes/fuentes.css');
-
-        :root {
-            --bg-color: #a8e6cf;
-            --clock-face: #fff;
-            --clock-border: #34495e;
-            --hand-hour: #e74c3c;
-            --hand-min: #2c3e50;
-        }
-
-        body {
-            background-color: #2c3e50;
-            font-family: 'Open Sans', sans-serif;
-            margin: 0; height: 100vh;
-            display: flex; align-items: center; justify-content: center;
-            overflow: hidden; user-select: none;
-        }
-
-        .watermark {
-            position: fixed; bottom: 10px; right: 15px;
-            color: rgba(255, 255, 255, 0.3); font-family: 'Fredoka One'; font-size: 0.9rem;
-            pointer-events: none; z-index: 999;
-        }
-
-        /* --- MARCO TIPO TV RETRO --- */
-        #game-frame {
-            width: 95%; max-width: 500px;
-            height: 95vh; max-height: 700px;
-            background: radial-gradient(circle at center, #81ecec 0%, #00cec9 100%);
-            border-radius: 30px;
-            border: 8px solid #dfe6e9;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-            position: relative;
-            overflow: hidden;
-            display: flex; flex-direction: column; align-items: center;
-            padding: 10px; box-sizing: border-box;
-            justify-content: space-between; 
-            padding-bottom: 30px;
-        }
-
-        header {
-            width: 100%; text-align: center; margin-top: 10px; z-index: 10;
-        }
-        h1 {
-            font-family: 'Fredoka One'; color: white;
-            font-size: 2rem; margin: 0;
-            text-shadow: 2px 2px 0 rgba(0,0,0,0.15);
-        }
-        
-        .level-indicator {
-            display: flex; justify-content: center; gap: 5px; margin-bottom: 5px;
-        }
-        .dot {
-            width: 10px; height: 10px; background: rgba(255,255,255,0.4); border-radius: 50%;
-        }
-        .dot.active { background: #f1c40f; box-shadow: 0 0 5px #f1c40f; transform: scale(1.2); }
-
-        .status-bar {
-            background: rgba(255,255,255,0.3);
-            padding: 4px 15px; border-radius: 20px;
-            display: inline-flex; gap: 15px; margin-top: 5px;
-            font-weight: bold; color: #2d3436; font-family: 'Fredoka One';
-        }
-
-        /* --- RELOJ ANALÓGICO --- */
-        .clock-container {
-            width: 240px; height: 240px;
-            background: var(--clock-face);
-            border-radius: 50%;
-            border: 12px solid var(--clock-border);
-            position: relative;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-            flex-shrink: 0; /* EVITA APLASTAMIENTO */
-            margin: 10px 0;
-        }
-
-        /* Números generados por JS */
-        .clock-number {
-            position: absolute;
-            width: 30px; height: 30px;
-            text-align: center; line-height: 30px;
-            font-family: 'Fredoka One'; color: #2d3436; font-size: 1.2rem;
-            left: 50%; top: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-        /* Agujas */
-        .hand {
-            position: absolute; bottom: 50%; left: 50%;
-            transform-origin: bottom center;
-            border-radius: 5px 5px 0 0;
-            box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
-            transition: transform 1s cubic-bezier(0.4, 2.5, 0.5, 0.8);
-        }
-        .hour-hand {
-            width: 8px; height: 60px; background: var(--hand-hour);
-            margin-left: -4px; z-index: 2;
-        }
-        .min-hand {
-            width: 6px; height: 90px; background: var(--hand-min);
-            margin-left: -3px; z-index: 3;
-        }
-        .center-dot {
-            position: absolute; top: 50%; left: 50%;
-            width: 16px; height: 16px; background: #333;
-            border-radius: 50%; transform: translate(-50%, -50%);
-            z-index: 4; border: 3px solid #e74c3c;
-        }
-
-        /* --- BOTONES --- */
-        #options-area {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 15px;
-            width: 100%; max-width: 360px;
-        }
-        
-        .digital-btn {
-            background: white;
-            border: none; border-radius: 15px;
-            padding: 10px; font-family: 'Courier New', monospace;
-            font-size: 1.8rem; font-weight: bold; color: #2d3436;
-            box-shadow: 0 6px 0 #b2bec3;
-            cursor: pointer; transition: transform 0.1s;
-        }
-        .digital-btn:active { transform: translateY(6px); box-shadow: none; }
-        .correct { background: #2ecc71 !important; color: white !important; box-shadow: 0 6px 0 #27ae60 !important; }
-        .wrong { background: #e74c3c !important; color: white !important; animation: shake 0.4s; }
-
-        #mascot {
-            position: absolute; bottom: 5px; left: 10px;
-            font-size: 3.5rem; z-index: 0; opacity: 0.9;
-            transform: rotate(-10deg); pointer-events: none;
-        }
-
-        /* MODALES */
-        .modal-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(44, 62, 80, 0.95); z-index: 100;
-            display: none; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center; color: white;
-        }
-        .modal-btn {
-            padding: 15px 30px; font-size: 1.5rem; background: #f1c40f; color: #2c3e50;
-            border: none; border-radius: 50px; cursor: pointer; font-family: 'Fredoka One';
-            margin-top: 20px; box-shadow: 0 5px 0 #d35400;
-        }
-
-        @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-8px);} 75%{transform:translateX(8px);} }
-        
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>El Relojito - Prof. Gastón</title>
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<style>
+/* =====================================================================
+   EL RELOJITO — leer la hora en el reloj de agujas (rediseño)
+   Habitación ilustrada, reloj de péndulo grande, búho que explica la hora
+   con palabras ("son las 3 y media") y la dice en voz alta.
+   ===================================================================== */
+:root{--u:min(1vw,1.75vh);--ink:#3b2a1f;--wood:#9a5b2e;--woodd:#6b3a18;--ok:#2ea44f;--bad:#e5484d}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Fredoka One','Trebuchet MS',sans-serif;color:var(--ink)}
+/* ---------- habitación ---------- */
+body{background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 calc(var(--u)*2.2),transparent calc(var(--u)*2.2) calc(var(--u)*4.4)),
+  linear-gradient(#ffd8a8,#ffc58a 70%)}
+.zocalo{position:fixed;left:0;right:0;bottom:0;height:14vh;background:linear-gradient(#b8743f,#8e5228);box-shadow:0 -6px 0 #6b3a18}
+.zocalo::before{content:"";position:absolute;left:0;right:0;top:0;height:2.2vh;background:#d08b52}
+.ventana{position:fixed;right:6vw;top:9vh;width:22vw;height:30vh;border:calc(var(--u)*1.1) solid #fff;border-radius:calc(var(--u)*1.2);overflow:hidden;
+  background:linear-gradient(#6ec6ff,#c7ecff);box-shadow:0 8px 0 rgba(0,0,0,.12)}
+.ventana::before,.ventana::after{content:"";position:absolute;background:#fff}
+.ventana::before{left:50%;top:0;bottom:0;width:calc(var(--u)*.8);transform:translateX(-50%)}
+.ventana::after{top:50%;left:0;right:0;height:calc(var(--u)*.8);transform:translateY(-50%)}
+.nube{position:absolute;height:22%;width:40%;background:#fff;border-radius:99px;animation:nube linear infinite}
+.nube::before{content:"";position:absolute;width:55%;height:150%;left:15%;top:-60%;background:#fff;border-radius:50%}
+@keyframes nube{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+.solv{position:absolute;right:12%;top:12%;width:22%;aspect-ratio:1;border-radius:50%;background:#ffd23f;box-shadow:0 0 20px #ffe680}
+.cortina{position:fixed;top:6vh;width:7vw;height:40vh;background:repeating-linear-gradient(90deg,#e8556d 0 1.6vw,#d63f58 1.6vw 3.2vw);border-radius:0 0 40% 40%/0 0 12% 12%;box-shadow:0 6px 0 rgba(0,0,0,.1)}
+.estante{position:fixed;left:4vw;top:20vh;width:18vw;height:1.6vh;background:#8e5228;border-radius:4px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.estante span{position:absolute;bottom:100%;font-size:7vmin;line-height:1;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+.cuadro{position:fixed;left:6vw;top:34vh;width:12vw;height:16vh;border:calc(var(--u)*1) solid #8e5228;background:linear-gradient(#a8e6ff,#c8f2c0 60%,#7bcf6a 60%);border-radius:6px}
+.cuadro::after{content:"";position:absolute;left:30%;bottom:28%;width:40%;height:35%;background:#ff8a65;clip-path:polygon(50% 0,100% 45%,100% 100%,0 100%,0 45%)}
+/* ---------- juego ---------- */
+#game{position:relative;z-index:2;height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:2vh 6vw 6vh;gap:3vw}
+.izq{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.reloj{position:relative;width:min(58vh,40vw);display:flex;flex-direction:column;align-items:center}
+.caja{width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c47a42,var(--wood) 55%,var(--woodd));padding:5.5%;box-shadow:0 calc(var(--u)*1.4) 0 #5a3014,0 calc(var(--u)*3) calc(var(--u)*5) rgba(0,0,0,.3)}
+svg{width:100%;height:100%;display:block;overflow:visible}
+.aguja{transition:transform .9s cubic-bezier(.3,1.6,.5,1);transform-origin:100px 100px}
+.pendulo{width:22%;height:min(18vh,14vw);background:linear-gradient(90deg,#7a4520,var(--wood),#7a4520);margin-top:-4%;border-radius:0 0 18px 18px;position:relative;overflow:hidden;box-shadow:0 8px 0 #5a3014;z-index:-1}
+.pendulo i{position:absolute;left:50%;top:-10%;width:6%;height:80%;background:#d9a441;transform-origin:50% 0;animation:pend 1.6s ease-in-out infinite alternate}
+.pendulo i::after{content:"";position:absolute;left:50%;bottom:-18%;width:520%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe39a,#d9a441 60%,#a6731b)}
+@keyframes pend{from{transform:translateX(-50%) rotate(-16deg)}to{transform:translateX(-50%) rotate(16deg)}}
+.der{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.2);background:rgba(255,248,236,.9);border:calc(var(--u)*.6) solid #fff;border-radius:calc(var(--u)*4);padding:calc(var(--u)*1.8) calc(var(--u)*3);box-shadow:0 calc(var(--u)*1.2) calc(var(--u)*3) rgba(120,60,20,.25)}
+.hud{display:flex;gap:calc(var(--u)*1.2);align-items:center}
+.chip{background:#fff;border:calc(var(--u)*.4) solid #f0b27a;border-radius:999px;padding:calc(var(--u)*.4) calc(var(--u)*1.6);font-size:calc(var(--u)*2.1);box-shadow:0 calc(var(--u)*.45) 0 #e09a5a}
+.estrellas{font-size:calc(var(--u)*2.1);letter-spacing:3px;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+h1{margin:0;font-weight:normal;font-size:calc(var(--u)*4.2);color:#f08a24;text-shadow:0 calc(var(--u)*.4) 0 #ffd9b0}
+.preg{font-size:calc(var(--u)*2.5);color:#7a3e14}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.8)}
+.dig{font-family:'Courier New',monospace;font-weight:bold;font-size:calc(var(--u)*4.2);letter-spacing:2px;color:#7cff8e;background:linear-gradient(#26313d,#121a22);
+  border:calc(var(--u)*.6) solid #4a5867;border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*.7) calc(var(--u)*2.2);cursor:pointer;
+  box-shadow:0 calc(var(--u)*.8) 0 #2a333d,inset 0 0 calc(var(--u)*1.4) rgba(124,255,142,.15);text-shadow:0 0 calc(var(--u)*.8) rgba(124,255,142,.8);transition:transform .1s}
+.dig:hover{transform:translateY(-3px)}
+.dig:active{transform:translateY(4px);box-shadow:0 calc(var(--u)*.2) 0 #2a333d}
+.dig.ok{border-color:var(--ok);background:linear-gradient(#2ea44f,#1d7a37);color:#fff;text-shadow:none}
+.dig.no{border-color:var(--bad);color:#ff8a8a;text-shadow:0 0 8px rgba(255,80,80,.7);animation:shake .4s;pointer-events:none;opacity:.65}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.buho{display:flex;align-items:flex-end;gap:calc(var(--u)*1);min-height:calc(var(--u)*8)}
+.buho > b{font-size:calc(var(--u)*7);line-height:1;font-family:system-ui,'Segoe UI Emoji',sans-serif;animation:buho 3s ease-in-out infinite}
+@keyframes buho{50%{transform:rotate(-6deg) translateY(-4px)}}
+.globo{position:relative;background:#fff3e0;border-radius:calc(var(--u)*2);padding:calc(var(--u)*1) calc(var(--u)*1.8);font-size:calc(var(--u)*2);max-width:calc(var(--u)*34);
+  box-shadow:0 calc(var(--u)*.5) 0 rgba(0,0,0,.08);margin-bottom:calc(var(--u)*2)}
+.globo::before{content:"";position:absolute;left:-10px;bottom:12px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.globo.ok{color:var(--ok)}.globo.bad{color:#c0392b}
+.say{border:0;background:#f39c4a;color:#fff;border-radius:50%;width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);font-size:calc(var(--u)*2.2);cursor:pointer;box-shadow:0 calc(var(--u)*.4) 0 #c76a1e;vertical-align:middle}
+.ov{position:fixed;inset:0;z-index:10;background:rgba(80,40,10,.45);display:none;align-items:center;justify-content:center}
+.ov.on{display:flex}
+.box{background:#fff8ee;border:calc(var(--u)*.7) solid #f0b27a;border-radius:calc(var(--u)*4);padding:calc(var(--u)*3) calc(var(--u)*6);text-align:center;animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.box .e{font-size:calc(var(--u)*10);font-family:system-ui,'Segoe UI Emoji',sans-serif}
+.box h2{margin:0;font-weight:normal;font-size:calc(var(--u)*4.6);color:#d0763c}
+.box p{font-size:calc(var(--u)*2.4);color:#7a5a40;margin:calc(var(--u)*1) 0 calc(var(--u)*2.4)}
+.btn{font:inherit;font-size:calc(var(--u)*3);color:#fff;background:linear-gradient(#ffb35c,#f08a24);border:0;border-radius:999px;padding:calc(var(--u)*1) calc(var(--u)*4.4);cursor:pointer;box-shadow:0 calc(var(--u)*.8) 0 #c76a1e}
+.btn:active{transform:translateY(4px)}
+.niveles{display:flex;gap:calc(var(--u)*1);justify-content:center;margin-bottom:calc(var(--u)*2.4);flex-wrap:wrap}
+.niveles button{font:inherit;font-size:calc(var(--u)*1.8);border:calc(var(--u)*.35) solid #f0d2b0;background:#fff;color:#8a5a30;border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*.6) calc(var(--u)*1.2);cursor:pointer}
+.niveles button.on{background:#f08a24;border-color:#f08a24;color:#fff}
+.niveles small{display:block;font-size:.72em;opacity:.85}
+.confe{position:fixed;top:-6vh;z-index:11;font-size:4vmin;pointer-events:none;animation:fall linear forwards;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+#credits{position:fixed;left:1.4vw;bottom:1vh;z-index:3;color:#ffe2c4;font-size:calc(var(--u)*1.5);pointer-events:none}
+@media (max-aspect-ratio:1/1){#game{grid-template-columns:1fr;padding-top:3vh}.reloj{width:min(44vh,70vw)}.ventana,.cortina,.estante,.cuadro{display:none}}
+</style>
 </head>
 <body>
+<div class="zocalo"></div>
+<div class="cortina" style="right:calc(6vw + 22vw - 2vw)"></div><div class="cortina" style="right:3vw"></div>
+<div class="ventana"><div class="solv"></div><div class="nube" style="top:30%;animation-duration:26s"></div><div class="nube" style="top:62%;animation-duration:34s;animation-delay:-12s"></div></div>
+<div class="estante"><span style="left:5%">🪴</span><span style="left:42%">📚</span><span style="left:72%">🧸</span></div>
+<div class="cuadro"></div>
 
-    <div class="watermark">Creado por el Prof. Gastón</div>
-
-    <div id="game-frame">
-        <header>
-            <h1>⏰ El Relojito</h1>
-            <div class="level-indicator">
-                <div class="dot active" id="dot1"></div>
-                <div class="dot" id="dot2"></div>
-                <div class="dot" id="dot3"></div>
-                <div class="dot" id="dot4"></div>
-                <div class="dot" id="dot5"></div>
-            </div>
-            <div class="status-bar">
-                <span id="lvl-name">Nivel 1</span>
-                <span>Ronda: <span id="round-display">1</span>/7</span>
-            </div>
-        </header>
-
-        <div class="clock-container" id="clock-face">
-            <div class="hand hour-hand" id="h-hand"></div>
-            <div class="hand min-hand" id="m-hand"></div>
-            <div class="center-dot"></div>
-        </div>
-
-        <div id="options-area"></div>
-
-        <div id="mascot">🦉</div>
-        
-        <div id="level-modal" class="modal-overlay">
-            <div style="font-size:4rem">🌟</div>
-            <h1>¡Nivel Completado!</h1>
-            <p id="lvl-msg">¡Excelente trabajo!</p>
-            <button class="modal-btn" onclick="nextLevel()">Siguiente</button>
-        </div>
-
-        <div id="victory-modal" class="modal-overlay">
-            <div style="font-size:4rem">🏆</div>
-            <h1>¡GRAN MAESTRO!</h1>
-            <p>Completaste los 5 niveles.</p>
-            <button class="modal-btn" onclick="location.reload()">Jugar de nuevo</button>
-        </div>
+<div id="game">
+  <div class="izq">
+    <div class="reloj">
+      <div class="caja"><svg viewBox="0 0 200 200" id="cara"></svg></div>
+      <div class="pendulo"><i></i></div>
     </div>
+  </div>
+  <div class="der">
+    <h1>⏰ El Relojito</h1>
+    <div class="hud"><span class="chip" id="lvl">Nivel 1</span><span class="chip" id="ronda">Ronda 1/7</span></div>
+    <div class="estrellas" id="est" style="margin-top:calc(var(--u)*-.6)">☆☆☆☆☆☆☆</div>
+    <div class="preg">¿Qué hora marca el reloj?</div>
+    <div id="opts"></div>
+    <div class="buho"><b>🦉</b><div class="globo" id="globo">La aguja <b style="color:#e5484d">corta y roja</b> marca la hora. La <b style="color:#2f6fe4">larga y azul</b>, los minutos.</div></div>
+  </div>
+</div>
+<div id="credits">Creado por el Prof. Gastón</div>
+
+<div class="ov on" id="inicio"><div class="box">
+  <div class="e">🦉</div><h2>El Relojito</h2><p>Mirá el reloj de agujas y elegí la hora correcta.</p>
+  <div class="niveles" id="niv">
+    <button data-l="1" class="on">Nivel 1<small>en punto</small></button>
+    <button data-l="2">Nivel 2<small>y media</small></button>
+    <button data-l="3">Nivel 3<small>y cuarto</small></button>
+    <button data-l="4">Nivel 4<small>cada 10 min</small></button>
+    <button data-l="5">Nivel 5<small>cada 5 min</small></button>
+  </div>
+  <button class="btn" id="go">¡Empezar!</button>
+</div></div>
+<div class="ov" id="fin"><div class="box"><div class="e" id="finE">🌟</div><h2 id="finT"></h2><p id="finP"></p><button class="btn" id="finB"></button></div></div>
 
 <script>
-    // --- CONFIGURACIÓN DEL JUEGO ---
-    const TOTAL_LEVELS = 5;
-    const ROUNDS_PER_LEVEL = 7;
-    
-    let currentLevel = 1;
-    let currentRound = 1;
-    let targetHour = 0;
-    let targetMin = 0;
-    let canClick = true;
+"use strict";
+const NIVELES = 5, RONDAS = 7;
+const MIN = {1:[0],2:[0,30],3:[0,15,30,45],4:[0,10,20,30,40,50],5:[0,5,10,15,20,25,30,35,40,45,50,55]};
+const $ = id => document.getElementById(id);
+let nivel = 1, ronda = 1, hora = 3, minuto = 0, puede = false, errores = 0, estrellas = [], AC = null;
 
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+/* ---------- sonido (un único motor) ---------- */
+function tono(f, d, tipo, v, del){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+  const t = AC.currentTime + (del || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = tipo || 'triangle'; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(v || .1, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); }catch(e){} }
+const SFX = { tic: () => { tono(1200, .04, 'square', .03); tono(900, .04, 'square', .03, .18); }, ok: () => [659, 784, 1047].forEach((f, i) => tono(f, .18, 'triangle', .1, i * .09)),
+  no: () => tono(180, .28, 'sawtooth', .06), cucu: () => { tono(784, .25, 'sine', .12); tono(622, .35, 'sine', .12, .3); } };
+function hablar(t){ try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-AR'; u.rate = .9; speechSynthesis.speak(u); }catch(e){} }
 
-    function playSound(type) {
-        if(audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain); gain.connect(audioCtx.destination);
+/* ---------- cara del reloj en SVG (nítida en cualquier pantalla) ---------- */
+(function(){
+  let s = '<defs><radialGradient id="cg" cx="40%" cy="35%"><stop offset="0" stop-color="#fffef8"/><stop offset="1" stop-color="#f3ead6"/></radialGradient></defs>';
+  s += '<circle cx="100" cy="100" r="98" fill="url(#cg)" stroke="#5a3014" stroke-width="3"/>';
+  for (let i = 0; i < 60; i++){ const a = i * 6 * Math.PI / 180, g = i % 5 === 0, r1 = g ? 84 : 88;
+    s += `<line x1="${100 + Math.sin(a) * r1}" y1="${100 - Math.cos(a) * r1}" x2="${100 + Math.sin(a) * 93}" y2="${100 - Math.cos(a) * 93}" stroke="${g ? '#3b2a1f' : '#b9a68a'}" stroke-width="${g ? 2.6 : 1.1}" stroke-linecap="round"/>`; }
+  for (let i = 1; i <= 12; i++){ const a = i * 30 * Math.PI / 180;
+    s += `<text x="${100 + Math.sin(a) * 69}" y="${100 - Math.cos(a) * 69}" font-family="Fredoka One, sans-serif" font-size="19" fill="#3b2a1f" text-anchor="middle" dominant-baseline="central">${i}</text>`; }
+  /* minutos de ayuda (se muestran desde el nivel 3) */
+  s += '<g id="ayudaMin" opacity="0">';
+  for (let i = 1; i <= 12; i++){ const a = i * 30 * Math.PI / 180;
+    s += `<text x="${100 + Math.sin(a) * 104}" y="${100 - Math.cos(a) * 104}" font-family="Fredoka One, sans-serif" font-size="8.5" fill="#fff" text-anchor="middle" dominant-baseline="central">${String(i * 5 % 60).padStart(2, '0')}</text>`; }
+  s += '</g>';
+  s += '<g class="aguja" id="hh"><path d="M100 104 L95 100 L100 48 L105 100 Z" fill="#e5484d" stroke="#9e1f22" stroke-width="1.5" stroke-linejoin="round"/></g>';
+  s += '<g class="aguja" id="mm"><path d="M100 108 L97 100 L100 18 L103 100 Z" fill="#2f6fe4" stroke="#1b4aa3" stroke-width="1.2" stroke-linejoin="round"/></g>';
+  s += '<circle cx="100" cy="100" r="7" fill="#3b2a1f"/><circle cx="100" cy="100" r="3" fill="#ffd23f"/>';
+  $('cara').innerHTML = s;
+})();
+let vueltasM = 0, vueltasH = 0, angM = 0, angH = 0;
+function agujas(h, m){
+  /* giran siempre hacia adelante, como un reloj de verdad */
+  let nm = m * 6, nh = (h % 12) * 30 + m * .5;
+  while (nm + vueltasM * 360 <= angM) vueltasM++; while (nh + vueltasH * 360 <= angH) vueltasH++;
+  angM = nm + vueltasM * 360; angH = nh + vueltasH * 360;
+  $('mm').style.transform = `rotate(${angM}deg)`; $('hh').style.transform = `rotate(${angH}deg)`;
+}
+const NUM = ['', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'];
+function enPalabras(h, m){
+  if (m === 45){ const s = h % 12 + 1; return (s === 1 ? 'Es la una' : 'Son las ' + NUM[s]) + ' menos cuarto'; }
+  const base = h === 1 ? 'Es la una' : 'Son las ' + NUM[h];
+  if (m === 0) return base + ' en punto'; if (m === 15) return base + ' y cuarto'; if (m === 30) return base + ' y media';
+  return base + ' y ' + m;
+}
+const fmt = (h, m) => String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
 
-        if(type === 'correct') {
-            osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(1000, audioCtx.currentTime + 0.1);
-            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
-        } else if (type === 'wrong') {
-            osc.type = 'sawtooth'; osc.frequency.value = 150;
-            gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
-        } else if (type === 'tick') {
-            osc.type = 'square'; osc.frequency.value = 800;
-            gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.05);
-        }
-    }
-
-    // --- GEOMETRÍA DEL RELOJ ---
-    function drawClockNumbers() {
-        const clockFace = document.getElementById('clock-face');
-        const radius = 95; 
-        
-        for (let i = 1; i <= 12; i++) {
-            const numDiv = document.createElement('div');
-            numDiv.className = 'clock-number';
-            numDiv.innerText = i;
-            // Trigonometría para posición perfecta
-            const angle = (i * 30) * (Math.PI / 180);
-            const x = Math.sin(angle) * radius;
-            const y = -Math.cos(angle) * radius;
-            numDiv.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
-            clockFace.appendChild(numDiv);
-        }
-    }
-
-    function initGame() {
-        drawClockNumbers();
-        updateUI();
-        generateRound();
-    }
-
-    function updateUI() {
-        document.getElementById('lvl-name').innerText = "Nivel " + currentLevel;
-        document.getElementById('round-display').innerText = currentRound;
-        
-        // Actualizar puntos
-        for(let i=1; i<=5; i++) {
-            const d = document.getElementById('dot'+i);
-            if(i < currentLevel) { d.className = "dot"; d.style.background = "#2ecc71"; } // Pasado
-            else if(i === currentLevel) { d.className = "dot active"; } // Actual
-            else { d.className = "dot"; } // Futuro
-        }
-    }
-
-    function generateRound() {
-        canClick = true;
-        
-        // 1. Generar Hora (1-12)
-        targetHour = Math.floor(Math.random() * 12) + 1;
-
-        // 2. Generar Minutos SEGÚN NIVEL (Progresión)
-        let possibleMins = [];
-        
-        switch(currentLevel) {
-            case 1: // Muy fácil: En punto
-                possibleMins = [0]; 
-                break;
-            case 2: // Fácil: En punto y media
-                possibleMins = [0, 30]; 
-                break;
-            case 3: // Intermedio: Cuartos
-                possibleMins = [0, 15, 30, 45]; 
-                break;
-            case 4: // Difícil: Cada 10 mins
-                possibleMins = [0, 10, 20, 30, 40, 50]; 
-                break;
-            case 5: // Experto: Cada 5 mins
-                possibleMins = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]; 
-                break;
-        }
-        
-        targetMin = possibleMins[Math.floor(Math.random() * possibleMins.length)];
-
-        setClockHands(targetHour, targetMin);
-        playSound('tick');
-        generateOptions(possibleMins);
-    }
-
-    function setClockHands(h, m) {
-        const minDeg = m * 6;
-        // La hora avanza proporcionalmente a los minutos
-        const hourDeg = (h % 12) * 30 + (m * 0.5);
-
-        document.getElementById('m-hand').style.transform = `rotate(${minDeg}deg)`;
-        document.getElementById('h-hand').style.transform = `rotate(${hourDeg}deg)`;
-    }
-
-    function formatTime(h, m) {
-        const mm = m < 10 ? '0'+m : m;
-        const hh = h < 10 ? '0'+h : h;
-        return `${hh}:${mm}`;
-    }
-
-    function generateOptions(minutePool) {
-        const container = document.getElementById('options-area');
-        container.innerHTML = '';
-
-        let options = [{ h: targetHour, m: targetMin, correct: true }];
-
-        while(options.length < 4) {
-            let fakeH = Math.floor(Math.random() * 12) + 1;
-            // Usamos el mismo pool de minutos del nivel para que sea difícil
-            let fakeM = minutePool[Math.floor(Math.random() * minutePool.length)];
-
-            // Evitar duplicados exactos
-            const exists = options.some(o => o.h === fakeH && o.m === fakeM);
-            if(!exists) {
-                options.push({ h: fakeH, m: fakeM, correct: false });
-            }
-        }
-
-        options.sort(() => Math.random() - 0.5);
-
-        options.forEach(opt => {
-            const btn = document.createElement('button');
-            btn.className = 'digital-btn';
-            btn.innerText = formatTime(opt.h, opt.m);
-            btn.onclick = (e) => checkAnswer(opt, e.target);
-            container.appendChild(btn);
-        });
-    }
-
-    function checkAnswer(optionData, btnElement) {
-        if(!canClick) return;
-
-        if(optionData.correct) {
-            canClick = false;
-            btnElement.classList.add('correct');
-            playSound('correct');
-            
-            setTimeout(() => {
-                currentRound++;
-                if(currentRound > ROUNDS_PER_LEVEL) {
-                    showLevelModal();
-                } else {
-                    updateUI();
-                    generateRound();
-                }
-            }, 1000);
-
-        } else {
-            btnElement.classList.add('wrong');
-            playSound('wrong');
-            setTimeout(() => btnElement.classList.remove('wrong'), 500);
-        }
-    }
-
-    function showLevelModal() {
-        if(currentLevel >= TOTAL_LEVELS) {
-            document.getElementById('victory-modal').style.display = 'flex';
-        } else {
-            const msgs = ["¡Bien hecho!", "¡Sigue así!", "¡Ya eres un experto!", "¡Casi un maestro!"];
-            document.getElementById('lvl-msg').innerText = msgs[currentLevel-1] || "¡Genial!";
-            document.getElementById('level-modal').style.display = 'flex';
-        }
-    }
-
-    function nextLevel() {
-        document.getElementById('level-modal').style.display = 'none';
-        currentLevel++;
-        currentRound = 1;
-        updateUI();
-        generateRound();
-    }
-
-    initGame();
-
+function hud(){ $('lvl').textContent = 'Nivel ' + nivel; $('ronda').textContent = 'Ronda ' + Math.min(ronda, RONDAS) + '/' + RONDAS;
+  $('est').textContent = Array.from({ length: RONDAS }, (_, i) => estrellas[i] === 2 ? '⭐' : estrellas[i] === 1 ? '✨' : '☆').join(''); }
+function nuevaRonda(){
+  errores = 0; puede = true; hud();
+  $('ayudaMin').setAttribute('opacity', nivel >= 3 ? 1 : 0);
+  const pool = MIN[nivel]; let h, m;
+  do { h = 1 + Math.floor(Math.random() * 12); m = pool[Math.floor(Math.random() * pool.length)]; } while (h === hora && m === minuto);
+  hora = h; minuto = m; agujas(h, m); SFX.tic();
+  const ops = [{ h, m }];
+  /* opciones trampa útiles: mismas cifras pero agujas confundidas, o la hora de al lado */
+  const tramp = [{ h: (h % 12) + 1, m }, { h: h === 1 ? 12 : h - 1, m }, { h: m / 5 || 12, m: (h % 12) * 5 }];
+  tramp.forEach(o => { if (o.h >= 1 && o.h <= 12 && pool.includes(o.m) && ops.length < 4 && !ops.some(x => x.h === o.h && x.m === o.m)) ops.push(o); });
+  while (ops.length < 4){ const o = { h: 1 + Math.floor(Math.random() * 12), m: pool[Math.floor(Math.random() * pool.length)] }; if (!ops.some(x => x.h === o.h && x.m === o.m)) ops.push(o); }
+  ops.sort(() => Math.random() - .5);
+  const c = $('opts'); c.innerHTML = '';
+  ops.forEach(o => { const b = document.createElement('button'); b.className = 'dig'; b.textContent = fmt(o.h, o.m); b.onclick = () => responder(o, b); c.appendChild(b); });
+  $('globo').className = 'globo'; $('globo').innerHTML = 'La aguja <b style="color:#e5484d">corta y roja</b> marca la hora. La <b style="color:#2f6fe4">larga y azul</b>, los minutos.';
+}
+function responder(o, b){
+  if (!puede) return;
+  const frase = enPalabras(hora, minuto);
+  if (o.h === hora && o.m === minuto){
+    puede = false; b.classList.add('ok'); SFX.ok();
+    estrellas[ronda - 1] = errores ? 1 : 2;
+    $('globo').className = 'globo ok'; $('globo').innerHTML = '¡Muy bien! ' + frase + ' <button class="say" title="Escuchar">🔊</button>';
+    $('globo').querySelector('.say').onclick = () => hablar(frase);
+    hablar('¡Muy bien! ' + frase);
+    setTimeout(() => { ronda++; if (ronda > RONDAS) finNivel(); else nuevaRonda(); }, 2200);
+  } else {
+    errores++; b.classList.add('no'); SFX.no();
+    $('globo').className = 'globo bad';
+    $('globo').innerHTML = errores === 1 ? 'Casi... Mirá primero la aguja <b style="color:#e5484d">corta y roja</b>: ¿a qué número apunta?'
+      : 'Ahora mirá la aguja <b style="color:#2f6fe4">larga y azul</b>: ' + (minuto === 0 ? 'si apunta al 12, es «en punto».' : 'contá de a 5 desde el 12.');
+  }
+}
+function confeti(){ for (let i = 0; i < 34; i++){ const c = document.createElement('span'); c.className = 'confe'; c.textContent = ['🎉', '⭐', '⏰', '✨'][i % 4];
+  c.style.left = Math.random() * 100 + 'vw'; c.style.animationDuration = (2 + Math.random() * 2) + 's'; c.style.animationDelay = Math.random() * .5 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 4800); } }
+function finNivel(){
+  SFX.cucu(); confeti(); const n = estrellas.filter(x => x === 2).length, ultimo = nivel >= NIVELES;
+  $('finE').textContent = ultimo ? '🏆' : '🌟'; $('finT').textContent = ultimo ? '¡Gran maestro del reloj!' : '¡Nivel ' + nivel + ' completado!';
+  $('finP').textContent = n + ' de ' + RONDAS + ' respuestas al primer intento' + (ultimo ? '. ¡Completaste los 5 niveles!' : '.');
+  $('finB').textContent = ultimo ? 'Jugar de nuevo' : 'Siguiente nivel';
+  $('finB').onclick = () => { $('fin').classList.remove('on'); nivel = ultimo ? 1 : nivel + 1; ronda = 1; estrellas = []; nuevaRonda(); };
+  $('fin').classList.add('on'); hablar(ultimo ? '¡Sos un gran maestro del reloj!' : '¡Nivel completado!');
+}
+document.querySelectorAll('#niv button').forEach(b => b.onclick = () => { document.querySelectorAll('#niv button').forEach(x => x.classList.toggle('on', x === b)); nivel = +b.dataset.l; });
+$('go').onclick = () => { $('inicio').classList.remove('on'); ronda = 1; estrellas = []; nuevaRonda(); };
+agujas(10, 10); hud();
 </script>
 </body>
 </html>
