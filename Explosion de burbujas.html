@@ -29,7 +29,7 @@ img.emoji{height:1em;width:1em;vertical-align:-.12em;pointer-events:none}
 .pez{position:fixed;z-index:1;width:9vmin;pointer-events:none;animation:nada linear infinite;will-change:transform}
 .pez svg{width:100%;display:block}
 @keyframes nada{from{transform:translateX(-15vw)}to{transform:translateX(115vw)}}
-.pez.izq{animation-name:nadaI}.pez.izq svg{transform:scaleX(-1)}
+.pez svg{transform:scaleX(-1)}.pez.izq{animation-name:nadaI}.pez.izq svg{transform:none}
 @keyframes nadaI{from{transform:translateX(115vw)}to{transform:translateX(-15vw)}}
 .burbujita{position:fixed;bottom:-3vh;z-index:1;width:1.4vmin;height:1.4vmin;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:sube linear infinite;pointer-events:none}
 @keyframes sube{to{transform:translateY(-110vh)}}
