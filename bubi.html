@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="lib/rendimiento.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bubi, tu mascota virtual</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<link href="fuentes/fuentes.css" rel="stylesheet">
 <style>
 :root{--bg:#cfeeff;--card:#fff;--ink:#27304a;--acc:#ff8a3d;--bar:#e3e7f1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161b36;--card:#2a3158;--ink:#f1f3ff;--bar:#3b4373}}
@@ -97,7 +98,7 @@ const ek=e=>[...e].map(c=>c.codePointAt(0).toString(16)).filter(h=>h!=="fe0f").j
 const TU=e=>TW[ek(e)]?"data:image/svg+xml;base64,"+TW[ek(e)]:"";
 const svgE=(e,cx,cy,fs)=>{const u=TU(e),z=fs*1.15;return u?`<image href="${u}" x="${cx-z/2}" y="${cy-fs*.85}" width="${z}" height="${z}"/>`:""};
 const IM={},IMG=e=>IM[e]||(IM[e]=Object.assign(new Image(),{src:TU(e)}));
-function twNode(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];let n;
+function twNode(root){if(!root||!root.nodeType)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];let n;
  while(n=w.nextNode()){const pe=n.parentNode;if(pe&&pe.closest&&!pe.closest("svg,script,style")&&[...n.data.matchAll(EMO)].some(m=>TU(m[0])))L.push(n)}
  L.forEach(n=>{const f=document.createDocumentFragment();let i=0;for(const m of n.data.matchAll(EMO)){const u=TU(m[0]);f.append(n.data.slice(i,m.index));if(u){const im=new Image();im.src=u;im.alt=m[0];im.className="em";im.draggable=false;f.append(im)}else f.append(m[0]);i=m.index+m[0].length}f.append(n.data.slice(i));n.replaceWith(f)})}
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>twNode(n.nodeType===3?n.parentNode:n)))).observe(document.documentElement,{childList:true,subtree:true});
