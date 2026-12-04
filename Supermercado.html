@@ -103,8 +103,8 @@ body{background:#f3efe6}
 <body>
 <div class="super">
   <div class="techo"></div>
-  <div class="gondola" style="left:2vw"><div class="estante">🍎🍌🍐🍊🍇</div><div class="estante">🥛🧃🧀🥚🍞</div><div class="estante">🥫🥫🍝🍝🥣</div></div>
-  <div class="gondola" style="right:2vw"><div class="estante">🍫🍬🍭🍪🍩</div><div class="estante">🧼🧴🧻🪥🧽</div><div class="estante">⚽🧸🎈📚✏️</div></div>
+  <div class="gondola" style="left:2vw"><div class="estante">🍎🍌🍐🍊🍇</div><div class="estante">🥛🥤🧀🥚🍞</div><div class="estante">🥫🥫🍝🍝🥣</div></div>
+  <div class="gondola" style="right:2vw"><div class="estante">🍫🍬🍭🍪🍩</div><div class="estante">🧼🧴🧻🧺🧽</div><div class="estante">⚽🧸🎈📚✏️</div></div>
   <div class="cartel">🛒 CAJA RÁPIDA</div>
   <div class="piso"></div>
 </div>
@@ -151,7 +151,7 @@ body{background:#f3efe6}
 const PRODUCTOS = [
  ['🍎','Manzana'],['🍐','Pera'],['🍊','Naranja'],['🍌','Banana'],['🍉','Sandía'],['🍇','Uvas'],['🍓','Frutilla'],['🍒','Cerezas'],['🍍','Ananá'],['🍅','Tomate'],['🥑','Palta'],['🥕','Zanahoria'],
  ['🍞','Pan'],['🥐','Medialuna'],['🧀','Queso'],['🥚','Huevos'],['🍔','Hamburguesa'],['🍟','Papas fritas'],['🍕','Pizza'],['🌭','Pancho'],['🍦','Helado'],['🍫','Chocolate'],['🍬','Caramelo'],['🍭','Chupetín'],
- ['🥛','Leche'],['🧃','Jugo'],['🧸','Osito'],['⚽','Pelota'],['🚗','Autito'],['🧼','Jabón'],['📚','Libros'],['✏️','Lápiz']];
+ ['🥛','Leche'],['🥤','Jugo'],['🧸','Osito'],['⚽','Pelota'],['🚗','Autito'],['🧼','Jabón'],['📚','Libros'],['✏️','Lápiz']];
 const BILLETES = { 1000: { cls: 'billete b1000', cara: '🦁' }, 100: { cls: 'billete b100', cara: '🐧' }, 10: { cls: 'billete b10', cara: '🐎' }, 1: { cls: 'moneda', cara: '' } };
 const $ = id => document.getElementById(id);
 let nivel = 1, ronda = 1, rondas = 25, vidas = 5, precio = 0, pago = {}, bolsa = [], ocupado = true, fin = false, AC = null;
@@ -218,7 +218,7 @@ function pagar(){
     if (vidas <= 0){ fin = true; setTimeout(() => terminar(false), 1200); }
   }
 }
-function confeti(){ for (let i = 0; i < 36; i++){ const c = document.createElement('span'); c.className = 'confe'; c.textContent = ['🎉', '💵', '🪙', '⭐'][i % 4];
+function confeti(){ for (let i = 0; i < 36; i++){ const c = document.createElement('span'); c.className = 'confe'; c.textContent = ['🎉', '💵', '💰', '⭐'][i % 4];
   c.style.left = Math.random() * 100 + 'vw'; c.style.animationDuration = (2 + Math.random() * 2) + 's'; c.style.animationDelay = Math.random() * .5 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 4800); } }
 function terminar(gano){
   fin = true;

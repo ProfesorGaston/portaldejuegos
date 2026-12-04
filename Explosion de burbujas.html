@@ -2,363 +2,274 @@
 <html lang="es">
 <head>
 <script src="lib/rendimiento.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pescador de Palabras - Prof. Gastón</title>
-    <style>
-        :root {
-            --sea-bg: #00a8ff;
-            --panel: #ffffff;
-            --primary: #273c75;
-            --correct: #44bd32;
-            --wrong: #e84118;
-            --easy: #fbc531;
-            --hard: #e84118;
-        }
-
-        body {
-            background-color: var(--sea-bg);
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            overflow: hidden;
-            touch-action: none;
-        }
-
-        #game-container {
-            background: linear-gradient(to bottom, #74b9ff, #0984e3);
-            width: 95%;
-            max-width: 900px;
-            height: 92vh;
-            border-radius: 40px;
-            border: 8px solid white;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* Pantalla de Selección */
-        #menu {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(11, 23, 59, 0.9);
-            z-index: 200;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            color: white;
-            text-align: center;
-        }
-
-        .menu-btn {
-            padding: 20px 50px;
-            margin: 15px;
-            font-size: 1.8rem;
-            border: none;
-            border-radius: 30px;
-            cursor: pointer;
-            transition: transform 0.2s;
-            font-weight: bold;
-            width: 300px;
-        }
-
-        .menu-btn:active { transform: scale(0.95); }
-        .btn-easy { background: var(--easy); color: #333; box-shadow: 0 6px 0 #d1a328; }
-        .btn-hard { background: var(--hard); color: white; box-shadow: 0 6px 0 #a32c10; }
-
-        /* Interfaz */
-        #ui {
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.25);
-            backdrop-filter: blur(5px);
-            z-index: 10;
-        }
-
-        .stat {
-            background: white;
-            padding: 10px 20px;
-            border-radius: 20px;
-            font-weight: bold;
-            font-size: 1.1rem;
-            color: var(--primary);
-            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
-        }
-
-        #target-display {
-            font-size: 1.8rem;
-            color: #ffffff;
-            background: var(--primary);
-            padding: 5px 25px;
-            border-radius: 30px;
-            text-shadow: 1px 1px #000;
-        }
-
-        #ocean { flex-grow: 1; position: relative; }
-
-        .bubble {
-            position: absolute;
-            width: 135px;
-            height: 135px;
-            background: rgba(255, 255, 255, 0.5);
-            border: 3px solid rgba(255, 255, 255, 0.8);
-            border-radius: 50%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            font-weight: bold;
-            color: #111;
-            user-select: none;
-            box-shadow: inset -5px -5px 15px rgba(255,255,255,0.3);
-            cursor: pointer;
-            text-align: center;
-            animation: wobble 3s infinite ease-in-out;
-        }
-
-        @keyframes wobble {
-            0%, 100% { transform: translateX(0); }
-            50% { transform: translateX(10px); }
-        }
-
-        .bubble .emoji { font-size: 42px; margin-bottom: 2px; }
-        .bubble .word { font-size: 17px; color: var(--primary); text-transform: uppercase; padding: 0 5px; }
-
-        #overlay {
-            display: none;
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255,255,255,0.95);
-            z-index: 100;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-
-        #overlay h2 { font-size: 3rem; color: var(--primary); margin: 10px; }
-        #overlay button {
-            padding: 15px 40px; font-size: 1.5rem;
-            background: var(--correct); color: white;
-            border: none; border-radius: 20px; cursor: pointer;
-            box-shadow: 0 6px 0 #2d8a24;
-        }
-
-        #credits {
-            position: absolute;
-            bottom: 20px; right: 30px;
-            font-size: 0.95rem; color: #fff; font-weight: bold; font-style: italic;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pescador de Palabras - Prof. Gastón</title>
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<script src="lib/twemoji.min.js"></script>
+<style>
+/* =====================================================================
+   PESCADOR DE PALABRAS (Burbujas) — rediseño a pantalla completa
+   Fondo marino ilustrado, burbujas de cristal, pulpo guía y perlas de progreso.
+   Todo se mueve con transform en UN solo bucle (liviano para PCs del aula).
+   ===================================================================== */
+:root{--u:min(1vw,1.75vh);--ink:#0b3a5b;--ok:#2ecc71;--bad:#ff5d5d}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Fredoka One','Trebuchet MS',sans-serif;color:var(--ink);touch-action:manipulation;background:#0a6fb8}
+img.emoji{height:1em;width:1em;vertical-align:-.12em;pointer-events:none}
+/* ---------- mar ---------- */
+#mar{position:fixed;inset:0;z-index:0;pointer-events:none}
+#mar svg{width:100%;height:100%;display:block}
+.rayo{position:fixed;top:-10vh;width:16vw;height:90vh;background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,0));transform-origin:50% 0;z-index:0;pointer-events:none;
+  clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);animation:rayo 9s ease-in-out infinite alternate}
+@keyframes rayo{from{opacity:.35;transform:rotate(-8deg)}to{opacity:.8;transform:rotate(6deg)}}
+.alga{position:fixed;bottom:5vh;z-index:1;width:6vmin;transform-origin:50% 100%;animation:alga 4s ease-in-out infinite alternate;pointer-events:none}
+.alga svg{width:100%;height:100%;display:block;overflow:visible}
+@keyframes alga{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.pez{position:fixed;z-index:1;width:9vmin;pointer-events:none;animation:nada linear infinite;will-change:transform}
+.pez svg{width:100%;display:block}
+@keyframes nada{from{transform:translateX(-15vw)}to{transform:translateX(115vw)}}
+.pez.izq{animation-name:nadaI}.pez.izq svg{transform:scaleX(-1)}
+@keyframes nadaI{from{transform:translateX(115vw)}to{transform:translateX(-15vw)}}
+.burbujita{position:fixed;bottom:-3vh;z-index:1;width:1.4vmin;height:1.4vmin;border-radius:50%;border:2px solid rgba(255,255,255,.7);animation:sube linear infinite;pointer-events:none}
+@keyframes sube{to{transform:translateY(-110vh)}}
+/* ---------- HUD ---------- */
+#hud{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);padding:calc(var(--u)*1.2)}
+.pill{background:rgba(255,255,255,.95);border-radius:999px;padding:calc(var(--u)*.5) calc(var(--u)*1.8);font-size:calc(var(--u)*2.2);box-shadow:0 calc(var(--u)*.5) 0 rgba(0,40,80,.25);white-space:nowrap}
+#objetivo{display:flex;align-items:center;gap:calc(var(--u)*1.2);background:#ffcf3f;color:#5a3a00;border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*.4) calc(var(--u)*2.2);box-shadow:0 calc(var(--u)*.6) 0 #d49a00;font-size:calc(var(--u)*2.3)}
+#letra{font-size:calc(var(--u)*5);line-height:1;color:#fff;background:#ff7a3d;border-radius:calc(var(--u)*1.4);padding:0 calc(var(--u)*1.3);box-shadow:0 calc(var(--u)*.4) 0 #c9521d;text-shadow:0 2px 0 #c9521d}
+#perlas{display:flex;gap:calc(var(--u)*.45);align-items:center}
+#perlas i{width:calc(var(--u)*1.9);height:calc(var(--u)*1.9);border-radius:50%;background:rgba(11,58,91,.18);display:block;transition:background .2s,transform .2s}
+#perlas i.si{background:radial-gradient(circle at 35% 30%,#fff,#ffe9f4 40%,#f3b7d3);box-shadow:0 0 calc(var(--u)*.8) #fff;transform:scale(1.15)}
+#tiempo{position:relative;width:calc(var(--u)*16);height:calc(var(--u)*2.4);border-radius:999px;background:rgba(255,255,255,.95);overflow:hidden;box-shadow:0 calc(var(--u)*.5) 0 rgba(0,40,80,.25)}
+#tiempo b{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(90deg,#34d399,#22c55e)}
+#tiempo b.poco{background:linear-gradient(90deg,#fb923c,#ef4444)}
+#tiempo span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*1.7);color:#0b3a5b}
+/* ---------- burbujas ---------- */
+#juego{position:fixed;inset:0;z-index:10;overflow:hidden}
+.bur{position:absolute;left:0;top:0;width:var(--b);height:var(--b);border-radius:50%;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 6%,rgba(255,255,255,.35) 7% 16%,rgba(255,255,255,.12) 40%,rgba(160,220,255,.25) 70%,rgba(255,255,255,.55) 100%);
+  border:calc(var(--u)*.35) solid rgba(255,255,255,.85);box-shadow:inset 0 0 calc(var(--u)*2) rgba(255,255,255,.45),0 calc(var(--u)*.6) calc(var(--u)*1.4) rgba(0,40,90,.25);will-change:transform}
+.bur .em{font-size:calc(var(--b)*.36);line-height:1;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+.bur .pal{margin-top:calc(var(--b)*.04);font-size:calc(var(--b)*.135);background:rgba(255,255,255,.92);border-radius:999px;padding:0 calc(var(--b)*.07);color:#0b3a5b;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis}
+.bur.ok{background:radial-gradient(circle,rgba(46,204,113,.9),rgba(46,204,113,.5));border-color:#bff5d4}
+.bur.no{background:radial-gradient(circle,rgba(255,93,93,.9),rgba(255,93,93,.5));border-color:#ffd0d0}
+.estallido{position:absolute;left:0;top:0;width:var(--b);height:var(--b);border-radius:50%;border:calc(var(--u)*.6) solid #fff;pointer-events:none;animation:estalla .4s ease-out forwards}
+@keyframes estalla{from{opacity:1;transform:var(--t) scale(.8)}to{opacity:0;transform:var(--t) scale(1.5)}}
+.mas{position:absolute;left:0;top:0;font-size:calc(var(--u)*3.4);color:#fff;text-shadow:0 3px 0 #1b8c4e;pointer-events:none;animation:mas .8s ease-out forwards}
+.mas.menos{text-shadow:0 3px 0 #b02a2a}
+@keyframes mas{from{opacity:1;transform:var(--t)}to{opacity:0;transform:var(--t) translateY(-60px)}}
+/* ---------- pulpo guía ---------- */
+#pulpo{position:fixed;left:calc(var(--u)*1.5);bottom:calc(var(--u)*1.5);z-index:15;display:flex;align-items:flex-end;gap:calc(var(--u)*1);pointer-events:none}
+#pulpo svg{width:calc(var(--u)*12);display:block;animation:flota 3s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-8px) rotate(-3deg)}}
+#dice{background:#fff;border-radius:calc(var(--u)*2);padding:calc(var(--u)*.8) calc(var(--u)*1.6);font-size:calc(var(--u)*2);max-width:calc(var(--u)*34);margin-bottom:calc(var(--u)*5);position:relative;box-shadow:0 calc(var(--u)*.5) 0 rgba(0,40,80,.2)}
+#dice::before{content:"";position:absolute;left:-12px;bottom:14px;border:12px solid transparent;border-right-color:#fff;border-left:0}
+#dice.bien{color:#178a4a}#dice.mal{color:#c0392b}
+#credits{position:fixed;right:1.4vw;bottom:1vh;z-index:15;color:#e6f6ff;font-size:calc(var(--u)*1.5);text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none}
+/* ---------- carteles ---------- */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(3,40,80,.55);display:none;align-items:center;justify-content:center}
+.ov.on{display:flex}
+.box{background:linear-gradient(#ffffff,#e9f7ff);border-radius:calc(var(--u)*4);border:calc(var(--u)*.7) solid #fff;padding:calc(var(--u)*3) calc(var(--u)*6);text-align:center;max-width:92vw;
+  box-shadow:0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.35);animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.box .e{font-size:calc(var(--u)*9);line-height:1.1;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+.box h1,.box h2{margin:0;font-weight:normal;color:#0a6fb8}
+.box h1{font-size:calc(var(--u)*5.4)}.box h2{font-size:calc(var(--u)*4.4)}
+.box p{font-size:calc(var(--u)*2.3);color:#3d5a73;margin:calc(var(--u)*1) 0 calc(var(--u)*2.4)}
+.btns{display:flex;gap:calc(var(--u)*2);justify-content:center;flex-wrap:wrap}
+.btn{font:inherit;font-size:calc(var(--u)*2.8);color:#fff;border:0;border-radius:calc(var(--u)*2.6);padding:calc(var(--u)*1.1) calc(var(--u)*3.4);cursor:pointer;background:linear-gradient(#3fb6ff,#1583d6);box-shadow:0 calc(var(--u)*.8) 0 #0d5c99}
+.btn small{display:block;font-size:.55em;opacity:.9}
+.btn.facil{background:linear-gradient(#5be38a,#25a85a);box-shadow:0 calc(var(--u)*.8) 0 #17773e}
+.btn.dificil{background:linear-gradient(#ff8a5b,#e5532a);box-shadow:0 calc(var(--u)*.8) 0 #a5361a}
+.btn:active{transform:translateY(4px)}
+@media (max-aspect-ratio:1/1){#hud{flex-wrap:wrap}#pulpo #dice{display:none}}
+</style>
 </head>
 <body>
+<div id="mar"></div>
+<div class="rayo" style="left:8vw"></div><div class="rayo" style="left:38vw;animation-delay:-3s"></div><div class="rayo" style="left:70vw;animation-delay:-6s"></div>
+<div id="deco"></div>
 
-<div id="game-container">
-    <div id="menu">
-        <h1>Selecciona la Dificultad</h1>
-        <button class="menu-btn btn-easy" onclick="setDifficulty('easy')">🐢 FÁCIL (90s)</button>
-        <button class="menu-btn btn-hard" onclick="setDifficulty('hard')">⚡ DIFÍCIL (60s)</button>
-        <p>¡Busca 12 palabras para ganar!</p>
-    </div>
-
-    <div id="ui">
-        <div id="level-txt" class="stat">Nivel 1</div>
-        <div id="target-display">¡Listo!</div>
-        <div id="score-txt" class="stat">Puntos: 0/12</div>
-        <div id="timer-txt" class="stat">⏳ --</div>
-    </div>
-
-    <div id="ocean"></div>
-
-    <div id="overlay">
-        <h2 id="overlay-emoji">🐙</h2>
-        <h2 id="overlay-title">¡Genial!</h2>
-        <p id="overlay-msg"></p>
-        <button onclick="closeOverlay()">Siguiente Letra</button>
-    </div>
-
-    <div id="credits">Creado por el Prof. Gastón</div>
+<div id="hud">
+  <span class="pill" id="nivel">Nivel 1</span>
+  <div id="objetivo">Buscá palabras con <span id="letra">A</span></div>
+  <div id="perlas"></div>
+  <div id="tiempo"><b id="barra"></b><span id="seg">90 s</span></div>
 </div>
+<div id="juego"></div>
+<div id="pulpo"><svg viewBox="0 0 120 120" aria-hidden="true">
+  <path d="M22 70 C10 90 4 104 14 108 C22 110 26 96 32 84 M38 80 C34 98 34 114 44 114 C52 114 50 98 50 86 M62 86 C64 100 66 114 76 114 C86 112 82 96 76 82 M86 80 C94 92 104 106 112 100 C118 94 104 82 96 70" stroke="#ff6fa1" stroke-width="12" fill="none" stroke-linecap="round"/>
+  <ellipse cx="60" cy="50" rx="40" ry="38" fill="#ff7fae"/><ellipse cx="48" cy="34" rx="12" ry="8" fill="#ffb3cf" opacity=".8"/>
+  <ellipse cx="46" cy="56" rx="8" ry="10" fill="#fff"/><ellipse cx="74" cy="56" rx="8" ry="10" fill="#fff"/><circle cx="48" cy="58" r="5" fill="#1d2b4a"/><circle cx="76" cy="58" r="5" fill="#1d2b4a"/>
+  <path d="M52 72 Q60 80 68 72" stroke="#c2185b" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="36" cy="68" rx="6" ry="4" fill="#ff4f8b" opacity=".5"/><ellipse cx="84" cy="68" rx="6" ry="4" fill="#ff4f8b" opacity=".5"/>
+</svg><div id="dice">¡Tocá las burbujas con palabras que empiezan con la letra!</div></div>
+<div id="credits">Creado por el Prof. Gastón</div>
+
+<div class="ov on" id="menu"><div class="box">
+  <div class="e">🐙</div><h1>Pescador de Palabras</h1>
+  <p>Tocá las burbujas cuyas palabras empiezan con la letra pedida.<br>¡Juntá 12 perlas para pasar de letra!</p>
+  <div class="btns"><button class="btn facil" data-d="facil">🐢 Fácil<small>90 segundos</small></button><button class="btn dificil" data-d="dificil">⚡ Difícil<small>60 segundos</small></button></div>
+</div></div>
+<div class="ov" id="cartel"><div class="box"><div class="e" id="cE">🌟</div><h2 id="cT"></h2><p id="cM"></p><div class="btns" id="cB"></div></div></div>
 
 <script>
-    // --- DICCIONARIO AMPLIADO Y CORREGIDO ---
-    const dictionary = [
-        { letter: 'A', items: [{w:'Árbol', e:'🌳'}, {w:'Avión', e:'✈️'}, {w:'Abeja', e:'🐝'}, {w:'Auto', e:'🚗'}, {w:'Anillo', e:'💍'}, {w:'Araña', e:'🕷️'}, {w:'Arcoiris', e:'🌈'}, {w:'Ancla', e:'⚓'}, {w:'Ángel', e:'👼'}, {w:'Ambulancia', e:'🚑'}, {w:'Ardilla', e:'🐿️'}, {w:'Agua', e:'💧'}] },
-        { letter: 'E', items: [{w:'Elefante', e:'🐘'}, {w:'Escuela', e:'🏫'}, {w:'Estrella', e:'⭐'}, {w:'Erizo', e:'🦔'}, {w:'Escoba', e:'🧹'}, {w:'Esponja', e:'🧽'}, {w:'Escudo', e:'🛡️'}, {w:'Ensalada', e:'🥗'}, {w:'Enfermera', e:'👩‍⚕️'}, {w:'Espada', e:'⚔️'}, {w:'Estatua', e:'🗽'}, {w:'Estadio', e:'🏟️'}] },
-        { letter: 'I', items: [{w:'Iglú', e:'🛖'}, {w:'Isla', e:'🏝️'}, {w:'Imán', e:'🧲'}, {w:'Indio', e:'🏹'}, {w:'Insecto', e:'🐞'}, {w:'Iglesia', e:'⛪'}, {w:'Idea', e:'💡'}, {w:'Iguana', e:'🦎'}, {w:'Invierno', e:'❄️'}, {w:'Incendio', e:'🔥'}, {w:'Imperdible', e:'🧷'}, {w:'Inodoro', e:'🚽'}] },
-        { letter: 'O', items: [{w:'Oso', e:'🐻'}, {w:'Ojo', e:'👁️'}, {w:'Ola', e:'🌊'}, {w:'Oveja', e:'🐑'}, {w:'Olla', e:'🍲'}, {w:'Oreja', e:'👂'}, {w:'Ocho', e:'8️⃣'}, {w:'Ogro', e:'👹'}, {w:'Oruga', e:'🐛'}, {w:'Oro', e:'🥇'}, {w:'Ostra', e:'🦪'}] },
-        { letter: 'U', items: [{w:'Uva', e:'🍇'}, {w:'Uno', e:'1️⃣'}, {w:'Uña', e:'💅'}, {w:'Unicornio', e:'🦄'}, {w:'Universo', e:'🌌'}, {w:'Urna', e:'🗳️'}, {w:'Uslero', e:'🥖'}, {w:'Uniforme', e:'🥋'}, {w:'Urano', e:'🪐'}, {w:'Ubicación', e:'📍'}] },
-        { letter: 'C', items: [{w:'Casa', e:'🏠'}, {w:'Cebra', e:'🦓'}, {w:'Cama', e:'🛏️'}, {w:'Copa', e:'🏆'}, {w:'Cuchara', e:'🥄'}, {w:'Conejo', e:'🐰'}, {w:'Cero', e:'0️⃣'}, {w:'Caballo', e:'🐴'}, {w:'Coche', e:'🚙'}, {w:'Cerdo', e:'🐷'}, {w:'Castillo', e:'🏰'}, {w:'Corona', e:'👑'}] },
-        { letter: 'D', items: [{w:'Dado', e:'🎲'}, {w:'Dedo', e:'☝️'}, {w:'Dinosaurio', e:'🦖'}, {w:'Diente', e:'🦷'}, {w:'Dulce', e:'🍭'}, {w:'Dardo', e:'🎯'}, {w:'Delfín', e:'🐬'}, {w:'Doctor', e:'👨‍⚕️'}, {w:'Dragón', e:'🐉'}, {w:'Durazno', e:'🍑'}, {w:'Diamante', e:'💎'}] },
-        { letter: 'M', items: [{w:'Mono', e:'🐒'}, {w:'Mano', e:'✋'}, {w:'Mesa', e:'🪑'}, {w:'Manzana', e:'🍎'}, {w:'Martillo', e:'🔨'}, {w:'Mochila', e:'🎒'}, {w:'Miel', e:'🍯'}, {w:'Mariposa', e:'🦋'}, {w:'Murciélago', e:'🦇'}, {w:'Moto', e:'🏍️'}, {w:'Mapa', e:'🗺️'}] },
-        { letter: 'N', items: [{w:'Nido', e:'🪹'}, {w:'Nube', e:'☁️'}, {w:'Nene', e:'👦'}, {w:'Nueve', e:'9️⃣'}, {w:'Nota', e:'🎵'}, {w:'Nariz', e:'👃'}, {w:'Naranja', e:'🍊'}, {w:'Nieve', e:'🌨️'}, {w:'Nave', e:'🚀'}, {w:'Ninja', e:'🥷'}, {w:'Nuez', e:'🌰'}] },
-        { letter: 'P', items: [{w:'Pato', e:'🦆'}, {w:'Pelota', e:'⚽'}, {w:'Perro', e:'🐶'}, {w:'Pez', e:'🐟'}, {w:'Puerta', e:'🚪'}, {w:'Pala', e:'🧹'}, {w:'Payaso', e:'🤡'}, {w:'Pingüino', e:'🐧'}, {w:'Pizza', e:'🍕'}, {w:'Policía', e:'👮'}, {w:'Paraguas', e:'☔'}] }
-    ];
+"use strict";
+/* ---------------- palabras ---------------- */
+const DIC = [
+  { l: 'A', it: [['Árbol','🌳'],['Avión','✈️'],['Abeja','🐝'],['Auto','🚗'],['Anillo','💍'],['Araña','🕷️'],['Arcoíris','🌈'],['Ancla','⚓'],['Ambulancia','🚑'],['Ardilla','🐿️'],['Agua','💧'],['Ananá','🍍']] },
+  { l: 'E', it: [['Elefante','🐘'],['Escuela','🏫'],['Estrella','⭐'],['Erizo','🦔'],['Escoba','🧹'],['Esponja','🧽'],['Escudo','🛡️'],['Ensalada','🥗'],['Enfermera','👩‍⚕️'],['Espada','⚔️'],['Estadio','🏟️'],['Escalera','🪜']] },
+  { l: 'I', it: [['Iglú','⛺'],['Isla','🏝️'],['Imán','🧲'],['Insecto','🐞'],['Iglesia','⛪'],['Idea','💡'],['Iguana','🦎'],['Invierno','❄️'],['Incendio','🔥'],['Imperdible','🧷'],['Inodoro','🚽'],['Impresora','🖨️']] },
+  { l: 'O', it: [['Oso','🐻'],['Ojo','👁️'],['Ola','🌊'],['Oveja','🐑'],['Olla','🍲'],['Oreja','👂'],['Ocho','8️⃣'],['Ogro','👹'],['Oruga','🐛'],['Oro','🥇'],['Ostra','🦪'],['Órgano','🎹']] },
+  { l: 'U', it: [['Uva','🍇'],['Uno','1️⃣'],['Uña','💅'],['Unicornio','🦄'],['Universo','🌌'],['Urna','🗳️'],['Uniforme','🥋'],['Urano','🪐'],['Ubicación','📍'],['Uruguay','🇺🇾']] },
+  { l: 'C', it: [['Casa','🏠'],['Cebra','🦓'],['Cama','🛏️'],['Copa','🏆'],['Cuchara','🥄'],['Conejo','🐰'],['Cero','0️⃣'],['Caballo','🐴'],['Camión','🚚'],['Cerdo','🐷'],['Castillo','🏰'],['Corona','👑']] },
+  { l: 'D', it: [['Dado','🎲'],['Dedo','☝️'],['Dinosaurio','🦖'],['Diente','🦷'],['Dulce','🍭'],['Dardo','🎯'],['Delfín','🐬'],['Doctor','👨‍⚕️'],['Dragón','🐉'],['Durazno','🍑'],['Diamante','💎']] },
+  { l: 'M', it: [['Mono','🐒'],['Mano','✋'],['Mesa','🪑'],['Manzana','🍎'],['Martillo','🔨'],['Mochila','🎒'],['Miel','🍯'],['Mariposa','🦋'],['Murciélago','🦇'],['Moto','🏍️'],['Mapa','🗺️']] },
+  { l: 'N', it: [['Nido','🪺'],['Nube','☁️'],['Nene','👦'],['Nueve','9️⃣'],['Nota','🎵'],['Nariz','👃'],['Naranja','🍊'],['Nieve','🌨️'],['Nave','🚀'],['Nuez','🌰'],['Naipes','🃏']] },
+  { l: 'P', it: [['Pato','🦆'],['Pelota','⚽'],['Perro','🐶'],['Pez','🐟'],['Puerta','🚪'],['Pájaro','🐦'],['Payaso','🤡'],['Pingüino','🐧'],['Pizza','🍕'],['Policía','👮'],['Paraguas','☔']] }
+];
+const META = 12;
+const $ = id => document.getElementById(id);
+const juego = $('juego');
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 
-    // --- NUEVAS LISTAS DE MENSAJES DINÁMICOS ---
-    const titulosExito = ["¡EXCELENTE!", "¡MUY BIEN!", "¡GENIAL!", "¡FANTÁSTICO!", "¡INCREÍBLE!", "¡SÚPER!", "¡IMPECABLE!"];
-    const emojisExito = ["🌟", "🎉", "🔥", "✨", "🚀", "👏", "😎", "🥳", "🙌"];
+/* ---------------- Twemoji local (si falla, queda el emoji del sistema) ---------------- */
+const twOpc = { base: 'lib/twemoji/', folder: 'svg', ext: '.svg', className: 'emoji' };
+function tw(el){ if (window.twemoji) try { twemoji.parse(el, twOpc); } catch (e) {} }
 
-    const titulosTiempo = ["¡SE ACABÓ!", "¡AY, CASI!", "¡UFA!", "¡UPS!", "¡INTENTEMOS DE NUEVO!", "¡TIEMPO!"];
-    const emojisTiempo = ["⏰", "😅", "⏳", "🙈", "💪", "🐢", "💨"];
+/* ---------------- sonido ---------------- */
+let AC = null;
+function tono(f, d, tipo, v, f2, del){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+  const t = AC.currentTime + (del || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = tipo || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v || .1, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); }catch(e){} }
+const SFX = { pop: () => { tono(500, .12, 'sine', .14, 1100); tono(1400, .06, 'triangle', .05, 0, .05); }, no: () => tono(200, .25, 'square', .05, 110),
+  gana: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tono(f, .22, 'triangle', .1, 0, i * .1)), fin: () => [392, 330, 262].forEach((f, i) => tono(f, .3, 'triangle', .08, 0, i * .18)) };
 
-    function alAzar(lista) {
-        return lista[Math.floor(Math.random() * lista.length)];
-    }
-    // ------------------------------------------
+/* ---------------- fondo marino (se dibuja una vez) ---------------- */
+(function(){
+  const R = (a, b) => a + Math.random() * (b - a);
+  let s = `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+    <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3f7"/><stop offset=".45" stop-color="#1a8fd6"/><stop offset="1" stop-color="#0a4f8f"/></linearGradient></defs>
+    <rect width="1600" height="900" fill="url(#ag)"/>
+    <path d="M0 30 Q100 10 200 30 T400 30 T600 30 T800 30 T1000 30 T1200 30 T1400 30 T1600 30 V0 H0z" fill="#b3e5fc" opacity=".7"/>
+    <path d="M0 720 Q200 650 420 700 T860 690 T1300 700 T1600 680 V900 H0z" fill="#0c6aa8" opacity=".6"/>
+    <path d="M0 800 Q260 750 560 790 T1100 780 T1600 790 V900 H0z" fill="#f5d89a"/>
+    <path d="M0 840 Q300 810 620 835 T1200 830 T1600 840 V900 H0z" fill="#eac77c"/>`;
+  for (let i = 0; i < 40; i++) s += `<ellipse cx="${R(0, 1600) | 0}" cy="${R(812, 890) | 0}" rx="${R(3, 7) | 0}" ry="2.5" fill="#d9b067" opacity=".7"/>`;
+  /* rocas, corales, estrella y caracol */
+  s += `<g fill="#5f7d95"><ellipse cx="230" cy="805" rx="110" ry="50"/><ellipse cx="320" cy="815" rx="70" ry="34" fill="#4e6a80"/><ellipse cx="1380" cy="800" rx="130" ry="56"/><ellipse cx="1280" cy="815" rx="70" ry="30" fill="#4e6a80"/></g>
+    <g stroke-linecap="round" fill="none"><path d="M560 800 v-90 M560 740 l-34 -40 M560 760 l38 -46 M526 700 v-26 M598 714 v-30" stroke="#ff7a8a" stroke-width="16"/>
+      <path d="M1080 805 v-70 M1080 760 l-28 -30 M1080 770 l30 -36" stroke="#ffb347" stroke-width="14"/><path d="M780 815 v-46 M780 790 l-20 -22 M780 795 l22 -26" stroke="#c77dff" stroke-width="12"/></g>
+    <path d="M920 830 l12 -26 l12 26 l28 2 l-22 18 l8 26 l-26 -14 l-26 14 l8 -26 l-22 -18z" fill="#ff8a3d"/>
+    <g transform="translate(1460 836)"><path d="M0 0 C0 -30 40 -34 46 -8 C50 8 30 18 16 10 C6 4 10 -10 22 -8" fill="#ffd1dc" stroke="#e58fa6" stroke-width="4"/></g>
+    <g transform="translate(700 840)" fill="#c98b3c"><rect x="-70" y="-46" width="140" height="70" rx="8"/><rect x="-78" y="-58" width="156" height="22" rx="8" fill="#a86f2a"/><rect x="-14" y="-40" width="28" height="22" rx="4" fill="#ffd23f"/></g>`;
+  s += '</svg>';
+  $('mar').innerHTML = s;
+  /* algas, peces y burbujitas (solo transform: livianos) */
+  const alga = c => `<svg viewBox="0 0 40 160"><path d="M20 160 C0 130 36 110 18 80 C2 54 34 34 20 0" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M20 120 q18 -6 18 -22 M18 70 q-18 -4 -18 -20" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`;
+  const pez = (c, c2) => `<svg viewBox="0 0 100 60"><path d="M74 30 L98 12 L96 48Z" fill="${c2}"/><ellipse cx="44" cy="30" rx="38" ry="24" fill="${c}"/><path d="M36 8 Q50 -2 62 10" fill="${c2}"/><path d="M30 12 Q40 30 30 48" stroke="${c2}" stroke-width="5" fill="none"/><circle cx="20" cy="24" r="6" fill="#fff"/><circle cx="18" cy="24" r="3.4" fill="#1d2b4a"/></svg>`;
+  let d = '';
+  [[3, '#2e9e5b', 18], [13, '#3cb371', 14], [27, '#2e9e5b', 20], [62, '#3cb371', 15], [84, '#2e9e5b', 21], [93, '#3cb371', 16]].forEach(([x, c, h], i) =>
+    d += `<div class="alga" style="left:${x}vw;height:${h}vh;animation-delay:-${i * .7}s">${alga(c)}</div>`);
+  [['#ffb703', '#fb8500', 22, 38, ''], ['#ff7aa2', '#e0527d', 48, 30, 'izq'], ['#7cdfff', '#2bb3e6', 64, 46, ''], ['#b8f27c', '#6cc33a', 34, 54, 'izq']].forEach(([c, c2, t, dur, cl], i) =>
+    d += `<div class="pez ${cl}" style="top:${t}vh;animation-duration:${dur}s;animation-delay:-${i * 9}s">${pez(c, c2)}</div>`);
+  for (let i = 0; i < 10; i++) d += `<div class="burbujita" style="left:${R(2, 98).toFixed(1)}vw;animation-duration:${R(7, 14).toFixed(1)}s;animation-delay:-${R(0, 14).toFixed(1)}s"></div>`;
+  $('deco').innerHTML = d;
+})();
 
-    let currentLevel = 0;
-    let score = 0;
-    let timeLeft = 90;
-    let gameInterval;
-    let bubbleInterval;
-    let difficulty = 'easy';
-    let maxTime = 90;
-    let bubbleSpeedBase = 1.0;
+/* ---------------- estado ---------------- */
+let nivel = 0, puntos = 0, dificultad = 'facil', tiempoMax = 90, tiempo = 90, jugando = false, burbujas = [], ultimoT = 0, proxima = 0, raf = 0, B = 120;
+function tamBurbuja(){ B = Math.round(Math.max(96, Math.min(innerWidth / 8.2, innerHeight / 4.6, 170))); juego.style.setProperty('--b', B + 'px'); }
+addEventListener('resize', tamBurbuja); tamBurbuja();
 
-    function setDifficulty(mode) {
-        difficulty = mode;
-        maxTime = (mode === 'easy') ? 90 : 60;
-        bubbleSpeedBase = (mode === 'easy') ? 1.0 : 1.6;
-        document.getElementById('menu').style.display = 'none';
-        startGame();
-    }
+function perlas(){ $('perlas').innerHTML = Array.from({ length: META }, (_, i) => `<i class="${i < puntos ? 'si' : ''}"></i>`).join(''); }
+function relojHUD(){ $('seg').textContent = Math.ceil(tiempo) + ' s'; $('barra').style.transform = `scaleX(${Math.max(0, tiempo / tiempoMax)})`; $('barra').classList.toggle('poco', tiempo < 15); }
+function decir(t, c){ const d = $('dice'); d.className = c || ''; d.innerHTML = t; tw(d); }
 
-    function normalize(str) {
-        return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
-    }
+function empezar(d){
+  dificultad = d; tiempoMax = d === 'facil' ? 90 : 60; $('menu').classList.remove('on'); nivel = 0; nivelNuevo();
+}
+function nivelNuevo(){
+  puntos = 0; tiempo = tiempoMax; burbujas.forEach(b => b.el.remove()); burbujas = []; proxima = 0;
+  $('nivel').textContent = 'Nivel ' + (nivel + 1) + ' de ' + DIC.length; $('letra').textContent = DIC[nivel].l;
+  perlas(); relojHUD();
+  const ej = DIC[nivel].it.slice(0, 2).map(x => x[1] + ' ' + x[0]).join(' y ');
+  decir('Buscá palabras que empiecen con <b>' + DIC[nivel].l + '</b>. Por ejemplo: ' + ej + '.');
+  jugando = true; ultimoT = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(bucle);
+}
 
-    function playSound(type) {
-        const audioCtx = window._ac || (window._ac = new (window.AudioContext || window.webkitAudioContext)()); /* un solo motor de audio */
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.frequency.setValueAtTime(type === 'pop' ? 600 : 150, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-        osc.start(); osc.stop(audioCtx.currentTime + 0.1);
-    }
+/* ---------------- burbujas ---------------- */
+function crearBurbuja(){
+  const objetivo = Math.random() < .62;
+  let it;
+  if (objetivo) { const o = DIC[nivel].it; it = o[Math.floor(Math.random() * o.length)]; }
+  else { const otros = DIC.filter((_, i) => i !== nivel); const n = otros[Math.floor(Math.random() * otros.length)]; it = n.it[Math.floor(Math.random() * n.it.length)]; }
+  /* carril libre: evita que se encimen */
+  const W = innerWidth, carriles = Math.max(3, Math.floor((W - B * .4) / (B * 1.08)));
+  let x = 0, intentos = 0;
+  do { x = B * .2 + Math.floor(Math.random() * carriles) * ((W - B * 1.4) / Math.max(1, carriles - 1)); intentos++; }
+  while (intentos < 8 && burbujas.some(b => Math.abs(b.x - x) < B * 1.05 && b.y > innerHeight - B * 1.6));
+  const el = document.createElement('div'); el.className = 'bur';
+  el.innerHTML = '<span class="em"></span><span class="pal"></span>'; el.firstChild.textContent = it[1]; el.lastChild.textContent = it[0];
+  tw(el.firstChild);
+  const vel = innerHeight / ((dificultad === 'facil' ? 9 : 6.2) + Math.random() * 3);
+  const b = { el, x, y: innerHeight + 10, vel, fase: Math.random() * 6.28, ini: norm(it[0][0]), pal: it[0], fuera: false };
+  el.addEventListener('pointerdown', () => tocar(b));
+  juego.appendChild(el); burbujas.push(b);
+}
+function efecto(cl, b, txt){
+  const t = `translate(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px)`;
+  const e = document.createElement('div'); e.className = cl; e.style.setProperty('--t', t);
+  if (txt){ e.textContent = txt; e.style.setProperty('--t', `translate(${(b.x + B * .3).toFixed(1)}px,${(b.y).toFixed(1)}px)`); }
+  juego.appendChild(e); setTimeout(() => e.remove(), 900);
+}
+function tocar(b){
+  if (!jugando || b.fuera) return; b.fuera = true;
+  if (b.ini === DIC[nivel].l){
+    puntos++; SFX.pop(); b.el.classList.add('ok'); efecto('estallido', b); efecto('mas', b, '+1'); perlas();
+    decir('¡Sí! <b>' + b.pal + '</b> empieza con ' + DIC[nivel].l + '.', 'bien');
+    if (puntos >= META) setTimeout(ganoNivel, 350);
+  } else {
+    SFX.no(); b.el.classList.add('no'); efecto('mas menos', b, '✗');
+    decir('<b>' + b.pal + '</b> empieza con ' + b.ini + ', no con ' + DIC[nivel].l + '.', 'mal');
+  }
+  setTimeout(() => { b.el.remove(); burbujas = burbujas.filter(x => x !== b); }, 180);
+}
 
-    function createBubble() {
-        const ocean = document.getElementById('ocean');
-        if(!ocean) return;
-        const bubble = document.createElement('div');
-        bubble.className = 'bubble';
-        
-        const isTarget = Math.random() > 0.35;
-        let data;
+/* ---------------- bucle único (tiempo real: misma velocidad en PCs lentas o rápidas) ---------------- */
+function bucle(t){
+  if (!jugando) return; raf = requestAnimationFrame(bucle);
+  const dt = ultimoT ? Math.min(.05, (t - ultimoT) / 1000) : 0; ultimoT = t;
+  tiempo -= dt; relojHUD();
+  if (tiempo <= 0){ perdio(); return; }
+  proxima -= dt; if (proxima <= 0){ crearBurbuja(); proxima = (dificultad === 'facil' ? 1.25 : .95) * (innerHeight > 900 ? .85 : 1); }
+  for (let i = burbujas.length - 1; i >= 0; i--){
+    const b = burbujas[i]; if (b.fuera) continue;
+    b.y -= b.vel * dt; b.fase += dt * 1.6;
+    const x = b.x + Math.sin(b.fase) * B * .08;
+    b.el.style.transform = `translate(${x.toFixed(1)}px,${b.y.toFixed(1)}px)`;
+    if (b.y < -B * 1.1){ b.el.remove(); burbujas.splice(i, 1); }
+  }
+}
+document.addEventListener('visibilitychange', () => { ultimoT = 0; });
 
-        if (isTarget) {
-            const options = dictionary[currentLevel].items;
-            data = options[Math.floor(Math.random() * options.length)];
-        } else {
-            const otherLevels = dictionary.filter((_, i) => i !== currentLevel);
-            const randomLevel = otherLevels[Math.floor(Math.random() * otherLevels.length)];
-            data = randomLevel.items[Math.floor(Math.random() * randomLevel.items.length)];
-        }
-
-        bubble.innerHTML = `<span class="emoji">${data.e}</span><span class="word">${data.w}</span>`;
-        bubble.dataset.initial = normalize(data.w[0]);
-
-        const startX = Math.random() * (ocean.offsetWidth - 150);
-        bubble.style.left = startX + 'px';
-        bubble.style.top = ocean.offsetHeight + 'px';
-        
-        ocean.appendChild(bubble);
-
-        let speed = bubbleSpeedBase + Math.random() * 1.5;
-        let pos = ocean.offsetHeight;
-
-        function move() {
-            if (!bubble.parentElement) return;
-            pos -= speed;
-            bubble.style.top = pos + 'px';
-            if (pos < -160) bubble.remove();
-            else requestAnimationFrame(move);
-        }
-        requestAnimationFrame(move);
-
-        bubble.onclick = () => {
-            const target = normalize(dictionary[currentLevel].letter);
-            if (bubble.dataset.initial === target) {
-                score++;
-                playSound('pop');
-                bubble.style.background = '#44bd32';
-                document.getElementById('score-txt').innerText = `Puntos: ${score}/12`;
-                if (score >= 12) winLevel();
-            } else {
-                playSound('error');
-                bubble.style.background = '#e84118';
-            }
-            setTimeout(() => bubble.remove(), 150);
-        };
-    }
-
-    function startGame() {
-        score = 0; 
-        timeLeft = maxTime;
-        document.getElementById('ocean').innerHTML = '';
-        document.getElementById('score-txt').innerText = `Puntos: 0/12`;
-        document.getElementById('timer-txt').innerText = `⏳ ${timeLeft}`;
-        document.getElementById('level-txt').innerText = `Nivel ${currentLevel + 1}`;
-        document.getElementById('target-display').innerHTML = `Busca la letra <strong>${dictionary[currentLevel].letter}</strong>`;
-        
-        clearInterval(bubbleInterval);
-        clearInterval(gameInterval);
-        
-        const spawnRate = (difficulty === 'easy') ? 1300 : 1000;
-        bubbleInterval = setInterval(createBubble, spawnRate);
-        
-        gameInterval = setInterval(() => {
-            timeLeft--;
-            document.getElementById('timer-txt').innerText = `⏳ ${timeLeft}`;
-            if (timeLeft <= 0) gameOver();
-        }, 1000);
-    }
-
-    function winLevel() {
-        clearInterval(gameInterval); clearInterval(bubbleInterval);
-        if (currentLevel < dictionary.length - 1) {
-            showOverlay(alAzar(titulosExito), "¡Lograste los 12 puntos con la " + dictionary[currentLevel].letter + "!", alAzar(emojisExito), true);
-        } else {
-            showOverlay("¡FELICIDADES!", "¡Has completado todos los niveles!", "🏆", true);
-        }
-    }
-
-    function gameOver() {
-        clearInterval(gameInterval); clearInterval(bubbleInterval);
-        showOverlay(alAzar(titulosTiempo), "Casi lo logras. ¿Reintentamos?", alAzar(emojisTiempo), false);
-    }
-
-    function showOverlay(title, msg, emoji, success) {
-        document.getElementById('overlay-title').innerText = title;
-        document.getElementById('overlay-msg').innerText = msg;
-        document.getElementById('overlay-emoji').innerText = emoji;
-        const btn = document.querySelector('#overlay button');
-        btn.innerText = success ? (currentLevel < dictionary.length - 1 ? "Siguiente Letra" : "Menú Inicio") : "Reintentar";
-        document.getElementById('overlay').style.display = 'flex';
-    }
-
-    function closeOverlay() {
-        document.getElementById('overlay').style.display = 'none';
-        
-        const btnText = document.querySelector('#overlay button').innerText;
-        
-        if (btnText === "Menú Inicio" || btnText === "Reintentar") {
-            currentLevel = 0;
-            document.getElementById('menu').style.display = 'flex';
-        } else {
-            currentLevel++;
-            startGame();
-        }
-    }
+/* ---------------- carteles ---------------- */
+function cartel(e, t, m, botones){
+  $('cE').textContent = e; $('cT').textContent = t; $('cM').textContent = m; tw($('cE'));
+  const c = $('cB'); c.innerHTML = ''; botones.forEach(([txt, cls, fn]) => { const b = document.createElement('button'); b.className = 'btn ' + (cls || ''); b.textContent = txt; b.onclick = () => { $('cartel').classList.remove('on'); fn(); }; c.appendChild(b); });
+  $('cartel').classList.add('on');
+}
+function ganoNivel(){
+  jugando = false; SFX.gana();
+  if (nivel < DIC.length - 1) cartel(['🌟', '🎉', '🐠', '🐳', '👏'][Math.floor(Math.random() * 5)], '¡Letra ' + DIC[nivel].l + ' completa!', 'Juntaste las ' + META + ' perlas. Te quedaban ' + Math.ceil(tiempo) + ' segundos.', [['Siguiente letra ➜', 'facil', () => { nivel++; nivelNuevo(); }]]);
+  else cartel('🏆', '¡Sos un gran pescador!', 'Completaste todas las letras.', [['Jugar de nuevo', '', () => $('menu').classList.add('on')]]);
+}
+function perdio(){
+  jugando = false; SFX.fin();
+  cartel('⏰', '¡Se terminó el tiempo!', 'Juntaste ' + puntos + ' de ' + META + ' perlas con la ' + DIC[nivel].l + '. ¡Probá otra vez!', [['Reintentar esta letra', 'facil', nivelNuevo], ['Menú', '', () => $('menu').classList.add('on')]]);
+}
+document.querySelectorAll('#menu [data-d]').forEach(b => b.onclick = () => empezar(b.dataset.d));
+perlas(); relojHUD(); tw(document.body);
 </script>
 </body>
 </html>

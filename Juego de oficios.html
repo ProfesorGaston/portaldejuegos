@@ -20,20 +20,16 @@ html,body{margin:0;height:100%;overflow:hidden}
 body{font-family:'Fredoka One','Trebuchet MS',system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation;
   background:linear-gradient(#7cc6ff,#c9ecff 55%,#e9f8ff)}
 img.emoji{height:1em;width:1em;margin:0;vertical-align:-.1em;pointer-events:none}
-/* ---------- ciudad ---------- */
-.city{position:fixed;left:0;right:0;bottom:0;height:42vh;z-index:0;pointer-events:none}
-.bld{position:absolute;bottom:9vh;border-radius:1vmin 1vmin 0 0;background-image:linear-gradient(rgba(255,255,255,.55) 0 0);background-size:1.4vmin 1.8vmin;background-repeat:repeat;
-  -webkit-mask:linear-gradient(#000 0 0);background-blend-mode:normal}
-.bld::after{content:"";position:absolute;inset:1.6vmin 1.4vmin 2vmin;background:repeating-linear-gradient(90deg,rgba(255,255,255,.65) 0 1.6vmin,transparent 1.6vmin 3.4vmin),repeating-linear-gradient(0deg,transparent 0 1.2vmin,rgba(0,0,0,0) 1.2vmin 3vmin);
-  -webkit-mask:repeating-linear-gradient(0deg,#000 0 1.8vmin,transparent 1.8vmin 3.6vmin);mask:repeating-linear-gradient(0deg,#000 0 1.8vmin,transparent 1.8vmin 3.6vmin)}
-.street{position:absolute;left:0;right:0;bottom:0;height:9vh;background:#59616d}
-.street::after{content:"";position:absolute;left:0;right:0;top:4vh;height:.8vh;background:repeating-linear-gradient(90deg,#fff 0 5vw,transparent 5vw 10vw)}
-.walk{position:absolute;left:0;right:0;bottom:9vh;height:1.5vh;background:#c5ccd6}
-.cl{position:fixed;z-index:0;background:#fff;border-radius:99px;height:6vmin;width:18vmin;opacity:.9;animation:cl linear infinite}
-.cl::before{content:"";position:absolute;width:8vmin;height:8vmin;border-radius:50%;background:#fff;left:3vmin;top:-4vmin}
-@keyframes cl{from{transform:translateX(-25vmin)}to{transform:translateX(125vw)}}
+/* ---------- fondo: un lugar de trabajo distinto en cada nivel ---------- */
+.fondo{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s ease}
+.fondo.on{opacity:1}
+.fondo svg{width:100%;height:100%;display:block}
+.velo{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,rgba(255,255,255,.28),rgba(255,255,255,0) 70%)}
+#lugar{position:fixed;left:calc(var(--u)*1.6);bottom:calc(var(--u)*1.4);z-index:3;background:rgba(255,255,255,.92);border-radius:999px;padding:calc(var(--u)*.5) calc(var(--u)*1.6);
+  font-size:calc(var(--u)*1.8);color:#21456f;box-shadow:0 calc(var(--u)*.4) calc(var(--u)*1.2) rgba(0,30,70,.2);animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+#lugar .em{font-family:system-ui,'Segoe UI Emoji',sans-serif}
 /* ---------- panel ---------- */
-#game{position:relative;z-index:2;height:100vh;display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*1.6) calc(var(--u)*3) calc(var(--u)*2)}
+#game{position:relative;z-index:2;height:100vh;display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*1.6) calc(var(--u)*3) calc(var(--u)*5)}
 .hud{display:flex;align-items:center;gap:calc(var(--u)*1.4);background:rgba(255,255,255,.92);border-radius:999px;padding:calc(var(--u)*.7) calc(var(--u)*2.2);box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.6) rgba(0,40,90,.18)}
 .hud h1{margin:0;font-size:calc(var(--u)*3.2);color:var(--blued);font-weight:normal;white-space:nowrap}
 .pill{background:var(--sel);color:#4a3000;border-radius:999px;padding:calc(var(--u)*.3) calc(var(--u)*1.4);font-size:calc(var(--u)*2)}
@@ -71,9 +67,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </style>
 </head>
 <body>
-<div class="cl" style="top:8vh;animation-duration:80s;animation-delay:-30s"></div>
-<div class="cl" style="top:18vh;animation-duration:110s;animation-delay:-70s;transform:scale(.7)"></div>
-<div class="city" id="city"><div class="walk"></div><div class="street"></div></div>
+<div class="fondo" id="fA"></div><div class="fondo" id="fB"></div><div class="velo"></div>
+<div id="lugar"></div>
 
 <div id="game">
   <div class="hud"><span class="pill" id="lvl">Nivel 1</span><h1>👷 Conectando Oficios</h1><span id="hearts">❤️❤️❤️</span></div>
@@ -122,17 +117,136 @@ function hablar(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtter
 
 /* ---- Twemoji con protección: si no hay internet queda el emoji del sistema ---- */
 let twFalla=false;
-const twOpc={folder:'svg',ext:'.svg',onerror:function(){twFalla=true;if(this.parentNode)this.parentNode.replaceChild(document.createTextNode(this.alt),this)}};
+const twOpc={base:'lib/twemoji/',folder:'svg',ext:'.svg',onerror:function(){twFalla=true;if(this.parentNode)this.parentNode.replaceChild(document.createTextNode(this.alt),this)}};
 function tw(el){if(window.twemoji&&!twFalla)try{twemoji.parse(el,twOpc)}catch(e){}}
 
-/* ---- ciudad de fondo (edificios de colores) ---- */
-(function(){const c=$('city'),cols=['#f6a6a6','#ffd08a','#a8d8ff','#b9e4a8','#d7c2ff','#ffc2e0','#9fe3da'];let x=-2;
- while(x<104){const w=6+Math.random()*9,h=12+Math.random()*22,b=document.createElement('div');b.className='bld';
-  b.style.cssText=`left:${x}vw;width:${w}vw;height:${h}vh;background-color:${cols[Math.floor(Math.random()*cols.length)]}`;c.prepend(b);x+=w+.6}})();
+/* ---- fondos ilustrados: uno por oficio, se elige al azar en cada nivel ----
+   SVG 1600x900 anclado abajo (preserveAspectRatio slice). Se dibuja una vez por nivel. */
+const ESC = (function(){
+  const R = (a, b) => a + Math.random() * (b - a);
+  const cielo = (a, b, id) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1600" height="900" fill="url(#${id})"/>`;
+  const nube = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fill="#fff" opacity=".95"><ellipse cx="0" cy="0" rx="70" ry="26"/><circle cx="-24" cy="-18" r="30"/><circle cx="20" cy="-24" r="36"/></g>`;
+  const arbol = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-8" y="-10" width="16" height="70" rx="5" fill="#8a5a33"/><circle cx="0" cy="-50" r="50" fill="#3fae4f"/><circle cx="-34" cy="-22" r="34" fill="#3fae4f"/><circle cx="34" cy="-20" r="36" fill="#3fae4f"/><circle cx="-12" cy="-70" r="24" fill="#86dc86" opacity=".5"/></g>`;
+  const calle = `<rect x="0" y="760" width="1600" height="26" fill="#cfd6df"/><rect x="0" y="786" width="1600" height="114" fill="#59616d"/>
+    <g fill="#fff">${Array.from({length: 9}, (_, i) => `<rect x="${i * 190 + 20}" y="838" width="100" height="10" rx="4"/>`).join('')}</g>`;
+  const ventanas = (x0, y0, cols, filas, w, h, gx, gy, c) => { let s = ''; for (let f = 0; f < filas; f++) for (let k = 0; k < cols; k++)
+    s += `<rect x="${x0 + k * (w + gx)}" y="${y0 + f * (h + gy)}" width="${w}" height="${h}" rx="6" fill="${c || '#bfe6ff'}" stroke="#fff" stroke-width="5"/>`; return s; };
+
+  const E = {
+    bomberos: { nombre: 'el cuartel de bomberos', em: '🚒', svg: () => cielo('#7cc6ff', '#d8f1ff', 'cb') + nube(260, 140, 1.1) + nube(1250, 110, .9) +
+      `<rect x="230" y="300" width="1080" height="460" fill="#c0392b"/>
+       <g stroke="#a93226" stroke-width="3">${Array.from({length: 14}, (_, i) => `<line x1="230" x2="1310" y1="${330 + i * 30}" y2="${330 + i * 30}"/>`).join('')}</g>
+       <rect x="210" y="270" width="1120" height="44" rx="8" fill="#922b21"/><rect x="560" y="216" width="420" height="70" rx="12" fill="#fff"/>
+       <text x="770" y="266" text-anchor="middle" font-family="Fredoka One,sans-serif" font-size="46" fill="#c0392b">BOMBEROS</text>
+       ${[300, 640, 980].map(x => `<rect x="${x}" y="470" width="260" height="290" rx="20" fill="#ecf0f1" stroke="#922b21" stroke-width="10"/>${Array.from({length: 4}, (_, i) => `<line x1="${x}" x2="${x + 260}" y1="${530 + i * 60}" y2="${530 + i * 60}" stroke="#cfd8dc" stroke-width="5"/>`).join('')}`).join('')}
+       <g transform="translate(655 600)"><rect x="0" y="40" width="230" height="100" rx="14" fill="#e53935"/><rect x="150" y="0" width="80" height="80" rx="12" fill="#e53935"/><rect x="164" y="12" width="52" height="38" rx="6" fill="#bfe6ff"/>
+         <rect x="10" y="18" width="130" height="14" rx="4" fill="#cfd8dc"/><g stroke="#90a4ae" stroke-width="4">${Array.from({length: 7}, (_, i) => `<line x1="${20 + i * 18}" x2="${20 + i * 18}" y1="18" y2="32"/>`).join('')}</g>
+         <circle cx="50" cy="140" r="26" fill="#263238"/><circle cx="50" cy="140" r="10" fill="#b0bec5"/><circle cx="185" cy="140" r="26" fill="#263238"/><circle cx="185" cy="140" r="10" fill="#b0bec5"/><rect x="186" y="-10" width="30" height="12" rx="4" fill="#2196f3"/></g>
+       <rect x="1340" y="140" width="150" height="620" fill="#b03a2e"/><path d="M1320 150 L1415 70 L1510 150Z" fill="#922b21"/><circle cx="1415" cy="230" r="44" fill="#fff" stroke="#922b21" stroke-width="8"/>
+       <path d="M1415 230 V200 M1415 230 L1436 242" stroke="#333" stroke-width="6" stroke-linecap="round"/>${ventanas(1370, 320, 2, 5, 34, 50, 22, 30, '#ffe082')}
+       <g transform="translate(150 700)"><rect x="-18" y="0" width="36" height="60" rx="10" fill="#ffca28"/><rect x="-26" y="14" width="52" height="14" rx="6" fill="#ffb300"/><circle cx="0" cy="-4" r="16" fill="#ffca28"/></g>` + calle },
+    hospital: { nombre: 'el hospital', em: '🏥', svg: () => cielo('#86d0ff', '#e6f7ff', 'ch') + nube(300, 120, 1) + nube(1320, 160, 1.2) + arbol(150, 700, 1.1) + arbol(1480, 700, 1.2) +
+      `<rect x="260" y="250" width="1080" height="510" fill="#f4f8fb" stroke="#cfd8e3" stroke-width="6"/><rect x="240" y="230" width="1120" height="36" rx="8" fill="#5dade2"/>
+       ${ventanas(300, 310, 9, 3, 82, 70, 32, 40)}
+       <rect x="700" y="130" width="200" height="120" rx="12" fill="#fff" stroke="#cfd8e3" stroke-width="6"/><path d="M780 150h40v30h30v40h-30v30h-40v-30h-30v-40h30z" fill="#e53935"/>
+       <rect x="640" y="600" width="320" height="160" rx="10" fill="#aee3ff" stroke="#5dade2" stroke-width="8"/><line x1="800" x2="800" y1="600" y2="760" stroke="#5dade2" stroke-width="6"/>
+       <rect x="610" y="560" width="380" height="40" rx="8" fill="#5dade2"/><text x="800" y="590" text-anchor="middle" font-family="Fredoka One,sans-serif" font-size="30" fill="#fff">HOSPITAL</text>
+       <g transform="translate(1060 640)"><rect x="0" y="0" width="240" height="110" rx="14" fill="#fff" stroke="#cfd8e3" stroke-width="4"/><rect x="0" y="62" width="240" height="14" fill="#e53935"/>
+         <rect x="170" y="14" width="56" height="40" rx="6" fill="#bfe6ff"/><path d="M70 18h20v14h14v20h-14v14h-20v-14h-14v-20h14z" fill="#e53935"/><rect x="100" y="-12" width="40" height="14" rx="4" fill="#e53935"/>
+         <circle cx="55" cy="112" r="24" fill="#263238"/><circle cx="55" cy="112" r="9" fill="#b0bec5"/><circle cx="190" cy="112" r="24" fill="#263238"/><circle cx="190" cy="112" r="9" fill="#b0bec5"/></g>` + calle },
+    cocina: { nombre: 'la cocina del restaurante', em: '🍳', svg: () =>
+      `<defs><pattern id="az" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#fef6e4"/><rect x="2" y="2" width="56" height="56" rx="6" fill="#fffaf0"/><circle cx="30" cy="30" r="5" fill="#ffd6a5"/></pattern></defs>
+       <rect width="1600" height="900" fill="url(#az)"/>
+       <rect x="980" y="120" width="420" height="260" rx="16" fill="#9fd8ff" stroke="#fff" stroke-width="16"/><line x1="1190" x2="1190" y1="120" y2="380" stroke="#fff" stroke-width="12"/>
+       ${nube(1110, 220, .5)}<circle cx="1330" cy="180" r="34" fill="#ffd23f"/>
+       <rect x="120" y="200" width="560" height="18" rx="6" fill="#a0522d"/>
+       <g transform="translate(170 140)"><path d="M0 60 h90 l-10 0 v-40 h-70 v40z" fill="#90a4ae"/><rect x="-6" y="16" width="102" height="12" rx="6" fill="#78909c"/></g>
+       <g transform="translate(330 120)"><rect x="0" y="20" width="70" height="60" rx="10" fill="#ef5350"/><rect x="-6" y="14" width="82" height="12" rx="6" fill="#c62828"/></g>
+       <g transform="translate(470 130)"><circle cx="30" cy="40" r="34" fill="#ffca28"/><circle cx="30" cy="40" r="20" fill="#ffe082"/></g>
+       <g stroke="#78909c" stroke-width="6" stroke-linecap="round"><line x1="140" x2="680" y1="290" y2="290"/>${[180, 260, 340, 420, 500, 580].map((x, i) => `<line x1="${x}" x2="${x}" y1="290" y2="${340 + (i % 2) * 20}"/>`).join('')}</g>
+       <g fill="#90a4ae"><ellipse cx="180" cy="370" rx="18" ry="26"/><rect x="254" y="350" width="12" height="60" rx="5"/><circle cx="340" cy="372" r="22"/><path d="M406 360h28l-6 48h-16z"/><ellipse cx="500" cy="390" rx="22" ry="12"/><rect x="574" y="350" width="12" height="56" rx="5"/></g>
+       <rect x="0" y="600" width="1600" height="300" fill="#b0bec5"/><rect x="0" y="590" width="1600" height="30" fill="#eceff1"/>
+       <g fill="#90a4ae">${Array.from({length: 8}, (_, i) => `<rect x="${i * 200 + 30}" y="650" width="160" height="220" rx="10"/><rect x="${i * 200 + 90}" y="740" width="40" height="10" rx="5" fill="#eceff1"/>`).join('')}</g>
+       <g transform="translate(140 520)"><rect x="0" y="20" width="200" height="70" rx="14" fill="#37474f"/><rect x="-14" y="12" width="228" height="16" rx="8" fill="#263238"/><rect x="210" y="40" width="80" height="12" rx="6" fill="#263238"/>
+         <path d="M40 -10 q10 -30 0 -60 M100 -14 q12 -32 0 -64 M160 -10 q10 -30 0 -60" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".7"/></g>
+       <g transform="translate(1180 470)"><rect x="0" y="40" width="160" height="80" rx="16" fill="#ef6c00"/><rect x="-10" y="30" width="180" height="16" rx="8" fill="#e65100"/>
+         <path d="M40 10 q10 -26 0 -52 M120 10 q10 -26 0 -52" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".7"/></g>` },
+    espacio: { nombre: 'la base espacial', em: '🚀', svg: () => {
+      let est = ''; for (let i = 0; i < 120; i++) est += `<circle cx="${R(0, 1600).toFixed(0)}" cy="${R(0, 700).toFixed(0)}" r="${R(1, 3.2).toFixed(1)}" fill="#fff" opacity="${R(.4, 1).toFixed(2)}"/>`;
+      return cielo('#0b1440', '#3b2a7a', 'ce') + est +
+      `<circle cx="1330" cy="190" r="90" fill="#ffb74d"/><ellipse cx="1330" cy="190" rx="160" ry="34" fill="none" stroke="#ffe0b2" stroke-width="12" transform="rotate(-18 1330 190)"/>
+       <circle cx="1300" cy="170" r="22" fill="#ffcc80" opacity=".6"/><circle cx="240" cy="160" r="54" fill="#eceff1"/><circle cx="222" cy="148" r="12" fill="#cfd8dc"/><circle cx="258" cy="182" r="8" fill="#cfd8dc"/>
+       <path d="M0 760 Q300 700 600 740 T1200 730 T1600 750 V900 H0z" fill="#5e4b8b"/><path d="M0 800 Q400 770 800 800 T1600 790 V900 H0z" fill="#46356e"/>
+       <g fill="#3a2b5e"><ellipse cx="300" cy="820" rx="60" ry="14"/><ellipse cx="1000" cy="850" rx="80" ry="16"/><ellipse cx="1450" cy="815" rx="50" ry="12"/></g>
+       <g transform="translate(1230 380)"><rect x="-120" y="0" width="22" height="380" fill="#b0bec5"/>${Array.from({length: 9}, (_, i) => `<line x1="-120" x2="-98" y1="${i * 42}" y2="${i * 42 + 42}" stroke="#78909c" stroke-width="4"/>`).join('')}
+         <path d="M0 0 C30 40 40 120 40 300 H-40 C-40 120 -30 40 0 0Z" fill="#eceff1"/><path d="M0 0 C18 24 26 50 30 80 H-30 C-26 50 -18 24 0 0Z" fill="#e53935"/>
+         <circle cx="0" cy="150" r="20" fill="#64b5f6" stroke="#90a4ae" stroke-width="6"/><path d="M-40 230 L-80 320 L-40 300Z M40 230 L80 320 L40 300Z" fill="#e53935"/><rect x="-26" y="300" width="52" height="30" fill="#78909c"/></g>
+       <rect x="1080" y="700" width="300" height="30" rx="6" fill="#78909c"/>`; } },
+    granja: { nombre: 'la granja', em: '🚜', svg: () => cielo('#7fd0ff', '#e8f8ff', 'cg') + nube(500, 130, 1) + nube(1200, 100, .8) +
+      `<circle cx="1420" cy="130" r="64" fill="#ffd23f"/>
+       <path d="M0 560 Q300 470 700 540 T1600 520 V900 H0z" fill="#9ad88a"/>
+       <path d="M0 640 Q400 590 800 630 T1600 620 V900 H0z" fill="#7cc66a"/>
+       <g transform="translate(160 330)"><path d="M0 120 L150 20 L300 120 V340 H0Z" fill="#d84339"/><path d="M-20 130 L150 0 L320 130" stroke="#fff" stroke-width="16" fill="none"/>
+         <rect x="95" y="200" width="110" height="140" fill="#a8322a" stroke="#fff" stroke-width="8"/><path d="M95 200 L205 340 M205 200 L95 340" stroke="#fff" stroke-width="8"/><rect x="125" y="110" width="50" height="50" fill="#fff4c2" stroke="#fff" stroke-width="6"/></g>
+       <g transform="translate(500 330)"><rect x="0" y="40" width="90" height="300" fill="#cfd8dc"/><ellipse cx="45" cy="40" rx="45" ry="30" fill="#b0bec5"/>${Array.from({length: 6}, (_, i) => `<line x1="0" x2="90" y1="${80 + i * 45}" y2="${80 + i * 45}" stroke="#90a4ae" stroke-width="4"/>`).join('')}</g>
+       <g stroke="#a1887f" stroke-width="7">${Array.from({length: 22}, (_, i) => `<line x1="${i * 75}" x2="${i * 75}" y1="660" y2="740"/>`).join('')}<line x1="0" x2="1600" y1="680" y2="680"/><line x1="0" x2="1600" y1="715" y2="715"/></g>
+       ${Array.from({length: 6}, (_, f) => Array.from({length: 9}, (_, i) => `<g transform="translate(${900 + i * 75 + (f % 2) * 30} ${560 + f * 22})"><rect x="-3" y="-30" width="6" height="40" fill="#558b2f"/><ellipse cx="0" cy="-30" rx="7" ry="14" fill="#fbc02d"/><path d="M0 -8 q-16 -6 -20 -20 M0 -2 q16 -6 20 -20" stroke="#7cb342" stroke-width="5" fill="none"/></g>`).join('')).join('')}
+       <path d="M0 740 H1600 V900 H0z" fill="#8d6e63"/>${Array.from({length: 8}, (_, i) => `<path d="M0 ${760 + i * 18} H1600" stroke="#795548" stroke-width="5"/>`).join('')}
+       <g transform="translate(1240 640)"><rect x="40" y="40" width="160" height="70" rx="12" fill="#43a047"/><rect x="120" y="-10" width="80" height="70" rx="8" fill="#43a047"/><rect x="134" y="2" width="52" height="40" rx="5" fill="#bfe6ff"/>
+         <rect x="60" y="10" width="14" height="40" fill="#455a64"/><circle cx="80" cy="120" r="44" fill="#263238"/><circle cx="80" cy="120" r="18" fill="#ffca28"/><circle cx="200" cy="130" r="30" fill="#263238"/><circle cx="200" cy="130" r="12" fill="#ffca28"/></g>` },
+    escuela: { nombre: 'la escuela', em: '🏫', svg: () =>
+      `<rect width="1600" height="900" fill="#fff1d6"/><rect x="0" y="0" width="1600" height="40" fill="#ffe0a6"/>
+       ${Array.from({length: 14}, (_, i) => `<path d="M${i * 120} 40 l60 70 l60 -70z" fill="${['#ff7aa2', '#7cc6ff', '#ffd23f', '#86dc86'][i % 4]}"/><text x="${i * 120 + 60}" y="80" text-anchor="middle" font-family="Fredoka One,sans-serif" font-size="28" fill="#fff">${'ABCDEFGHIJKLMN'[i]}</text>`).join('')}
+       <rect x="280" y="170" width="1040" height="420" rx="16" fill="#8b5a2b"/><rect x="300" y="190" width="1000" height="380" rx="8" fill="#2e6b4f"/>
+       <text x="380" y="300" font-family="Fredoka One,sans-serif" font-size="64" fill="#f5f5f5" opacity=".9">2 + 3 = 5</text>
+       <text x="900" y="300" font-family="Fredoka One,sans-serif" font-size="56" fill="#fff59d" opacity=".9">a e i o u</text>
+       <path d="M420 420 q80 -60 160 0 t160 0" stroke="#fff" stroke-width="6" fill="none" opacity=".7"/><circle cx="1080" cy="440" r="60" fill="none" stroke="#ffab91" stroke-width="7" opacity=".9"/>
+       <rect x="300" y="568" width="1000" height="18" fill="#6d4421"/><rect x="420" y="560" width="60" height="10" rx="4" fill="#fff"/>
+       <circle cx="1440" cy="230" r="70" fill="#fff" stroke="#e57373" stroke-width="12"/><path d="M1440 230 V180 M1440 230 L1472 248" stroke="#333" stroke-width="8" stroke-linecap="round"/>
+       <g transform="translate(150 420)"><circle cx="0" cy="0" r="62" fill="#64b5f6"/><path d="M-40 -20 q30 -30 50 0 q10 30 -20 40z M20 10 q20 -10 30 10 q-10 30 -30 10z" fill="#81c784"/><path d="M0 62 V110 M-40 110 H40" stroke="#8d6e63" stroke-width="10" stroke-linecap="round"/></g>
+       <rect x="0" y="700" width="1600" height="200" fill="#d7a86e"/>${Array.from({length: 9}, (_, i) => `<line x1="${i * 200}" x2="${i * 200 - 80}" y1="700" y2="900" stroke="#c89558" stroke-width="5"/>`).join('')}
+       ${[120, 560, 1000, 1400].map(x => `<g transform="translate(${x} 640)"><rect x="0" y="0" width="220" height="24" rx="6" fill="#ffb74d"/><rect x="14" y="24" width="12" height="110" fill="#8d6e63"/><rect x="194" y="24" width="12" height="110" fill="#8d6e63"/><rect x="40" y="-28" width="60" height="28" rx="4" fill="#4fc3f7"/><rect x="120" y="-12" width="70" height="12" rx="4" fill="#e57373"/></g>`).join('')}` },
+    obra: { nombre: 'la obra en construcción', em: '🏗️', svg: () => cielo('#8fd3ff', '#eaf8ff', 'co') + nube(380, 140, 1) + nube(1000, 90, .8) +
+      `<g transform="translate(1200 80)"><rect x="0" y="0" width="30" height="680" fill="#fbc02d"/>${Array.from({length: 17}, (_, i) => `<path d="M0 ${i * 40} L30 ${i * 40 + 40} M30 ${i * 40} L0 ${i * 40 + 40}" stroke="#f57f17" stroke-width="4"/>`).join('')}
+         <rect x="-560" y="0" width="760" height="26" fill="#fbc02d"/><rect x="150" y="-10" width="70" height="60" fill="#455a64"/><rect x="-40" y="26" width="70" height="50" rx="6" fill="#ffca28"/>
+         <line x1="-440" x2="-440" y1="26" y2="300" stroke="#37474f" stroke-width="4"/><rect x="-480" y="300" width="80" height="40" rx="4" fill="#8d6e63"/></g>
+       <rect x="260" y="340" width="640" height="420" fill="#e0e0e0"/>${ventanas(300, 380, 5, 3, 80, 70, 36, 50, '#90a4ae')}
+       <g stroke="#ff9800" stroke-width="8"><line x1="240" x2="240" y1="300" y2="760"/><line x1="920" x2="920" y1="300" y2="760"/>${[420, 540, 660].map(y => `<line x1="240" x2="920" y1="${y}" y2="${y}"/>`).join('')}</g>
+       <path d="M0 740 H1600 V900 H0z" fill="#bcaaa4"/><path d="M960 760 Q1060 640 1160 760z" fill="#e6c07b"/>
+       ${[120, 180, 1400, 1480].map(x => `<g transform="translate(${x} 770)"><path d="M-26 0 L0 -70 L26 0z" fill="#ff7043"/><path d="M-17 -24 H17 M-9 -46 H9" stroke="#fff" stroke-width="8"/><rect x="-32" y="-4" width="64" height="10" rx="3" fill="#ef6c00"/></g>`).join('')}
+       <g transform="translate(980 650)"><rect x="0" y="40" width="200" height="70" rx="10" fill="#ffb300"/><rect x="120" y="0" width="80" height="60" rx="8" fill="#ffb300"/><rect x="134" y="10" width="52" height="34" rx="5" fill="#bfe6ff"/>
+         <path d="M0 60 L-60 20 L-90 70 L-40 80z" fill="#757575"/><circle cx="50" cy="118" r="26" fill="#263238"/><circle cx="160" cy="118" r="26" fill="#263238"/></g>` },
+    taller: { nombre: 'el taller mecánico', em: '🔧', svg: () =>
+      `<rect width="1600" height="900" fill="#cfd8dc"/><rect x="0" y="0" width="1600" height="120" fill="#455a64"/>
+       ${Array.from({length: 10}, (_, i) => `<rect x="${i * 160 + 10}" y="20" width="140" height="80" rx="8" fill="#ffd54f" opacity="${i % 2 ? .9 : .7}"/>`).join('')}
+       <rect x="80" y="180" width="620" height="360" rx="14" fill="#90a4ae"/>${Array.from({length: 8}, (_, f) => Array.from({length: 15}, (_, i) => `<circle cx="${110 + i * 40}" cy="${210 + f * 42}" r="5" fill="#78909c"/>`).join('')).join('')}
+       <g stroke-linecap="round"><path d="M160 260 v140" stroke="#e53935" stroke-width="16"/><circle cx="160" cy="250" r="24" fill="none" stroke="#e53935" stroke-width="12"/>
+         <path d="M260 250 v170" stroke="#607d8b" stroke-width="14"/><rect x="236" y="230" width="48" height="30" rx="6" fill="#455a64"/>
+         <path d="M360 240 l0 180" stroke="#fbc02d" stroke-width="14"/><path d="M340 240 h40" stroke="#fbc02d" stroke-width="22"/>
+         <path d="M470 250 l40 160 M550 250 l-40 160" stroke="#1e88e5" stroke-width="12"/><circle cx="510" cy="240" r="16" fill="#1e88e5"/>
+         <path d="M620 250 v150" stroke="#43a047" stroke-width="14"/><path d="M600 250 h40 l-8 30 h-24z" fill="#43a047"/></g>
+       <rect x="900" y="200" width="560" height="340" rx="14" fill="#eceff1" stroke="#90a4ae" stroke-width="8"/><g stroke="#cfd8dc" stroke-width="6">${[260, 320, 380, 440].map(y => `<line x1="900" x2="1460" y1="${y}" y2="${y}"/>`).join('')}</g>
+       <rect x="0" y="640" width="1600" height="260" fill="#78909c"/><rect x="0" y="630" width="1600" height="16" fill="#ffca28"/><g fill="#263238">${Array.from({length: 16}, (_, i) => `<path d="M${i * 100} 630 l40 0 l-20 16 l-40 0z"/>`).join('')}</g>
+       <g transform="translate(980 560)"><path d="M0 100 C0 50 60 30 120 30 L180 -10 C230 -30 320 -30 360 10 L420 40 C460 50 470 70 470 100 Z" fill="#e53935"/>
+         <path d="M190 0 L230 -18 C270 -26 310 -22 340 10 L340 34 L190 34Z" fill="#bfe6ff"/><circle cx="110" cy="104" r="42" fill="#263238"/><circle cx="110" cy="104" r="16" fill="#b0bec5"/><circle cx="380" cy="104" r="42" fill="#263238"/><circle cx="380" cy="104" r="16" fill="#b0bec5"/></g>` }
+  };
+  let ult = null;
+  return {
+    elegir: function(){ const ks = Object.keys(E).filter(k => k !== ult); ult = ks[Math.floor(Math.random() * ks.length)]; return Object.assign({ clave: ult }, E[ult]); },
+    lista: Object.keys(E), E: E
+  };
+})();
+let capa=0;
+function cambiarFondo(){const e=ESC.elegir(),sig=$(capa?'fA':'fB'),act=$(capa?'fB':'fA');capa^=1;
+  sig.innerHTML='<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+e.svg()+'</svg>';
+  sig.classList.add('on');act.classList.remove('on');
+  const L=$('lugar');L.innerHTML='<span class="em"></span> Hoy visitamos: '+e.nombre;L.firstChild.textContent=e.em;tw(L);
+  L.style.animation='none';void L.offsetWidth;L.style.animation='';}
 
 function corazones(){$('hearts').textContent='❤️'.repeat(vidas)+'🤍'.repeat(3-vidas);tw($('hearts'))}
 
 function iniciarNivel(){
+  cambiarFondo();
   pares=0;sel=null;lineas=[];vidas=3;bloq=false;corazones();
   $('lvl').textContent='Nivel '+nivel;
   total=nivel+2;

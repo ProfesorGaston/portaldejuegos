@@ -868,7 +868,7 @@ html.glass-on .launch-overlay{backdrop-filter:blur(12px);-webkit-backdrop-filter
    Agregá/sacá juegos acá. Campos: title, url, emoji, locked.
    ============================================================ */
 const data = [
-  { category:"Lengua", color:"#e50914", bgGif:"fondo_gamer_liter.webp", games:[
+  { category:"Lengua", color:"#e50914", bgGif:"fondo_gamer_liter.gif", games:[
     { title:'Lluvia de Letras', url:'Lluvia de letras.html', emoji:'⌨️' },
     { title:'Constructor', url:'Constructor de palabras.html', emoji:'🧩' },
     { title:'Tren de Oraciones', url:'Tren de oraciones.html', emoji:'🚂' },
@@ -884,7 +884,7 @@ const data = [
     { title:'Mecanografía Motorizada', url:'Mecanografia_Motorizada.html', emoji:'🏍️' },
     { title:'Diario Escolar', url:'diario_escolar.html', emoji:'📰' }
   ]},
-  { category:"Lógica", color:"#f5b041", bgGif:"fondo_gamer_logi.webp", games:[
+  { category:"Lógica", color:"#f5b041", bgGif:"fondo_gamer_logi.gif", games:[
     { title:'La Hormiga', url:'La hormiga.html', emoji:'🐜' },
     { title:'Memoria Gamer', url:'Rompe-cabezas.html', emoji:'🎮' },
     { title:'Pesca Marítima', url:'#', locked:true, emoji:'🔒' },
@@ -902,7 +902,7 @@ const data = [
     { title:'Misión Galáctica', url:'mision galactica.html', emoji:'🌌' },
     { title:'Bubi', url:'bubi.html', emoji:'🐾' }
   ]},
-  { category:"Matemática", color:"#3498db", bgGif:"fondo_gamer_mtae.webp", games:[
+  { category:"Matemática", color:"#3498db", bgGif:"fondo_gamer_mtae.gif", games:[
     { title:'La Balanza', url:'La_balanza.html', emoji:'⚖️' },
     { title:'Supermercado', url:'Supermercado.html', emoji:'🛒' },
     { title:'Proporción Gamer', url:'prop.html', emoji:'🕹️' },
@@ -922,21 +922,22 @@ const data = [
     { title:'Juego de la Oca', url:'Juego_de_la_Oca.html', emoji:'🦆' },
     { title:'Desafio Fraccionario', url:'desafio_fraccionario.html', emoji:'⚗️' },
     { title:'Construcción del Hogar', url:'Construccion_del_hogar.html', emoji:'🏗️' },
-    { title:'Funky Math Night', url:'Funky_combinado.html', emoji:'🕺' }
+    { title:'Funky Math Night', url:'Funky_combinado.html', emoji:'🕺' },
+    { title:'Raninga', url:'raninga.html', emoji:'🐸' }
   ]},
-  { category:"Programación", color:"#2ecc71", bgGif:"fondo_gamer_programa.webp", games:[
+  { category:"Programación", color:"#2ecc71", bgGif:"fondo_gamer_programa.gif", games:[
     { title:'Robot Explorador', url:'Robot explorador.html', emoji:'🤖' },
     { title:'El Infiltrado', url:'El infiltrado.html', emoji:'👾' },
     { title:'Rover', url:'rover.html', emoji:'🚙' },
     { title:'El Escarabajo', url:'Escarabajo_programador.html', emoji:'🪲' },
     { title:'Coche Robot', url:'coche_secuenciador.html', emoji:'🚗' }
   ]},
-  { category:"Informática", color:"#00f2fe", bgGif:"fondo_gamer_info.webp", games:[
+  { category:"Informática", color:"#00f2fe", bgGif:"fondo_gamer_info.gif", games:[
     { title:'System_Search', url:'System_Search.html', emoji:'🔍' },
     { title:'Infiltración Digital', url:'Infiltracion-digital.html', emoji:'💻' },
     { title:'Ahorcado Informático', url:'Ahorcado_informatico.html', emoji:'🖥️' }
   ]},
-  { category:"Arduino", color:"#e67e22", bgGif:"fondo_gamer_ardu.webp", games:[
+  { category:"Arduino", color:"#e67e22", bgGif:"fondo_gamer_ardu.gif", games:[
     { title:'Caja Fuerte', url:'caja_fuerte.html', emoji:'🔐' },
     { title:'Arquero', url:'#', locked:true, emoji:'🔒' },
     { title:'Tetris', url:'tetris arduino.html', emoji:'🧱' }
@@ -997,7 +998,7 @@ const DEFAULTS = {
   tilt:true, glare:true, glitch:true, crt:true, vignette:false, orbs:true, parallax:true,
   confetti:true, entry:true, shine:true, sound:true, vol:40,
   clock:true, questChip:true, badges:true, toolbar:true, hints:true, hideLocked:false,
-  fpsHud:false, autoDegrade:true, prefetch:true, pauseHidden:true, twemoji:true, launchDelay:800, cfgv:3
+  fpsHud:false, autoDegrade:true, prefetch:true, pauseHidden:true, twemoji:true, launchDelay:800, cfgv:4
 };
 const PROG0 = {
   v:2, g:0, plays:{}, last:{}, launches:0, streak:0, best:0, lastDay:'', days:0,
@@ -1018,7 +1019,10 @@ function loadState(){
          Si después el alumno elige un color a mano, se respeta su elección. */
       if(!sp.cfgv || sp.cfgv < 2){ prefs.accentAuto = true; migrated = true; }
       if(!sp.cfgv || sp.cfgv < 3){ prefs.twemoji = true;   migrated = true; }
-      if(migrated) prefs.cfgv = 3;
+      /* v4: las PCs que ya tenían guardado el perfil automático vuelven a medirse
+         (antes una PC de 2 núcleos podía quedar en "Equilibrado" con desenfoque). */
+      if(!sp.cfgv || sp.cfgv < 4){ if(prefs.perf === 'auto') applyPreset('auto'); migrated = true; }
+      if(migrated) prefs.cfgv = 4;
     }
     else { /* migración desde la versión anterior */
       const oa = localStorage.getItem('xb_accent'), ov = localStorage.getItem('xb_avatar'), op = localStorage.getItem('xb_performance');
@@ -1061,7 +1065,21 @@ const HW = (function(){
   score += mem >= 8 ? 3 : mem >= 4 ? 2 : mem > 0 ? 1 : 1.5;
   score += px > 4000000 ? -1 : 0;
   score += mobile ? -1 : 0;
-  return { cores:cores, mem:mem, mobile:mobile, score:score,
+  /* PCs de laboratorio (2 núcleos, placa de video integrada vieja o 3D por software):
+     siempre arrancan en modo Rápido. */
+  let weakGpu = false;
+  try{
+    const c = document.createElement('canvas'), gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if(!gl) weakGpu = true;
+    else {
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const r = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+      weakGpu = /swiftshader|llvmpipe|softpipe|basic render|software|HD [2-8][0-9]{3}[DG]?|Radeon\(TM\) R[2-5]|Mobility|GMA|[^U]HD Graphics( [2-5][0-9]{3})?(?! ?[0-9])|Mali-[TG][0-9]{2}\b/i.test(r);
+      const lose = gl.getExtension('WEBGL_lose_context'); if(lose) lose.loseContext();
+    }
+  }catch(e){}
+  if(cores <= 2 || weakGpu) score = Math.min(score, 2);
+  return { cores:cores, mem:mem, mobile:mobile, score:score, weakGpu:weakGpu,
            tier: score >= 5 ? 'detail' : score >= 3 ? 'balanced' : 'performance' };
 })();
 
@@ -1482,7 +1500,7 @@ const Perf = (function(){
           g.children[i].style.background = v>=50?'var(--accent)':v>=30?'#ffd54a':'#ff6b6b'; }
       }
       if(prefs.autoDegrade && performance.now() > graceUntil){
-        if(fps > 0 && fps < 28){ lowStreak++; if(lowStreak >= 8){ lowStreak = 0; degrade(); } }
+        if(fps > 0 && fps < 30){ lowStreak++; if(lowStreak >= 4){ lowStreak = 0; degrade(); } }
         else lowStreak = Math.max(0, lowStreak-1);
       }
       if(until && performance.now() > until && !prefs.fpsHud && !$('#panel-rend').classList.contains('active')) stop();
@@ -1490,8 +1508,9 @@ const Perf = (function(){
   }
   function degrade(){
     const steps = [
-      ['orbs', false, 'orbes de luz'],
       ['glass', 0, 'desenfoque de cristal'],
+      ['orbs', false, 'orbes de luz'],
+      ['crt', false, 'líneas de TV'],
       ['glitch', false, 'glitch RGB'],
       ['parallax', false, 'parallax'],
       ['tilt', false, 'tilt 3D'],
@@ -1569,10 +1588,10 @@ function setEmoji(el, em){
   if(!el || el._em === em + (prefs.twemoji?'#t':'')) return;
   el._em = em + (prefs.twemoji?'#t':'');
   el.textContent = em;
-  if(prefs.twemoji && window.twemoji){ try{ twemoji.parse(el,{folder:'svg',ext:'.svg',className:'emoji'}); }catch(e){} }
+  if(prefs.twemoji && window.twemoji){ try{ twemoji.parse(el,{base:'lib/twemoji/',folder:'svg',ext:'.svg',className:'emoji'}); }catch(e){} }
 }
 function twp(el){
-  if(prefs.twemoji && window.twemoji && el){ try{ twemoji.parse(el,{folder:'svg',ext:'.svg',className:'emoji'}); }catch(e){} }
+  if(prefs.twemoji && window.twemoji && el){ try{ twemoji.parse(el,{base:'lib/twemoji/',folder:'svg',ext:'.svg',className:'emoji'}); }catch(e){} }
 }
 function reparseEmojis(){
   $$('[data-emoji-host]').forEach(function(el){ el._em = null; });
@@ -2405,7 +2424,7 @@ function startClock(){
       b.classList.add('gone');
       setTimeout(function(){ b.style.display = 'none'; }, 480);
       state.booted = true;
-      Perf.start(12000, 5000);          // mide 12 s, pero recién decide degradar tras 5 s
+      Perf.start(40000, 3000);          // mide 40 s (decide desde los 3 s) y baja efectos de a uno si la PC no da
       idle(function(){ BG.prefetchAll(); FX.resize(); });
       const L = levelInfo(P.g);
       if(P.launches > 0) setTimeout(function(){

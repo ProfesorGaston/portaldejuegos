@@ -2,539 +2,235 @@
 <html lang="es">
 <head>
 <script src="lib/rendimiento.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Nutri-Swipe - Prof. Gastón</title>
-    <style>
-        /* Importamos Noto Color Emoji para asegurar la compatibilidad de todos los iconos */
-        @import url('fuentes/fuentes.css');
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap');
-
-        /* CLASE MÁGICA PARA FORZAR EMOJIS A COLOR EN WINDOWS 11 */
-        .emoji-color {
-            font-family: 'Noto Color Emoji', 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif !important;
-            font-weight: 400 !important; 
-            font-style: normal !important;
-            color: initial !important; 
-        }
-
-        :root {
-            --bg-body: #2d3436;
-            --green-zone: #00b894;
-            --red-zone: #ff7675;
-            --card-bg: #ffffff;
-            --text-color: #2d3436;
-        }
-
-        body {
-            background-color: var(--bg-body);
-            font-family: 'Open Sans', sans-serif;
-            margin: 0; height: 100vh;
-            display: flex; justify-content: center; align-items: center;
-            overflow: hidden; touch-action: none; user-select: none;
-        }
-
-        /* --- CONTENEDOR PRINCIPAL --- */
-        #game-container {
-            position: relative;
-            width: 100%; max-width: 400px; height: 100%; max-height: 800px;
-            background: linear-gradient(135deg, #f5f6fa 0%, #dcdde1 100%);
-            display: flex; flex-direction: column;
-            overflow: hidden;
-            box-shadow: 0 0 50px rgba(0,0,0,0.5);
-        }
-        @media (min-width: 450px) { #game-container { height: 90vh; border-radius: 30px; } }
-
-        /* --- UI SUPERIOR --- */
-        #hud {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 20px; z-index: 100;
-        }
-        .stats-left { display: flex; flex-direction: column; gap: 5px; }
-        
-        .score-box {
-            font-family: 'Fredoka One'; font-size: 1.2rem; color: var(--text-color);
-            background: white; padding: 5px 12px; border-radius: 15px;
-            box-shadow: 0 3px 0 rgba(0,0,0,0.1); display: inline-flex; align-items: center; gap: 5px; width: fit-content;
-        }
-        .level-box {
-            font-family: 'Fredoka One'; font-size: 1rem; color: white;
-            background: #6c5ce7; padding: 4px 10px; border-radius: 10px;
-            box-shadow: 0 3px 0 #4834d4; width: fit-content;
-        }
-        .lives { display: flex; gap: 3px; font-size: 1.5rem; }
-
-        /* --- ZONAS DE JUEGO (IZQ / DER) --- */
-        #zones-layer {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            display: flex; pointer-events: none; z-index: 10;
-        }
-        .zone {
-            flex: 1; height: 100%; display: flex; flex-direction: column;
-            justify-content: center; align-items: center;
-            transition: background 0.2s, opacity 0.2s; opacity: 0;
-        }
-        .zone-label {
-            font-family: 'Fredoka One'; font-size: 2rem; color: white;
-            text-shadow: 0 2px 5px rgba(0,0,0,0.2); margin-top: 20%;
-            transform: scale(0.8); transition: transform 0.2s;
-        }
-        .zone.active { opacity: 0.8; }
-        .zone.active .zone-label { transform: scale(1.2); }
-        
-        #zone-healthy { background: var(--green-zone); }
-        #zone-junk { background: var(--red-zone); }
-
-        /* --- ÁREA DE CARTAS --- */
-        #play-area {
-            flex: 1; position: relative;
-            display: flex; justify-content: center; align-items: center;
-            perspective: 1000px; z-index: 50;
-        }
-
-        .food-card {
-            position: absolute;
-            width: 200px; height: 280px;
-            background: white;
-            border-radius: 25px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-            display: flex; flex-direction: column;
-            justify-content: center; align-items: center;
-            cursor: grab;
-            transition: transform 0.1s;
-            transform-origin: center bottom;
-            border: 6px solid white;
-        }
-        .food-card:active { cursor: grabbing; }
-        .food-emoji { font-size: 7rem; line-height: 1; margin-bottom: 15px; pointer-events: none; }
-        .food-name { 
-            font-family: 'Fredoka One'; color: #636e72; font-size: 1.4rem; 
-            text-align: center; pointer-events: none; padding: 0 10px; line-height: 1.2;
-        }
-
-        /* --- FEEDBACK VISUAL --- */
-        .feedback-text {
-            position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%);
-            font-family: 'Fredoka One'; font-size: 4rem; color: white;
-            text-shadow: 0 5px 0 rgba(0,0,0,0.2);
-            pointer-events: none; z-index: 200;
-            display: none;
-        }
-        @keyframes popUp {
-            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
-            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
-            100% { transform: translate(-50%, -100%) scale(1); opacity: 0; }
-        }
-
-        /* --- PANTALLAS (INICIO / FIN / NIVEL) --- */
-        .overlay-screen {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255,255,255,0.95);
-            z-index: 1000;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center; padding: 20px; box-sizing: border-box;
-        }
-        .btn-start {
-            background: #6c5ce7; color: white; border: none;
-            padding: 15px 50px; font-size: 1.5rem; border-radius: 50px;
-            font-family: 'Fredoka One'; margin-top: 20px; cursor: pointer;
-            box-shadow: 0 6px 0 #4834d4; transition: transform 0.1s;
-        }
-        .btn-start:active { transform: translateY(6px); box-shadow: none; }
-        
-        .tutorial {
-            display: flex; width: 100%; justify-content: space-around; margin: 30px 0;
-        }
-        .tut-box { display: flex; flex-direction: column; align-items: center; color: #636e72; }
-        .tut-arrow { font-size: 2rem; font-weight: bold; margin-bottom: 5px; }
-
-        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
-        @keyframes shake { 10%, 90% { transform: translate3d(-4px, 0, 0); } 20%, 80% { transform: translate3d(8px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-16px, 0, 0); } 40%, 60% { transform: translate3d(16px, 0, 0); } }
-
-        /* MARCA DE AGUA (AJUSTADA) */
-        .watermark { 
-            position: absolute; bottom: 10px; right: 15px; 
-            color: rgba(0,0,0,0.3); font-family: 'Fredoka One'; 
-            pointer-events: none; font-size: 0.9rem;
-            z-index: 100;
-        }
-
-        /* BARRA DE PROGRESO DE NIVEL */
-        .level-progress-container {
-            width: 100%; height: 6px; background: rgba(0,0,0,0.1);
-            position: absolute; bottom: 0; left: 0;
-        }
-        .level-bar {
-            height: 100%; background: #0984e3; width: 0%;
-            transition: width 0.3s;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Desafío Saludable - Prof. Gastón</title>
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<script src="lib/twemoji.min.js"></script>
+<style>
+/* =====================================================================
+   DESAFÍO SALUDABLE (Nutri-Swipe) — rediseño a pantalla completa
+   Cocina ilustrada, canasta "Saludable" y caja "De vez en cuando".
+   Se juega arrastrando la tarjeta, tocando la canasta o con las flechas ← →.
+   ===================================================================== */
+:root{--u:min(1vw,1.75vh);--ink:#3a2a1a;--verde:#2fb36b;--verdeD:#1d8048;--rojo:#f06b4f;--rojoD:#b8452e}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Fredoka One','Trebuchet MS',sans-serif;color:var(--ink);touch-action:none;background:#fdf1dc}
+img.emoji{height:1em;width:1em;vertical-align:-.12em;pointer-events:none}
+#cocina{position:fixed;inset:0;z-index:0;pointer-events:none}
+#cocina svg{width:100%;height:100%;display:block}
+/* ---------- HUD ---------- */
+#hud{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*1.6);padding:calc(var(--u)*1.2)}
+.pill{background:#fff;border-radius:999px;padding:calc(var(--u)*.5) calc(var(--u)*1.8);font-size:calc(var(--u)*2.2);box-shadow:0 calc(var(--u)*.5) 0 rgba(90,50,10,.2);white-space:nowrap}
+h1{margin:0;font-weight:normal;font-size:calc(var(--u)*3.4);color:#ef7d1a;text-shadow:0 calc(var(--u)*.35) 0 #fff,0 calc(var(--u)*.6) 0 #e3b98a;white-space:nowrap}
+#vidas{font-family:system-ui,'Segoe UI Emoji',sans-serif;letter-spacing:2px}
+#prog{position:fixed;top:calc(var(--u)*7);left:50%;transform:translateX(-50%);z-index:20;display:flex;gap:calc(var(--u)*.6)}
+#prog i{width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);border-radius:50%;background:#fff;border:calc(var(--u)*.35) solid #e3b98a;display:block}
+#prog i.ok{background:var(--verde)}#prog i.no{background:var(--rojo)}#prog i.ya{box-shadow:0 0 0 calc(var(--u)*.4) #ffcf3f}
+/* ---------- canastas ---------- */
+.dest{position:fixed;bottom:calc(var(--u)*6);z-index:5;width:calc(var(--u)*30);display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .2s}
+.dest svg{width:100%;display:block;overflow:visible}
+.dest .cartel{margin-bottom:calc(var(--u)*-1.6);z-index:2;font-size:calc(var(--u)*2.6);color:#fff;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*.6) calc(var(--u)*2);text-align:center;line-height:1.05}
+.dest .cartel small{display:block;font-size:.55em;opacity:.95}
+#dSano{left:calc(var(--u)*4)}#dSano .cartel{background:var(--verde);box-shadow:0 calc(var(--u)*.6) 0 var(--verdeD)}
+#dVez{right:calc(var(--u)*4)}#dVez .cartel{background:var(--rojo);box-shadow:0 calc(var(--u)*.6) 0 var(--rojoD)}
+.dest.cerca{transform:scale(1.12) translateY(-10px)}
+.dest.salta{animation:salta .4s}
+@keyframes salta{40%{transform:scale(1.15) translateY(-14px)}}
+.dest .flecha{font-size:calc(var(--u)*2);color:#7a5230;margin-top:calc(var(--u)*.6);background:rgba(255,255,255,.85);border-radius:999px;padding:0 calc(var(--u)*1.2)}
+.dest .cuenta{position:absolute;top:42%;font-size:calc(var(--u)*3.4);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+/* ---------- tarjeta ---------- */
+#mesa{position:fixed;left:50%;top:57%;transform:translate(-50%,-50%);z-index:10;width:calc(var(--u)*28);height:calc(var(--u)*36)}
+.plato{position:absolute;left:50%;bottom:calc(var(--u)*-4);width:calc(var(--u)*36);height:calc(var(--u)*9);transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse,#fff 0 55%,#e8edf2 56% 70%,#fff 71%);box-shadow:0 calc(var(--u)*1) calc(var(--u)*2) rgba(90,50,10,.25)}
+.carta{position:absolute;inset:0;background:#fff;border-radius:calc(var(--u)*3.4);border:calc(var(--u)*.8) solid #fff;box-shadow:0 calc(var(--u)*1.4) calc(var(--u)*3) rgba(90,50,10,.28);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:grab;touch-action:none;transform-origin:50% 120%;
+  background-image:radial-gradient(circle at 50% 38%,#fff7e6 0 40%,#fff 41%)}
+.carta.vuela{transition:transform .35s ease-in,opacity .35s}
+.carta.entra{animation:entra .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes entra{from{transform:scale(.3) rotate(-10deg);opacity:0}}
+.carta .em{font-size:calc(var(--u)*14);line-height:1;font-family:system-ui,'Segoe UI Emoji',sans-serif;pointer-events:none}
+.carta .nm{margin-top:calc(var(--u)*1.6);font-size:calc(var(--u)*3.2);color:#6b4a2a;pointer-events:none;text-align:center;padding:0 calc(var(--u)*1)}
+.carta .reloj{position:absolute;left:8%;right:8%;bottom:calc(var(--u)*1.4);height:calc(var(--u)*1);border-radius:999px;background:#f1e4cf;overflow:hidden;display:none}
+.carta .reloj b{display:block;height:100%;width:100%;background:#ffb347;transform-origin:0 50%}
+.sello{position:absolute;top:18%;font-size:calc(var(--u)*3.2);color:#fff;border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*.3) calc(var(--u)*1.4);opacity:0;pointer-events:none;border:calc(var(--u)*.4) solid #fff}
+.sello.s{left:6%;background:var(--verde);transform:rotate(-14deg)}.sello.v{right:6%;background:var(--rojo);transform:rotate(14deg)}
+#msg{position:fixed;left:50%;top:calc(var(--u)*11);transform:translateX(-50%);z-index:25;font-size:calc(var(--u)*2.4);background:#fff;border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*2.2);
+  box-shadow:0 calc(var(--u)*.5) 0 rgba(90,50,10,.15);white-space:nowrap;transition:opacity .3s}
+#msg.bien{color:var(--verdeD)}#msg.mal{color:var(--rojoD)}
+#credits{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--u)*.8);z-index:3;color:#7a5230;font-size:calc(var(--u)*1.5);pointer-events:none}
+/* ---------- carteles ---------- */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(80,40,10,.45);display:none;align-items:center;justify-content:center}
+.ov.on{display:flex}
+.box{background:#fffaf0;border-radius:calc(var(--u)*4);border:calc(var(--u)*.7) solid #fff;padding:calc(var(--u)*3) calc(var(--u)*6);text-align:center;max-width:92vw;box-shadow:0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.3);animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.box .e{font-size:calc(var(--u)*9);line-height:1.1;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+.box h2{margin:0;font-weight:normal;font-size:calc(var(--u)*4.6);color:#e07a1f}
+.box p{font-size:calc(var(--u)*2.3);color:#6b4a2a;margin:calc(var(--u)*1) 0 calc(var(--u)*2.2)}
+.tuto{display:flex;gap:calc(var(--u)*3);justify-content:center;margin-bottom:calc(var(--u)*2.4)}
+.tuto div{background:#fff;border-radius:calc(var(--u)*2);padding:calc(var(--u)*1.2) calc(var(--u)*2.4);font-size:calc(var(--u)*2.1);border:calc(var(--u)*.4) solid}
+.tuto .s{border-color:var(--verde);color:var(--verdeD)}.tuto .v{border-color:var(--rojo);color:var(--rojoD)}
+.tuto big{display:block;font-size:2em;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+.btn{font:inherit;font-size:calc(var(--u)*3);color:#fff;background:linear-gradient(#ffb35c,#f08a24);border:0;border-radius:999px;padding:calc(var(--u)*1) calc(var(--u)*4.4);cursor:pointer;box-shadow:0 calc(var(--u)*.8) 0 #c76a1e}
+.btn:active{transform:translateY(4px)}
+@media (max-aspect-ratio:1/1){.dest{width:calc(var(--u)*24)}#mesa{top:44%}}
+</style>
 </head>
 <body>
+<div id="cocina"></div>
+<div id="hud"><span class="pill" id="niv">Nivel 1/3</span><h1>🥕 Desafío Saludable</h1><span class="pill"><span id="vidas">❤️❤️❤️</span></span><span class="pill">⭐ <span id="pts">0</span></span></div>
+<div id="prog"></div>
+<div id="msg">Arrastrá la comida a la canasta correcta</div>
 
-<div id="game-container">
-    <div class="watermark">Creado por el Prof. Gastón</div>
-
-    <div id="feedback-msg" class="feedback-text">¡Bien!</div>
-
-    <div id="hud">
-        <div class="stats-left">
-            <div class="level-box">Nivel <span id="current-level">1</span>/3</div>
-            <div class="score-box"><span class="emoji-color">⭐</span> <span id="score-val">0</span></div>
-        </div>
-        <div class="lives emoji-color" id="lives-box">❤️❤️❤️</div>
-    </div>
-    <div class="level-progress-container">
-        <div class="level-bar" id="level-bar"></div>
-    </div>
-
-    <div id="zones-layer">
-        <div id="zone-healthy" class="zone">
-            <div style="font-size:4rem;" class="emoji-color">🥦</div>
-            <div class="zone-label">SANO</div>
-        </div>
-        <div id="zone-junk" class="zone">
-            <div style="font-size:4rem;" class="emoji-color">🍔</div>
-            <div class="zone-label">CHATARRA</div>
-        </div>
-    </div>
-
-    <div id="play-area"></div>
-
-    <div id="start-screen" class="overlay-screen">
-        <h1 style="font-family:'Fredoka One'; font-size: 2.5rem; color:#6c5ce7; margin-bottom:10px;">Nutri-Swipe</h1>
-        <p style="color:#636e72; margin:0;">Prof. Gastón</p>
-        
-        <div class="tutorial">
-            <div class="tut-box">
-                <div class="tut-arrow emoji-color">⬅️</div>
-                <span>Saludable</span>
-                <span style="font-size:2rem; margin-top:5px;" class="emoji-color">🍎</span>
-            </div>
-            <div class="tut-box">
-                <div class="tut-arrow emoji-color">➡️</div>
-                <span>Chatarra</span>
-                <span style="font-size:2rem; margin-top:5px;" class="emoji-color">🍩</span>
-            </div>
-        </div>
-
-        <button class="btn-start" onclick="startGame()">¡JUGAR!</button>
-    </div>
-
-    <div id="level-screen" class="overlay-screen" style="display:none;">
-        <div style="font-size: 4rem;" class="emoji-color">🎉</div>
-        <h2 style="font-family:'Fredoka One'; color:#2d3436;">¡Nivel Completado!</h2>
-        <p style="font-size: 1.2rem; color:#636e72;">Prepárate para la siguiente ronda.</p>
-        <button class="btn-start" onclick="nextLevel()">Continuar</button>
-    </div>
-
-    <div id="win-screen" class="overlay-screen" style="display:none;">
-        <div style="font-size: 5rem;" class="emoji-color">🏆</div>
-        <h2 style="font-family:'Fredoka One'; color:#f1c40f;">¡VICTORIA!</h2>
-        <p style="font-size: 1.2rem;">Has completado los 3 niveles.</p>
-        <p style="font-size: 1.5rem;">Puntaje Final: <strong id="win-score">0</strong></p>
-        <button class="btn-start" onclick="location.reload()">Jugar de Nuevo</button>
-    </div>
-
-    <div id="end-screen" class="overlay-screen" style="display:none;">
-        <div style="font-size: 4rem;" class="emoji-color">😢</div>
-        <h2 style="font-family:'Fredoka One'; color:#e74c3c;">¡Juego Terminado!</h2>
-        <p style="font-size: 1.2rem;">Inténtalo de nuevo.</p>
-        <button class="btn-start" onclick="location.reload()">Reiniciar</button>
-    </div>
+<div class="dest" id="dSano" data-t="s">
+  <div class="cartel">SALUDABLE<small>para comer todos los días</small></div>
+  <svg viewBox="0 0 200 130" aria-hidden="true">
+    <path d="M40 40 Q100 -30 160 40" stroke="#a0662f" stroke-width="10" fill="none"/>
+    <path d="M14 40 H186 L168 124 H32 Z" fill="#d9a15a"/>
+    <g stroke="#b47a3a" stroke-width="5"><path d="M20 62 H180 M24 84 H176 M28 106 H172"/><path d="M50 40 L56 124 M80 40 L82 124 M110 40 L108 124 M140 40 L134 124 M166 40 L152 124"/></g>
+    <rect x="8" y="32" width="184" height="16" rx="8" fill="#b47a3a"/>
+    <circle cx="60" cy="30" r="16" fill="#ff5a5f"/><circle cx="92" cy="24" r="16" fill="#ffd23f"/><circle cx="130" cy="28" r="17" fill="#7ed957"/><path d="M60 14 q6 -8 12 -6" stroke="#3a9a3a" stroke-width="4" fill="none"/>
+  </svg>
+  <span class="cuenta" id="cS">0</span>
+  <div class="flecha">← o tocá acá</div>
+</div>
+<div class="dest" id="dVez" data-t="v">
+  <div class="cartel">DE VEZ EN CUANDO<small>golosinas, frituras y ultraprocesados</small></div>
+  <svg viewBox="0 0 200 130" aria-hidden="true">
+    <path d="M20 40 L40 124 H160 L180 40 Z" fill="#ff8a65"/>
+    <path d="M20 40 L40 124 H60 L44 40Z M76 40 L84 124 H104 L100 40Z M132 40 L128 124 H148 L156 40Z" fill="#fff" opacity=".85"/>
+    <rect x="12" y="32" width="176" height="16" rx="8" fill="#e0603e"/>
+    <circle cx="70" cy="28" r="17" fill="#c98b5a"/><circle cx="70" cy="28" r="6" fill="#ffb3c8"/><rect x="108" y="6" width="28" height="30" rx="5" fill="#e53935"/><rect x="112" y="0" width="8" height="12" fill="#fff"/>
+  </svg>
+  <span class="cuenta" id="cV">0</span>
+  <div class="flecha">o tocá acá →</div>
 </div>
 
+<div id="mesa"><div class="plato"></div></div>
+<div id="credits">Creado por el Prof. Gastón</div>
+
+<div class="ov on" id="inicio"><div class="box">
+  <div class="e">🥗</div><h2>Desafío Saludable</h2>
+  <p>¿Esta comida es para todos los días o para de vez en cuando?</p>
+  <div class="tuto"><div class="s"><big>🍎</big>← Saludable</div><div class="v"><big>🍩</big>De vez en cuando →</div></div>
+  <button class="btn" id="go">¡Jugar!</button>
+</div></div>
+<div class="ov" id="cartel"><div class="box"><div class="e" id="cE"></div><h2 id="cT"></h2><p id="cM"></p><button class="btn" id="cB"></button></div></div>
+
 <script>
-    // --- BASE DE DATOS EXTENDIDA CON VOCABULARIO ARGENTINO ---
-    const allFoods = [
-        // SALUDABLES
-        { name: 'Manzana', icon: '🍎', type: 'healthy' },
-        { name: 'Pera', icon: '🍐', type: 'healthy' },
-        { name: 'Naranja', icon: '🍊', type: 'healthy' },
-        { name: 'Banana', icon: '🍌', type: 'healthy' },
-        { name: 'Sandía', icon: '🍉', type: 'healthy' },
-        { name: 'Uvas', icon: '🍇', type: 'healthy' },
-        { name: 'Frutilla', icon: '🍓', type: 'healthy' },
-        { name: 'Cereza', icon: '🍒', type: 'healthy' },
-        { name: 'Ananá', icon: '🍍', type: 'healthy' },
-        { name: 'Kiwi', icon: '🥝', type: 'healthy' },
-        { name: 'Tomate', icon: '🍅', type: 'healthy' },
-        { name: 'Palta', icon: '🥑', type: 'healthy' },
-        { name: 'Berenjena', icon: '🍆', type: 'healthy' },
-        { name: 'Zanahoria', icon: '🥕', type: 'healthy' },
-        { name: 'Choclo', icon: '🌽', type: 'healthy' },
-        { name: 'Pepino', icon: '🥒', type: 'healthy' },
-        { name: 'Lechuga', icon: '🥬', type: 'healthy' },
-        { name: 'Brócoli', icon: '🥦', type: 'healthy' },
-        { name: 'Champiñón', icon: '🍄', type: 'healthy' },
-        { name: 'Huevo', icon: '🥚', type: 'healthy' },
-        { name: 'Leche', icon: '🥛', type: 'healthy' },
-        { name: 'Pescado', icon: '🐟', type: 'healthy' },
-        { name: 'Ensalada', icon: '🥗', type: 'healthy' },
-        { name: 'Agua', icon: '💧', type: 'healthy' },
-        { name: 'Arroz', icon: '🍚', type: 'healthy' },
-        { name: 'Limón', icon: '🍋', type: 'healthy' },
-        { name: 'Coco', icon: '🥥', type: 'healthy' },
-        { name: 'Cebolla', icon: '🧅', type: 'healthy' },
-        { name: 'Espinaca', icon: '🌿', type: 'healthy' },
-        { name: 'Queso', icon: '🧀', type: 'healthy' },
-        // CHATARRA / PROCESADOS
-        { name: 'Hamburguesa', icon: '🍔', type: 'junk' },
-        { name: 'Papas Fritas', icon: '🍟', type: 'junk' },
-        { name: 'Pizza', icon: '🍕', type: 'junk' },
-        { name: 'Pancho', icon: '🌭', type: 'junk' },
-        { name: 'Taco', icon: '🌮', type: 'junk' },
-        { name: 'Burrito', icon: '🌯', type: 'junk' },
-        { name: 'Panceta', icon: '🥓', type: 'junk' },
-        { name: 'Helado', icon: '🍦', type: 'junk' },
-        { name: 'Dona', icon: '🍩', type: 'junk' },
-        { name: 'Galletita', icon: '🍪', type: 'junk' },
-        { name: 'Torta', icon: '🍰', type: 'junk' },
-        { name: 'Chocolate', icon: '🍫', type: 'junk' },
-        { name: 'Caramelo', icon: '🍬', type: 'junk' },
-        { name: 'Chupetín', icon: '🍭', type: 'junk' },
-        { name: 'Flan', icon: '🍮', type: 'junk' },
-        { name: 'Panqueques', icon: '🥞', type: 'junk' },
-        { name: 'Waffle', icon: '🧇', type: 'junk' },
-        { name: 'Gaseosa', icon: '🥤', type: 'junk' },
-        { name: 'Jugo en cajita', icon: '🧃', type: 'junk' },
-        { name: 'Pochoclos', icon: '🍿', type: 'junk' }
-    ];
+"use strict";
+/* s = saludable, v = de vez en cuando */
+const COMIDAS = [
+  ['Manzana','🍎','s'],['Pera','🍐','s'],['Naranja','🍊','s'],['Banana','🍌','s'],['Sandía','🍉','s'],['Uvas','🍇','s'],['Frutilla','🍓','s'],['Cereza','🍒','s'],
+  ['Ananá','🍍','s'],['Kiwi','🥝','s'],['Tomate','🍅','s'],['Palta','🥑','s'],['Berenjena','🍆','s'],['Zanahoria','🥕','s'],['Choclo','🌽','s'],['Pepino','🥒','s'],
+  ['Lechuga','🥬','s'],['Brócoli','🥦','s'],['Huevo','🥚','s'],['Leche','🥛','s'],['Pescado','🐟','s'],['Ensalada','🥗','s'],['Agua','💧','s'],['Arroz','🍚','s'],
+  ['Limón','🍋','s'],['Cebolla','🧅','s'],['Queso','🧀','s'],['Papa','🥔','s'],['Pan','🍞','s'],['Morrón','🫑','s'],
+  ['Hamburguesa','🍔','v'],['Papas fritas','🍟','v'],['Pancho','🌭','v'],['Panceta','🥓','v'],['Helado','🍦','v'],['Dona','🍩','v'],['Galletitas','🍪','v'],
+  ['Torta','🍰','v'],['Chocolate','🍫','v'],['Caramelos','🍬','v'],['Chupetín','🍭','v'],['Flan','🍮','v'],['Gaseosa','🥤','v'],['Jugo en cajita','🧃','v'],
+  ['Pochoclos','🍿','v'],['Pollo frito','🍗','v'],['Cupcake','🧁','v'],['Waffle','🧇','v']
+];
+const NIVELES = [{ n: 10, t: 0 }, { n: 12, t: 0 }, { n: 12, t: 7 }];   /* t = segundos por tarjeta (nivel 3) */
+const $ = id => document.getElementById(id);
+const twOpc = { base: 'lib/twemoji/', folder: 'svg', ext: '.svg', className: 'emoji' };
+function tw(el){ if (window.twemoji) try { twemoji.parse(el, twOpc); } catch (e) {} }
 
-    let currentLevel = 1;
-    const MAX_LEVELS = 3;
-    const CARDS_PER_LEVEL = 10;
-    let cardsPlayedInLevel = 0;
-    let score = 0;
-    let lives = 3;
-    let isPlaying = false;
+/* ---------------- sonido ---------------- */
+let AC = null;
+function tono(f, d, tipo, v, f2, del){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+  const t = AC.currentTime + (del || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = tipo || 'triangle'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v || .1, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); }catch(e){} }
+const SFX = { zum: () => tono(380, .12, 'sine', .08, 700), ok: () => { tono(660, .1); tono(990, .16, 'triangle', .1, 0, .08); }, no: () => tono(200, .3, 'sawtooth', .06, 100),
+  nivel: () => [523, 659, 784, 1047].forEach((f, i) => tono(f, .2, 'triangle', .1, 0, i * .1)), fin: () => [392, 330, 262].forEach((f, i) => tono(f, .3, 'triangle', .08, 0, i * .18)) };
 
-    // Arreglo para ir sacando cartas sin que se repitan
-    let availableFoods = [];
+/* ---------------- cocina de fondo (SVG, se dibuja una vez) ---------------- */
+(function(){
+  let s = `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+    <pattern id="az" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="#fdf1dc"/><rect x="3" y="3" width="74" height="74" rx="8" fill="#fff7ea"/><path d="M40 22 l5 12 13 1 -10 8 3 13 -11 -7 -11 7 3 -13 -10 -8 13 -1z" fill="#ffe1b8"/></pattern>
+    <linearGradient id="vid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#dff4ff"/></linearGradient></defs>
+    <rect width="1600" height="900" fill="url(#az)"/>
+    <rect x="80" y="230" width="380" height="16" rx="6" fill="#b5793d"/><rect x="1140" y="230" width="380" height="16" rx="6" fill="#b5793d"/>
+    <g><rect x="110" y="170" width="50" height="60" rx="8" fill="#ffcf9e"/><rect x="104" y="160" width="62" height="16" rx="6" fill="#e0603e"/><text x="135" y="210" text-anchor="middle" font-size="20" fill="#a0522d" font-family="Fredoka One,sans-serif">sal</text>
+      <rect x="190" y="150" width="60" height="80" rx="10" fill="#c8e6c9"/><rect x="184" y="140" width="72" height="16" rx="6" fill="#43a047"/>
+      <path d="M300 230 v-60 q0 -20 20 -20 h20 q20 0 20 20 v60z" fill="#ffe082"/><rect x="306" y="140" width="48" height="14" rx="6" fill="#f9a825"/>
+      <circle cx="410" cy="200" r="30" fill="#ff7043"/><path d="M410 170 q6 -14 18 -14" stroke="#43a047" stroke-width="6" fill="none"/></g>
+    <g><path d="M1170 230 q0 -70 50 -70 q50 0 50 70z" fill="#78909c"/><rect x="1160" y="222" width="120" height="10" rx="5" fill="#607d8b"/>
+      <rect x="1310" y="160" width="70" height="70" rx="12" fill="#fff" stroke="#90caf9" stroke-width="6"/><path d="M1380 180 q24 0 24 20 q0 20 -24 20" stroke="#90caf9" stroke-width="6" fill="none"/>
+      <rect x="1420" y="150" width="70" height="80" rx="10" fill="#ffccbc"/><rect x="1414" y="140" width="82" height="16" rx="6" fill="#ff7043"/></g>
+    <g stroke="#9e9e9e" stroke-width="6" stroke-linecap="round"><line x1="120" x2="420" y1="330" y2="330"/></g>
+    <g fill="#90a4ae"><rect x="150" y="330" width="10" height="70" rx="4"/><ellipse cx="155" cy="410" rx="18" ry="22"/><rect x="240" y="330" width="10" height="80" rx="4"/><path d="M228 406 h34 l-6 26 h-22z"/>
+      <rect x="330" y="330" width="10" height="66" rx="4"/><circle cx="335" cy="404" r="18"/></g>
+    <rect x="0" y="640" width="1600" height="260" fill="#d39b5c"/><rect x="0" y="628" width="1600" height="26" rx="6" fill="#b5793d"/>
+    ${Array.from({ length: 9 }, (_, i) => `<line x1="0" x2="1600" y1="${680 + i * 26}" y2="${680 + i * 26}" stroke="#c98d4e" stroke-width="3"/>`).join('')}
+    <g fill="#e8b27a" opacity=".6">${Array.from({ length: 8 }, (_, i) => `<ellipse cx="${100 + i * 200}" cy="${720 + (i % 3) * 50}" rx="40" ry="6"/>`).join('')}</g></svg>`;
+  $('cocina').innerHTML = s;
+})();
 
-    let currentCardEl = null;
-    let currentFood = null;
-    let startX = 0, currentX = 0;
-    let isDragging = false;
+/* ---------------- estado ---------------- */
+let nivel = 0, idx = 0, mazo = [], vidas = 3, pts = 0, actual = null, carta = null, jugando = false, cuentas = { s: 0, v: 0 }, tLim = 0, tRaf = 0, tIni = 0, hist = [];
+const mezclar = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function hud(){
+  $('niv').textContent = 'Nivel ' + (nivel + 1) + '/' + NIVELES.length; $('pts').textContent = pts;
+  $('vidas').textContent = '❤️'.repeat(vidas) + '🤍'.repeat(3 - vidas); tw($('vidas'));
+  $('cS').textContent = cuentas.s; $('cV').textContent = cuentas.v;
+  $('prog').innerHTML = Array.from({ length: NIVELES[nivel].n }, (_, i) => `<i class="${hist[i] || ''}${i === idx ? ' ya' : ''}"></i>`).join('');
+}
+function msg(t, c){ const m = $('msg'); m.className = c || ''; m.innerHTML = t; tw(m); }
+function empezarNivel(){
+  const N = NIVELES[nivel], s = mezclar(COMIDAS.filter(c => c[2] === 's')), v = mezclar(COMIDAS.filter(c => c[2] === 'v'));
+  mazo = mezclar(s.slice(0, Math.ceil(N.n / 2)).concat(v.slice(0, Math.floor(N.n / 2))));
+  idx = 0; vidas = 3; cuentas = { s: 0, v: 0 }; hist = []; jugando = true;
+  msg(N.t ? '¡Nivel rápido! Tenés ' + N.t + ' segundos por comida' : 'Arrastrá la comida a la canasta correcta');
+  hud(); nuevaCarta();
+}
+function nuevaCarta(){
+  actual = mazo[idx]; hud();
+  carta = document.createElement('div'); carta.className = 'carta entra';
+  carta.innerHTML = '<span class="sello s">¡SALUDABLE!</span><span class="sello v">¡DE VEZ EN CUANDO!</span><span class="em"></span><span class="nm"></span><div class="reloj"><b></b></div>';
+  carta.querySelector('.em').textContent = actual[1]; carta.querySelector('.nm').textContent = actual[0]; tw(carta.querySelector('.em'));
+  $('mesa').appendChild(carta); carta.addEventListener('pointerdown', agarrar);
+  const T = NIVELES[nivel].t;
+  if (T){ const r = carta.querySelector('.reloj'); r.style.display = 'block'; tIni = performance.now(); tLim = T * 1000; cancelAnimationFrame(tRaf); tRaf = requestAnimationFrame(reloj); }
+}
+function reloj(t){ if (!carta || !jugando) return; const q = 1 - (t - tIni) / tLim; const b = carta.querySelector('.reloj b'); if (b) b.style.transform = 'scaleX(' + Math.max(0, q) + ')';
+  if (q <= 0){ decidir(null); return; } tRaf = requestAnimationFrame(reloj); }
 
-    let audioCtx;
-    function initAudio() {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-    }
+/* ---------------- arrastre ---------------- */
+let dx = 0, x0 = 0, arr = false;
+function agarrar(e){ if (!jugando || !carta) return; arr = true; x0 = e.clientX; dx = 0; carta.classList.remove('entra'); carta.setPointerCapture && carta.setPointerCapture(e.pointerId);
+  carta.style.cursor = 'grabbing'; addEventListener('pointermove', mover); addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar); }
+function mover(e){ if (!arr) return; dx = e.clientX - x0; carta.style.transform = `translateX(${dx}px) rotate(${dx * .06}deg)`;
+  const lim = innerWidth * .08; $('dSano').classList.toggle('cerca', dx < -lim); $('dVez').classList.toggle('cerca', dx > lim);
+  carta.querySelector('.sello.s').style.opacity = Math.min(1, Math.max(0, -dx / (lim * 2))); carta.querySelector('.sello.v').style.opacity = Math.min(1, Math.max(0, dx / (lim * 2))); }
+function soltar(){ if (!arr) return; arr = false; removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); removeEventListener('pointercancel', soltar);
+  $('dSano').classList.remove('cerca'); $('dVez').classList.remove('cerca'); const lim = innerWidth * .12;
+  if (dx < -lim) decidir('s'); else if (dx > lim) decidir('v');
+  else { carta.style.transition = 'transform .3s cubic-bezier(.2,1.5,.4,1)'; carta.style.transform = ''; carta.querySelectorAll('.sello').forEach(s => s.style.opacity = 0); setTimeout(() => carta && (carta.style.transition = ''), 320); } }
+$('dSano').onclick = () => decidir('s'); $('dVez').onclick = () => decidir('v');
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') decidir('s'); else if (e.key === 'ArrowRight') decidir('v'); });
 
-    function playTone(type) {
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        
-        if (type === 'swipe') {
-            osc.type = 'sine'; osc.frequency.setValueAtTime(400, now); osc.frequency.exponentialRampToValueAtTime(600, now + 0.1);
-            gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-            osc.start(now); osc.stop(now + 0.1);
-        } else if (type === 'correct') {
-            osc.type = 'triangle'; osc.frequency.setValueAtTime(500, now); osc.frequency.setValueAtTime(800, now + 0.1);
-            gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.3);
-            osc.start(now); osc.stop(now + 0.3);
-        } else if (type === 'wrong') {
-            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, now); osc.frequency.exponentialRampToValueAtTime(100, now + 0.3);
-            gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.3);
-            osc.start(now); osc.stop(now + 0.3);
-        } else if (type === 'win') {
-            osc.type = 'square'; osc.frequency.setValueAtTime(400, now); osc.frequency.setValueAtTime(600, now + 0.2); osc.frequency.setValueAtTime(800, now + 0.4);
-            gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.6);
-            osc.start(now); osc.stop(now + 0.6);
-        } else if (type === 'lose') {
-            osc.type = 'square'; osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(50, now + 0.8);
-            gain.gain.setValueAtTime(0.1, now); gain.gain.linearRampToValueAtTime(0, now + 0.8);
-            osc.start(now); osc.stop(now + 0.8);
-        }
-    }
-
-    // Función para mezclar las comidas (Fisher-Yates Shuffle)
-    function shuffleFoods() {
-        availableFoods = [...allFoods]; // Copiamos todas las comidas
-        for (let i = availableFoods.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [availableFoods[i], availableFoods[j]] = [availableFoods[j], availableFoods[i]];
-        }
-    }
-
-    function startGame() {
-        initAudio();
-        document.getElementById('start-screen').style.display = 'none';
-        score = 0; lives = 3; currentLevel = 1; cardsPlayedInLevel = 0;
-        isPlaying = true;
-        shuffleFoods(); // Mezclamos el mazo al empezar
-        updateUI();
-        spawnCard();
-    }
-
-    function updateUI() {
-        document.getElementById('score-val').innerText = score;
-        document.getElementById('current-level').innerText = currentLevel;
-        document.getElementById('lives-box').innerText = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
-        const progress = (cardsPlayedInLevel / CARDS_PER_LEVEL) * 100;
-        document.getElementById('level-bar').style.width = progress + '%';
-    }
-
-    function spawnCard() {
-        if (!isPlaying) return;
-        
-        // Si por alguna razón nos quedamos sin cartas, volvemos a mezclar
-        if (availableFoods.length === 0) {
-            shuffleFoods();
-        }
-        
-        // Sacamos la última carta del mazo mezclado (así no se repite)
-        currentFood = availableFoods.pop();
-        
-        const card = document.createElement('div');
-        card.className = 'food-card';
-        card.innerHTML = `<div class="food-emoji emoji-color">${currentFood.icon}</div><div class="food-name">${currentFood.name}</div>`;
-        
-        document.getElementById('play-area').appendChild(card);
-        currentCardEl = card;
-        
-        card.style.transform = 'scale(0)';
-        setTimeout(() => { card.style.transform = 'scale(1)'; }, 10);
-        
-        card.addEventListener('mousedown', dragStart);
-        card.addEventListener('touchstart', dragStart, {passive: false});
-    }
-
-    function dragStart(e) {
-        if (!isPlaying || !currentCardEl) return;
-        isDragging = true;
-        startX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
-        currentCardEl.style.transition = 'none';
-        
-        window.addEventListener('mousemove', dragMove);
-        window.addEventListener('touchmove', dragMove, {passive: false});
-        window.addEventListener('mouseup', dragEnd);
-        window.addEventListener('touchend', dragEnd);
-    }
-
-    function dragMove(e) {
-        if (!isDragging) return;
-        e.preventDefault();
-        const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
-        currentX = clientX - startX;
-        
-        const rotation = currentX * 0.1;
-        currentCardEl.style.transform = `translate(${currentX}px, 0) rotate(${rotation}deg)`;
-        
-        if (currentX < -50) {
-            document.getElementById('zone-healthy').classList.add('active');
-            document.getElementById('zone-junk').classList.remove('active');
-        } else if (currentX > 50) {
-            document.getElementById('zone-junk').classList.add('active');
-            document.getElementById('zone-healthy').classList.remove('active');
-        } else {
-            document.getElementById('zone-healthy').classList.remove('active');
-            document.getElementById('zone-junk').classList.remove('active');
-        }
-    }
-
-    function dragEnd(e) {
-        if (!isDragging) return;
-        isDragging = false;
-        
-        window.removeEventListener('mousemove', dragMove);
-        window.removeEventListener('touchmove', dragMove);
-        window.removeEventListener('mouseup', dragEnd);
-        window.removeEventListener('touchend', dragEnd);
-        
-        document.getElementById('zone-healthy').classList.remove('active');
-        document.getElementById('zone-junk').classList.remove('active');
-        
-        if (currentX < -100) {
-            handleSwipe('healthy');
-        } else if (currentX > 100) {
-            handleSwipe('junk');
-        } else {
-            currentCardEl.style.transition = 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-            currentCardEl.style.transform = 'translate(0, 0) rotate(0deg)';
-        }
-        currentX = 0;
-    }
-
-    function handleSwipe(direction) {
-        playTone('swipe');
-        const isCorrect = (direction === currentFood.type);
-        
-        currentCardEl.style.transition = 'transform 0.3s ease-out, opacity 0.3s';
-        currentCardEl.style.transform = `translate(${direction === 'healthy' ? '-300px' : '300px'}, 0) rotate(${direction === 'healthy' ? '-30deg' : '30deg'})`;
-        currentCardEl.style.opacity = '0';
-        
-        const oldCard = currentCardEl;
-        setTimeout(() => { oldCard.remove(); }, 300);
-        currentCardEl = null;
-
-        if (isCorrect) {
-            score += 10;
-            playTone('correct');
-            showFeedback('¡BIEN!', '#00b894');
-        } else {
-            lives--;
-            playTone('wrong');
-            showFeedback('¡ERROR!', '#ff7675');
-            document.getElementById('game-container').classList.add('shake');
-            setTimeout(() => document.getElementById('game-container').classList.remove('shake'), 500);
-        }
-
-        cardsPlayedInLevel++;
-        updateUI();
-
-        if (lives <= 0) {
-            isPlaying = false;
-            setTimeout(() => {
-                playTone('lose');
-                document.getElementById('end-screen').style.display = 'flex';
-            }, 500);
-            return;
-        }
-
-        if (cardsPlayedInLevel >= CARDS_PER_LEVEL) {
-            isPlaying = false;
-            setTimeout(handleLevelComplete, 500);
-        } else {
-            setTimeout(spawnCard, 350);
-        }
-    }
-
-    function handleLevelComplete() {
-        if (currentLevel >= MAX_LEVELS) {
-            playTone('win');
-            document.getElementById('win-score').innerText = score;
-            document.getElementById('win-screen').style.display = 'flex';
-        } else {
-            playTone('win');
-            document.getElementById('level-screen').style.display = 'flex';
-        }
-    }
-
-    function nextLevel() {
-        currentLevel++;
-        cardsPlayedInLevel = 0;
-        document.getElementById('level-screen').style.display = 'none';
-        isPlaying = true;
-        updateUI();
-        spawnCard();
-    }
-
-    function showFeedback(text, color) {
-        const el = document.getElementById('feedback-msg');
-        el.innerText = text;
-        el.style.color = color;
-        el.style.textShadow = `0 5px 0 ${color === '#00b894' ? '#006266' : '#c0392b'}`;
-        el.style.display = 'block';
-        el.style.animation = 'none';
-        void el.offsetWidth; // Forzamos al navegador a reiniciar la animación
-        el.style.animation = 'popUp 0.8s ease-out forwards';
-    }
+function decidir(lado){
+  if (!jugando || !carta) return; cancelAnimationFrame(tRaf);
+  const c = carta; carta = null; SFX.zum();
+  const destino = lado === 's' ? $('dSano') : lado === 'v' ? $('dVez') : null;
+  if (destino){ const r = destino.getBoundingClientRect(), m = $('mesa').getBoundingClientRect();
+    c.classList.add('vuela'); c.style.transform = `translate(${(r.left + r.width / 2) - (m.left + m.width / 2)}px,${(r.top + r.height * .4) - (m.top + m.height / 2)}px) scale(.25) rotate(${lado === 's' ? -25 : 25}deg)`; c.style.opacity = '.2'; }
+  else { c.classList.add('vuela'); c.style.transform = 'translateY(40px) scale(.6)'; c.style.opacity = 0; }
+  setTimeout(() => c.remove(), 380);
+  const bien = lado === actual[2], tipo = actual[2] === 's' ? 'saludable' : 'para de vez en cuando';
+  if (bien){ pts += 10; cuentas[lado]++; hist[idx] = 'ok'; SFX.ok(); if (destino){ destino.classList.remove('salta'); void destino.offsetWidth; destino.classList.add('salta'); }
+    msg('¡Bien! ' + actual[1] + ' ' + actual[0] + ' es ' + tipo + '.', 'bien'); }
+  else { vidas--; hist[idx] = 'no'; SFX.no(); msg((lado ? 'Ups… ' : '¡Se acabó el tiempo! ') + actual[1] + ' ' + actual[0] + ' es ' + tipo + '.', 'mal'); }
+  idx++; hud();
+  if (vidas <= 0){ jugando = false; setTimeout(() => { SFX.fin(); cartel('💪', '¡Casi!', 'Se terminaron los corazones. Probemos este nivel otra vez.', 'Reintentar', empezarNivel); }, 600); return; }
+  if (idx >= NIVELES[nivel].n){ jugando = false; setTimeout(() => { SFX.nivel();
+      if (nivel < NIVELES.length - 1) cartel('🎉', '¡Nivel ' + (nivel + 1) + ' completo!', 'Llevás ' + pts + ' puntos. ' + (nivel === 1 ? 'El próximo nivel es con tiempo: ¡atención!' : '¡Vamos por más!'), 'Siguiente nivel', () => { nivel++; empezarNivel(); });
+      else cartel('🏆', '¡Experto en alimentación!', 'Terminaste los 3 niveles con ' + pts + ' puntos.', 'Jugar de nuevo', () => { nivel = 0; pts = 0; empezarNivel(); }); }, 600); return; }
+  setTimeout(nuevaCarta, 380);
+}
+function cartel(e, t, m, b, fn){ $('cE').textContent = e; $('cT').textContent = t; $('cM').textContent = m; $('cB').textContent = b; tw($('cE'));
+  $('cB').onclick = () => { $('cartel').classList.remove('on'); fn(); }; $('cartel').classList.add('on'); }
+$('go').onclick = () => { $('inicio').classList.remove('on'); nivel = 0; pts = 0; empezarNivel(); };
+hud(); tw(document.body);
 </script>
 </body>
 </html>

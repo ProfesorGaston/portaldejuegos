@@ -21,23 +21,25 @@ body{background:
   linear-gradient(#ffd8a8,#ffc58a 70%)}
 .zocalo{position:fixed;left:0;right:0;bottom:0;height:14vh;background:linear-gradient(#b8743f,#8e5228);box-shadow:0 -6px 0 #6b3a18}
 .zocalo::before{content:"";position:absolute;left:0;right:0;top:0;height:2.2vh;background:#d08b52}
-.ventana{position:fixed;right:6vw;top:9vh;width:22vw;height:30vh;border:calc(var(--u)*1.1) solid #fff;border-radius:calc(var(--u)*1.2);overflow:hidden;
-  background:linear-gradient(#6ec6ff,#c7ecff);box-shadow:0 8px 0 rgba(0,0,0,.12)}
-.ventana::before,.ventana::after{content:"";position:absolute;background:#fff}
-.ventana::before{left:50%;top:0;bottom:0;width:calc(var(--u)*.8);transform:translateX(-50%)}
-.ventana::after{top:50%;left:0;right:0;height:calc(var(--u)*.8);transform:translateY(-50%)}
-.nube{position:absolute;height:22%;width:40%;background:#fff;border-radius:99px;animation:nube linear infinite}
+/* decoración: se ubica por JS en el espacio libre a la izquierda del reloj
+   (nunca se superpone con el reloj ni con el panel; si no entra, se oculta) */
+.deco{position:fixed;display:none;z-index:1}
+.vgrupo .ventana{position:absolute;left:12%;right:12%;top:0;bottom:6%;border:calc(var(--u)*.9) solid #fff;border-radius:calc(var(--u)*1.1);overflow:hidden;
+  background:linear-gradient(#6ec6ff,#c7ecff 75%,#9be08a 75%);box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.vgrupo .ventana::before,.vgrupo .ventana::after{content:"";position:absolute;background:#fff;z-index:2}
+.vgrupo .ventana::before{left:50%;top:0;bottom:0;width:calc(var(--u)*.7);transform:translateX(-50%)}
+.vgrupo .ventana::after{top:50%;left:0;right:0;height:calc(var(--u)*.7);transform:translateY(-50%)}
+.nube{position:absolute;height:20%;width:38%;background:#fff;border-radius:99px;animation:nube linear infinite}
 .nube::before{content:"";position:absolute;width:55%;height:150%;left:15%;top:-60%;background:#fff;border-radius:50%}
 @keyframes nube{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
-.solv{position:absolute;right:12%;top:12%;width:22%;aspect-ratio:1;border-radius:50%;background:#ffd23f;box-shadow:0 0 20px #ffe680}
-.cortina{position:fixed;top:6vh;width:7vw;height:40vh;background:repeating-linear-gradient(90deg,#e8556d 0 1.6vw,#d63f58 1.6vw 3.2vw);border-radius:0 0 40% 40%/0 0 12% 12%;box-shadow:0 6px 0 rgba(0,0,0,.1)}
-.estante{position:fixed;left:4vw;top:20vh;width:18vw;height:1.6vh;background:#8e5228;border-radius:4px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
-.estante span{position:absolute;bottom:100%;font-size:7vmin;line-height:1;font-family:system-ui,'Segoe UI Emoji',sans-serif}
-.cuadro{position:fixed;left:6vw;top:34vh;width:12vw;height:16vh;border:calc(var(--u)*1) solid #8e5228;background:linear-gradient(#a8e6ff,#c8f2c0 60%,#7bcf6a 60%);border-radius:6px}
-.cuadro::after{content:"";position:absolute;left:30%;bottom:28%;width:40%;height:35%;background:#ff8a65;clip-path:polygon(50% 0,100% 45%,100% 100%,0 100%,0 45%)}
+.solv{position:absolute;right:12%;top:10%;width:22%;aspect-ratio:1;border-radius:50%;background:#ffd23f;box-shadow:0 0 16px #ffe680}
+.vgrupo .cortina{position:absolute;top:-4%;width:20%;height:96%;background:repeating-linear-gradient(90deg,#e8556d 0 18%,#d63f58 18% 36%);border-radius:0 0 40% 40%/0 0 10% 10%;box-shadow:0 5px 0 rgba(0,0,0,.1);z-index:3}
+.vgrupo .cortina.l{left:0}.vgrupo .cortina.r{right:0}
+.vgrupo .barral{position:absolute;left:-2%;right:-2%;top:-6%;height:5%;background:#8e5228;border-radius:99px;z-index:4}
+.estante svg,.cuadro svg{width:100%;height:100%;display:block}
 /* ---------- juego ---------- */
 #game{position:relative;z-index:2;height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:2vh 6vw 6vh;gap:3vw}
-.izq{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.izq{display:flex;flex-direction:column;align-items:flex-end;justify-content:center}
 .reloj{position:relative;width:min(58vh,40vw);display:flex;flex-direction:column;align-items:center}
 .caja{width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c47a42,var(--wood) 55%,var(--woodd));padding:5.5%;box-shadow:0 calc(var(--u)*1.4) 0 #5a3014,0 calc(var(--u)*3) calc(var(--u)*5) rgba(0,0,0,.3)}
 svg{width:100%;height:100%;display:block;overflow:visible}
@@ -85,16 +87,34 @@ h1{margin:0;font-weight:normal;font-size:calc(var(--u)*4.2);color:#f08a24;text-s
 .confe{position:fixed;top:-6vh;z-index:11;font-size:4vmin;pointer-events:none;animation:fall linear forwards;font-family:system-ui,'Segoe UI Emoji',sans-serif}
 @keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
 #credits{position:fixed;left:1.4vw;bottom:1vh;z-index:3;color:#ffe2c4;font-size:calc(var(--u)*1.5);pointer-events:none}
-@media (max-aspect-ratio:1/1){#game{grid-template-columns:1fr;padding-top:3vh}.reloj{width:min(44vh,70vw)}.ventana,.cortina,.estante,.cuadro{display:none}}
+@media (max-aspect-ratio:1/1){#game{grid-template-columns:1fr;padding-top:3vh}.izq{align-items:center}.reloj{width:min(44vh,70vw)}.deco{display:none!important}}
 </style>
 </head>
 <body>
 <div class="zocalo"></div>
-<div class="cortina" style="right:calc(6vw + 22vw - 2vw)"></div><div class="cortina" style="right:3vw"></div>
-<div class="ventana"><div class="solv"></div><div class="nube" style="top:30%;animation-duration:26s"></div><div class="nube" style="top:62%;animation-duration:34s;animation-delay:-12s"></div></div>
-<div class="estante"><span style="left:5%">🪴</span><span style="left:42%">📚</span><span style="left:72%">🧸</span></div>
-<div class="cuadro"></div>
-
+<div class="deco vgrupo" id="dVentana"><div class="barral"></div><div class="cortina l"></div><div class="ventana"><div class="solv"></div><div class="nube" style="top:28%;animation-duration:26s"></div><div class="nube" style="top:58%;animation-duration:34s;animation-delay:-12s"></div></div><div class="cortina r"></div></div>
+<div class="deco estante" id="dEstante"><svg viewBox="0 0 200 100" aria-hidden="true">
+  <!-- maceta con planta -->
+  <path d="M22 62h34l-4 26H26z" fill="#d9734a"/><rect x="19" y="57" width="40" height="8" rx="3" fill="#ef8a5c"/>
+  <ellipse cx="30" cy="44" rx="7" ry="15" fill="#3fa34d" transform="rotate(-28 30 44)"/><ellipse cx="48" cy="44" rx="7" ry="15" fill="#4cbf5c" transform="rotate(28 48 44)"/><ellipse cx="39" cy="38" rx="7" ry="19" fill="#2f8f3e"/>
+  <!-- libros -->
+  <rect x="74" y="44" width="13" height="44" rx="2" fill="#3b7dd8"/><rect x="88" y="38" width="15" height="50" rx="2" fill="#f2b632"/><rect x="104" y="48" width="11" height="40" rx="2" fill="#5bbf6a"/>
+  <rect x="117" y="52" width="12" height="36" rx="2" fill="#e8556d" transform="rotate(12 123 88)"/>
+  <rect x="76" y="52" width="9" height="3" fill="#fff" opacity=".6"/><rect x="91" y="46" width="9" height="3" fill="#fff" opacity=".6"/>
+  <!-- despertador -->
+  <circle cx="162" cy="70" r="16" fill="#e5484d"/><circle cx="162" cy="70" r="12" fill="#fffaf0"/>
+  <circle cx="150" cy="54" r="6" fill="#f2b632"/><circle cx="174" cy="54" r="6" fill="#f2b632"/>
+  <path d="M162 70V62M162 70l6 3" stroke="#3b2a1f" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M152 85l-4 4M172 85l4 4" stroke="#b02a30" stroke-width="3" stroke-linecap="round"/>
+  <!-- tabla -->
+  <rect x="2" y="88" width="196" height="9" rx="3" fill="#8e5228"/><rect x="2" y="88" width="196" height="3" rx="1.5" fill="#b8743f"/>
+</svg></div>
+<div class="deco cuadro" id="dCuadro"><svg viewBox="0 0 120 90" aria-hidden="true">
+  <rect x="2" y="2" width="116" height="86" rx="6" fill="#8e5228"/><rect x="9" y="9" width="102" height="72" rx="3" fill="#a8e6ff"/>
+  <circle cx="90" cy="26" r="9" fill="#ffd23f"/>
+  <path d="M9 62 Q35 44 60 58 T111 52 V81 H9z" fill="#7bcf6a"/><path d="M9 70 Q45 58 111 68 V81 H9z" fill="#5bb04e"/>
+  <path d="M30 60 l12 -11 l12 11 v10 h-24z" fill="#ff8a65"/><rect x="38" y="62" width="7" height="8" fill="#7a3e14"/>
+</svg></div>
 <div id="game">
   <div class="izq">
     <div class="reloj">
@@ -224,6 +244,38 @@ function finNivel(){
 document.querySelectorAll('#niv button').forEach(b => b.onclick = () => { document.querySelectorAll('#niv button').forEach(x => x.classList.toggle('on', x === b)); nivel = +b.dataset.l; });
 $('go').onclick = () => { $('inicio').classList.remove('on'); ronda = 1; estrellas = []; nuevaRonda(); };
 agujas(10, 10); hud();
+/* ---------- decoración en el espacio libre (sin pisar el reloj ni el panel) ---------- */
+function decorar(){
+  const ids = ['dVentana', 'dEstante', 'dCuadro'], els = ids.map($);
+  els.forEach(e => e.style.display = 'none');
+  if (innerWidth <= innerHeight) return;
+  const r = document.querySelector('.caja').getBoundingClientRect();
+  const margen = innerWidth * .02, libre = r.left - margen * 2;          /* ancho libre a la izquierda del reloj */
+  if (libre < 70){
+    /* pantallas 4:3 o 5:4: se usa la franja libre de arriba (sobre el reloj y sobre el panel) */
+    const d = document.querySelector('.der').getBoundingClientRect(), m = innerHeight * .02;
+    const hR = r.top - m * 2, hD = d.top - m * 2;
+    if (hR >= 50){ const h = Math.min(hR, r.width * .28), w = h * 2;
+      $('dEstante').style.cssText = `display:block;left:${r.left + (r.width - w) / 2}px;top:${r.top - m - h}px;width:${w}px;height:${h}px`; }
+    if (hD >= 70){ const h = Math.min(hD, d.width * .3), w = h / .9;
+      $('dVentana').style.cssText = `display:block;left:${d.left + (d.width - w) / 2}px;top:${d.top - m - h}px;width:${w}px;height:${h}px`; }
+    return;
+  }
+  const w = Math.min(libre, innerWidth * .2), x = margen + (libre - w) / 2;
+  const piso = innerHeight * .84, alto = { dVentana: w * .9, dEstante: w * .5, dCuadro: w * .72 };
+  /* se apilan de arriba hacia abajo; lo que no entra, no se muestra */
+  let y = innerHeight * .05;
+  const orden = ['dVentana', 'dEstante', 'dCuadro'];
+  const total = orden.reduce((t, k) => t + alto[k], 0) + innerHeight * .04 * 2;
+  const usar = total <= piso - y ? orden : (alto.dVentana + alto.dEstante + innerHeight * .04 <= piso - y ? ['dVentana', 'dEstante'] : ['dEstante']);
+  usar.forEach(k => { const e = $(k), ww = k === 'dCuadro' ? w * .8 : w;
+    e.style.cssText = `display:block;left:${x + (w - ww) / 2}px;top:${y}px;width:${ww}px;height:${alto[k] * (ww / w)}px`;
+    y += alto[k] * (ww / w) + innerHeight * .04; });
+}
+addEventListener('resize', decorar);
+let decoPend = 0; const decoLuego = () => { cancelAnimationFrame(decoPend); decoPend = requestAnimationFrame(decorar); };
+if (window.ResizeObserver) new ResizeObserver(decoLuego).observe(document.querySelector('.der'));
+decorar(); if (document.fonts) document.fonts.ready.then(decorar);
 </script>
 </body>
 </html>

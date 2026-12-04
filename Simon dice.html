@@ -2,423 +2,244 @@
 <html lang="es">
 <head>
 <script src="lib/rendimiento.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Simón Dice - Prof. Gastón</title>
-    <style>
-        @import url('fuentes/fuentes.css');
-
-        body {
-            background-color: #2c3e50;
-            font-family: 'Open Sans', sans-serif;
-            margin: 0;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            user-select: none;
-            overflow: hidden;
-            touch-action: none;
-            transition: background-color 0.3s;
-        }
-
-        /* MARCA DE AGUA */
-        .watermark {
-            position: fixed;
-            bottom: 10px;
-            right: 15px;
-            color: rgba(255, 255, 255, 0.4);
-            font-family: 'Fredoka One', cursive;
-            font-size: 1rem;
-            pointer-events: none;
-            z-index: 999;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
-        }
-
-        h1 {
-            color: white;
-            font-family: 'Fredoka One', cursive;
-            margin: 0 0 15px 0;
-            text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
-            letter-spacing: 2px;
-            font-size: 2.5rem;
-        }
-
-        /* BARRA DE PROGRESO */
-        #progress-container {
-            width: 300px;
-            height: 25px;
-            background: rgba(0,0,0,0.4);
-            border-radius: 15px;
-            margin-bottom: 25px;
-            border: 2px solid rgba(255,255,255,0.2);
-            overflow: hidden;
-            position: relative;
-        }
-
-        #progress-fill {
-            height: 100%;
-            width: 0%;
-            background-color: #ffffff;
-            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.5s ease;
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
-        }
-
-        #game-board {
-            position: relative;
-            width: 300px;
-            height: 300px;
-            border-radius: 50%;
-            background: #2c3e50;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            border: 12px solid #34495e;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-template-rows: 1fr 1fr;
-            gap: 10px;
-            padding: 10px;
-            overflow: hidden;
-        }
-
-        .btn {
-            width: 100%; height: 100%;
-            cursor: pointer; opacity: 0.6;
-            transition: all 0.1s;
-            border: none; outline: none;
-        }
-
-        #green { background-color: #2ecc71; border-top-left-radius: 100%; }
-        #red { background-color: #e74c3c; border-top-right-radius: 100%; }
-        #yellow { background-color: #f1c40f; border-bottom-left-radius: 100%; }
-        #blue { background-color: #3498db; border-bottom-right-radius: 100%; }
-
-        .active {
-            opacity: 1 !important;
-            transform: scale(0.98);
-            box-shadow: inset 0 0 20px rgba(255,255,255,0.5);
-        }
-
-        #center-control {
-            position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            width: 130px; height: 130px;
-            background-color: #ecf0f1;
-            border-radius: 50%;
-            border: 8px solid #34495e;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-            z-index: 10;
-        }
-
-        #level-display {
-            font-family: 'Fredoka One', cursive;
-            font-size: 1.8rem;
-            color: #2c3e50;
-        }
-        
-        #sub-text {
-            font-size: 0.8rem;
-            color: #7f8c8d;
-            margin-bottom: 5px;
-        }
-
-        #start-btn {
-            background: #e67e22; color: white;
-            border: none; padding: 8px 20px;
-            border-radius: 20px; font-weight: bold;
-            cursor: pointer; font-size: 1rem;
-            transition: transform 0.1s;
-            box-shadow: 0 4px 0 #d35400;
-        }
-        #start-btn:active { transform: scale(0.95) translateY(4px); box-shadow: none; }
-
-        #message {
-            position: absolute; top: 15px;
-            color: white; font-weight: bold;
-            font-size: 1.2rem; opacity: 0;
-            transition: opacity 0.3s;
-            background: rgba(0,0,0,0.4);
-            padding: 5px 15px; border-radius: 20px;
-        }
-
-        .winner-bg { animation: rainbow 2s infinite; }
-        @keyframes rainbow { 
-            0%{background:#e74c3c} 20%{background:#e67e22} 40%{background:#f1c40f} 
-            60%{background:#2ecc71} 80%{background:#3498db} 100%{background:#9b59b6} 
-        }
-
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Simón Dice - Prof. Gastón</title>
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<style>
+/* =====================================================================
+   SIMÓN DICE — rediseño a pantalla completa
+   Escenario de show con luces, el robot Simón que habla con caritas,
+   botonera ilustrada (con figuras además de colores, para quienes
+   confunden colores), modo Fácil con reintentos y teclado 1-4 / flechas.
+   ===================================================================== */
+:root{--u:min(1vw,1.75vh);--ink:#1e1b4b}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Fredoka One','Trebuchet MS',sans-serif;color:var(--ink);touch-action:manipulation;background:#2a1458}
+#escena{position:fixed;inset:0;z-index:0;pointer-events:none}
+#escena svg{width:100%;height:100%;display:block}
+.foco{position:fixed;top:-5vh;width:30vw;height:110vh;transform-origin:50% 0;pointer-events:none;z-index:1;opacity:.35;
+  background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 85%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);animation:foco 6s ease-in-out infinite alternate}
+@keyframes foco{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.nota{position:fixed;bottom:-8vh;z-index:1;font-size:5vmin;color:rgba(255,255,255,.5);animation:nota linear infinite;pointer-events:none}
+@keyframes nota{to{transform:translateY(-120vh) rotate(30deg)}}
+body.mal .foco{background:linear-gradient(rgba(255,80,80,.7),rgba(255,80,80,0) 85%)}
+body.fiesta .foco{opacity:.7;animation-duration:1.2s}
+/* ---------- layout ---------- */
+#app{position:relative;z-index:2;height:100vh;display:grid;grid-template-columns:auto auto;gap:calc(var(--u)*5);align-items:center;justify-content:center;padding:calc(var(--u)*2)}
+#lado{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.6);width:calc(var(--u)*34)}
+h1{margin:0;font-weight:normal;font-size:calc(var(--u)*5);color:#fff;text-shadow:0 calc(var(--u)*.5) 0 #7c3aed,0 0 calc(var(--u)*2.4) rgba(255,200,255,.6);white-space:nowrap}
+/* robot */
+#robot{width:calc(var(--u)*24);position:relative}
+#robot svg{width:100%;display:block;overflow:visible}
+#robot .cuerpo{animation:balanceo 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes balanceo{50%{transform:rotate(-3deg) translateY(-4px)}}
+#globo{position:relative;background:#fff;border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1) calc(var(--u)*2);font-size:calc(var(--u)*2.5);text-align:center;min-width:calc(var(--u)*22);box-shadow:0 calc(var(--u)*.6) 0 rgba(0,0,0,.2)}
+#globo::after{content:"";position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);border:12px solid transparent;border-top-color:#fff;border-bottom:0}
+#pasos{display:flex;gap:calc(var(--u)*.6);flex-wrap:wrap;justify-content:center;min-height:calc(var(--u)*2.2)}
+#pasos i{width:calc(var(--u)*2);height:calc(var(--u)*2);border-radius:50%;background:rgba(255,255,255,.25);display:block}
+#pasos i.si{background:#4ade80;box-shadow:0 0 calc(var(--u)*.8) #4ade80}
+.barra{width:100%;height:calc(var(--u)*2.4);border-radius:999px;background:rgba(0,0,0,.35);border:calc(var(--u)*.3) solid rgba(255,255,255,.35);overflow:hidden}
+.barra b{display:block;height:100%;width:0;background:linear-gradient(90deg,#f472b6,#facc15,#4ade80);transition:width .5s}
+.vidas{font-size:calc(var(--u)*2.4);color:#fff;font-family:system-ui,'Segoe UI Emoji',sans-serif;min-height:1.2em}
+/* ---------- botonera ---------- */
+#juguete{position:relative;width:min(82vh,52vw);aspect-ratio:1}
+#juguete svg{width:100%;height:100%;display:block;overflow:visible}
+.pad{cursor:pointer;transition:transform .08s;transform-origin:200px 200px}
+.pad .luz{opacity:0;transition:opacity .12s}
+.pad.on .luz{opacity:1}
+.pad.on{transform:scale(1.025)}
+.pad:active{transform:scale(.985)}
+#centro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.4);color:#fff;text-align:center}
+#centro small{font-size:calc(var(--u)*1.7);opacity:.8;letter-spacing:2px}
+#nivel{font-size:calc(var(--u)*4.6);line-height:1}
+.btn{font:inherit;font-size:calc(var(--u)*2.4);color:#fff;background:linear-gradient(#fb923c,#ea580c);border:0;border-radius:999px;padding:calc(var(--u)*.7) calc(var(--u)*2.6);cursor:pointer;box-shadow:0 calc(var(--u)*.6) 0 #9a3412}
+.btn:active{transform:translateY(3px)}
+.btn.verde{background:linear-gradient(#4ade80,#16a34a);box-shadow:0 calc(var(--u)*.6) 0 #166534}
+#credits{position:fixed;right:1.4vw;bottom:1vh;z-index:3;color:rgba(255,255,255,.75);font-size:calc(var(--u)*1.5);pointer-events:none}
+/* ---------- cartel inicial ---------- */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(20,8,50,.6);display:none;align-items:center;justify-content:center}
+.ov.on{display:flex}
+.box{background:#fff;border-radius:calc(var(--u)*4);padding:calc(var(--u)*3) calc(var(--u)*6);text-align:center;max-width:92vw;animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.box h2{margin:0;font-weight:normal;font-size:calc(var(--u)*5);color:#7c3aed}
+.box p{font-size:calc(var(--u)*2.3);color:#4b5563;margin:calc(var(--u)*1) 0 calc(var(--u)*2.4)}
+.modos{display:flex;gap:calc(var(--u)*2);justify-content:center;flex-wrap:wrap}
+.modos .btn{font-size:calc(var(--u)*2.8);padding:calc(var(--u)*1.1) calc(var(--u)*3.4)}
+.modos small{display:block;font-size:.55em;opacity:.9}
+@media (max-aspect-ratio:1/1){#app{grid-template-columns:1fr;grid-template-rows:auto auto}#juguete{width:min(60vh,86vw)}#robot{display:none}}
+</style>
 </head>
 <body>
+<div id="escena"></div>
+<div class="foco" style="left:4vw"></div><div class="foco" style="left:66vw;animation-delay:-3s"></div>
+<div id="notas"></div>
 
-    <div class="watermark">Creado por el Prof. Gastón</div>
+<div id="app">
+  <div id="lado">
+    <h1>Simón Dice</h1>
+    <div id="globo">¡Hola! Soy Simón. Mirá y escuchá la secuencia… ¡y repetila!</div>
+    <div id="robot"><svg viewBox="0 0 200 220" aria-hidden="true"><g class="cuerpo">
+      <line x1="100" y1="22" x2="100" y2="4" stroke="#cbd5e1" stroke-width="5"/><circle id="antena" cx="100" cy="6" r="8" fill="#f472b6"/>
+      <rect x="28" y="22" width="144" height="110" rx="30" fill="#e2e8f0" stroke="#94a3b8" stroke-width="5"/>
+      <rect x="44" y="38" width="112" height="78" rx="18" fill="#1e1b4b"/>
+      <g id="cara"></g>
+      <rect x="62" y="132" width="76" height="16" fill="#94a3b8"/>
+      <rect x="40" y="146" width="120" height="66" rx="22" fill="#a78bfa" stroke="#7c3aed" stroke-width="5"/>
+      <circle cx="78" cy="178" r="9" fill="#22c55e"/><circle cx="100" cy="178" r="9" fill="#ef4444"/><circle cx="122" cy="178" r="9" fill="#facc15"/>
+      <path d="M40 166 Q14 170 12 194" stroke="#94a3b8" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M160 166 Q186 160 190 136" stroke="#94a3b8" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <circle cx="12" cy="198" r="10" fill="#e2e8f0"/><circle cx="190" cy="132" r="10" fill="#e2e8f0"/></g></svg></div>
+    <div id="pasos"></div>
+    <div class="barra"><b id="barra"></b></div>
+    <div class="vidas" id="vidas"></div>
+  </div>
+  <div id="juguete">
+    <svg viewBox="0 0 400 400" id="tablero" aria-label="Botonera de Simón"></svg>
+    <div id="centro"><small>NIVEL</small><div id="nivel">0/10</div><button class="btn" id="jugar">¡Jugar!</button></div>
+  </div>
+</div>
+<div id="credits">Creado por el Prof. Gastón</div>
 
-    <h1>SIMÓN DICE 🎹</h1>
-    
-    <div id="progress-container">
-        <div id="progress-fill"></div>
-    </div>
-
-    <div id="message">¡Correcto!</div>
-
-    <div id="game-board">
-        <div class="btn" id="green" data-color="green"></div>
-        <div class="btn" id="red" data-color="red"></div>
-        <div class="btn" id="yellow" data-color="yellow"></div>
-        <div class="btn" id="blue" data-color="blue"></div>
-
-        <div id="center-control">
-            <div id="sub-text">NIVEL</div>
-            <div id="level-display">0/10</div>
-            <button id="start-btn" onclick="startGame()">JUGAR</button>
-        </div>
-    </div>
+<div class="ov on" id="inicio"><div class="box">
+  <h2>🎹 Simón Dice</h2>
+  <p>Simón toca una secuencia de luces y sonidos.<br>Repetila tocando los botones (o con las teclas 1, 2, 3, 4).</p>
+  <div class="modos">
+    <button class="btn verde" data-m="facil">🐢 Fácil<small>más lento · 3 intentos · 8 niveles</small></button>
+    <button class="btn" data-m="clasico">⚡ Clásico<small>1 intento · 12 niveles</small></button>
+  </div>
+</div></div>
 
 <script>
-    const colors = ['green', 'red', 'yellow', 'blue'];
-    const MAX_LEVELS = 10; 
-    
-    let gameSequence = [];
-    let playerSequence = [];
-    let level = 0;
-    let started = false;
-    let clickable = false;
-    let isVictory = false;
+"use strict";
+const $ = id => document.getElementById(id);
+/* id, color base, color encendido, nota, figura, tecla */
+const PADS = [
+  { id: 'verde', c: '#16a34a', l: '#86efac', f: 329.63, k: '1', fig: 'estrella' },
+  { id: 'rojo', c: '#dc2626', l: '#fca5a5', f: 261.63, k: '2', fig: 'corazon' },
+  { id: 'amarillo', c: '#ca8a04', l: '#fde68a', f: 293.66, k: '3', fig: 'triangulo' },
+  { id: 'azul', c: '#2563eb', l: '#93c5fd', f: 196.00, k: '4', fig: 'cuadrado' }
+];
 
-    // INICIALIZACIÓN SEGURA DEL AUDIO
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
-    let audioCtx;
-    if (AudioContext) {
-        audioCtx = new AudioContext();
-    }
-    
-    const tones = {
-        green: 329.63, red: 261.63, yellow: 293.66, blue: 196.00,
-        error: 150, win: 523.25
-    };
+/* ---------------- escenario (una vez) ---------------- */
+(function(){
+  let s = `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs>
+    <linearGradient id="fo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e0b4b"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
+    <linearGradient id="ci" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9f1239"/><stop offset=".5" stop-color="#e11d48"/><stop offset="1" stop-color="#9f1239"/></linearGradient></defs>
+    <rect width="1600" height="900" fill="url(#fo)"/>`;
+  for (let i = 0; i < 70; i++) s += `<circle cx="${(Math.random() * 1600) | 0}" cy="${(Math.random() * 520) | 0}" r="${(Math.random() * 2.4 + .8).toFixed(1)}" fill="#fff" opacity="${(Math.random() * .6 + .3).toFixed(2)}"/>`;
+  /* luces de colores arriba */
+  s += `<path d="M0 40 Q400 110 800 40 T1600 40" stroke="#312e81" stroke-width="5" fill="none"/>`;
+  for (let i = 0; i < 17; i++){ const x = i * 100, y = 40 + 70 * Math.sin((i / 16) * Math.PI * 2) * .5 + 30 * Math.abs(Math.sin(i / 16 * Math.PI * 2)); s += `<circle cx="${x}" cy="${(52 + 36 * Math.sin(i * 0.39) ** 2).toFixed(0)}" r="13" fill="${['#f472b6', '#facc15', '#4ade80', '#60a5fa'][i % 4]}"/>`; }
+  /* telones */
+  s += `<path d="M0 0 H250 Q200 300 240 900 H0Z" fill="url(#ci)"/><path d="M1600 0 H1350 Q1400 300 1360 900 H1600Z" fill="url(#ci)"/>
+    <g stroke="#7f1d1d" stroke-width="6" opacity=".5"><path d="M60 0 Q40 400 70 900 M140 0 Q120 400 150 900 M1540 0 Q1560 400 1530 900 M1460 0 Q1480 400 1450 900"/></g>
+    <path d="M0 0 H1600 V70 Q1200 120 800 70 T0 70Z" fill="#be123c"/><g fill="#facc15">${Array.from({ length: 33 }, (_, i) => `<circle cx="${i * 50}" cy="${(78 + 22 * Math.sin(i / 32 * Math.PI)).toFixed(0)}" r="6"/>`).join('')}</g>
+    <ellipse cx="800" cy="860" rx="760" ry="120" fill="#3b0764"/><ellipse cx="800" cy="850" rx="700" ry="90" fill="#6d28d9"/>
+    <ellipse cx="800" cy="842" rx="640" ry="66" fill="#7c3aed"/><ellipse cx="800" cy="838" rx="420" ry="34" fill="#a78bfa" opacity=".45"/></svg>`;
+  $('escena').innerHTML = s;
+  let n = ''; ['♪', '♫', '♩', '♬'].forEach((c, i) => { for (let k = 0; k < 2; k++) n += `<div class="nota" style="left:${(Math.random() * 96).toFixed(1)}vw;animation-duration:${(10 + Math.random() * 8).toFixed(1)}s;animation-delay:-${(Math.random() * 14).toFixed(1)}s">${c}</div>`; });
+  $('notas').innerHTML = n;
+})();
 
-    function playTone(color, duration, type) {
-        duration = duration || 0.3;
-        type = type || 'sine';
-        
-        try {
-            if (!audioCtx) return;
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = type;
-            osc.frequency.value = tones[color] || tones.error;
-            if (color === 'error') osc.type = 'sawtooth';
-            
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            
-            const now = audioCtx.currentTime;
-            
-            // MÉTODO ROBUSTO Y COMPATIBLE DE CONTROL DE VOLUMEN
-            gain.gain.setValueAtTime(1.0, now);
-            gain.gain.linearRampToValueAtTime(0, now + duration);
-            
-            osc.start(now);
-            osc.stop(now + duration);
-        } catch (e) {
-            console.log("Audio ignorado por seguridad", e);
-            // El juego continúa normalmente aunque falle el sonido
-        }
-    }
+/* ---------------- botonera SVG ---------------- */
+(function(){
+  const R1 = 74, R2 = 186, G = 7;   /* radio interno, externo y separación */
+  const arco = (a0, a1) => { const r = d => d * Math.PI / 180, p = (rr, a) => [200 + rr * Math.cos(r(a)), 200 + rr * Math.sin(r(a))];
+    const o0 = p(R2, a0), o1 = p(R2, a1), i1 = p(R1, a1), i0 = p(R1, a0);
+    return `M${o0} A${R2} ${R2} 0 0 1 ${o1} L${i1} A${R1} ${R1} 0 0 0 ${i0} Z`; };
+  const fig = (t, x, y) => ({
+    estrella: `<path d="M${x} ${y - 22} l6.5 13.5 15 2 -11 10.5 2.7 15 -13.2 -7.2 -13.2 7.2 2.7 -15 -11 -10.5 15 -2z"/>`,
+    corazon: `<path d="M${x} ${y + 18} C${x - 30} ${y} ${x - 22} ${y - 26} ${x} ${y - 10} C${x + 22} ${y - 26} ${x + 30} ${y} ${x} ${y + 18}z"/>`,
+    triangulo: `<path d="M${x} ${y - 20} L${x + 22} ${y + 17} L${x - 22} ${y + 17}z"/>`,
+    cuadrado: `<rect x="${x - 17}" y="${y - 17}" width="34" height="34" rx="6"/>` })[t];
+  let s = `<defs><radialGradient id="caja" cx="45%" cy="40%"><stop offset="0" stop-color="#475569"/><stop offset="1" stop-color="#0f172a"/></radialGradient>
+    <radialGradient id="brillo" cx="50%" cy="50%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="200" cy="208" r="198" fill="#000" opacity=".3"/><circle cx="200" cy="200" r="198" fill="url(#caja)"/><circle cx="200" cy="200" r="192" fill="none" stroke="#64748b" stroke-width="3"/>`;
+  const ang = [[180 + G / 2, 270 - G / 2], [270 + G / 2, 360 - G / 2], [90 + G / 2, 180 - G / 2], [G / 2, 90 - G / 2]];
+  PADS.forEach((p, i) => {
+    const [a0, a1] = ang[i], am = (a0 + a1) / 2 * Math.PI / 180, cx = 200 + 130 * Math.cos(am), cy = 200 + 130 * Math.sin(am);
+    const d = arco(a0, a1);
+    s += `<g class="pad" id="${p.id}" data-i="${i}">
+      <path d="${d}" fill="${p.c}" stroke="rgba(0,0,0,.35)" stroke-width="3"/>
+      <path d="${d}" fill="#fff" opacity=".12" transform="translate(0 -3)" style="pointer-events:none"/>
+      <g class="luz" style="pointer-events:none"><path d="${d}" fill="${p.l}"/><circle cx="${cx}" cy="${cy}" r="70" fill="url(#brillo)" opacity=".8"/></g>
+      <g fill="#fff" opacity=".85" style="pointer-events:none">${fig(p.fig, cx, cy)}</g>
+      <text x="${200 + 172 * Math.cos(am)}" y="${200 + 172 * Math.sin(am)}" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#fff" opacity=".7" style="pointer-events:none">${p.k}</text></g>`;
+  });
+  s += `<circle cx="200" cy="200" r="${R1 - 4}" fill="#1e1b4b" stroke="#64748b" stroke-width="6"/>`;
+  $('tablero').innerHTML = s;
+})();
 
-    function playVictorySound() {
-        try {
-            if (!audioCtx) return;
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            
-            const now = audioCtx.currentTime;
-            const freqs = [523.25, 659.25, 783.99, 1046.50];
-            
-            for (let i = 0; i < freqs.length; i++) {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.frequency.value = freqs[i];
-                osc.type = 'triangle';
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                
-                gain.gain.setValueAtTime(1.0, now + i * 0.1);
-                gain.gain.linearRampToValueAtTime(0, now + i * 0.1 + 0.4);
-                
-                osc.start(now + i * 0.1);
-                osc.stop(now + i * 0.1 + 0.4);
-            }
-        } catch (e) {
-            console.log("Audio de victoria ignorado por seguridad");
-        }
-    }
+/* ---------------- caritas de Simón ---------------- */
+const CARAS = {
+  feliz: `<circle cx="78" cy="70" r="9" fill="#67e8f9"/><circle cx="122" cy="70" r="9" fill="#67e8f9"/><path d="M78 94 Q100 110 122 94" stroke="#67e8f9" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+  piensa: `<rect x="68" y="66" width="20" height="8" rx="4" fill="#facc15"/><rect x="112" y="66" width="20" height="8" rx="4" fill="#facc15"/><circle cx="100" cy="98" r="7" fill="none" stroke="#facc15" stroke-width="5"/>`,
+  escucha: `<circle cx="78" cy="70" r="11" fill="#a5f3fc"/><circle cx="122" cy="70" r="11" fill="#a5f3fc"/><circle cx="80" cy="68" r="4" fill="#1e1b4b"/><circle cx="124" cy="68" r="4" fill="#1e1b4b"/><path d="M86 98 H114" stroke="#a5f3fc" stroke-width="6" stroke-linecap="round"/>`,
+  triste: `<path d="M68 72 L88 66 M132 72 L112 66" stroke="#fca5a5" stroke-width="6" stroke-linecap="round"/><path d="M80 104 Q100 90 120 104" stroke="#fca5a5" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+  fiesta: `<path d="M70 72 Q78 60 86 72 M114 72 Q122 60 130 72" stroke="#86efac" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M76 90 Q100 120 124 90Z" fill="#86efac"/>`
+};
+function cara(c, t){ $('cara').innerHTML = CARAS[c]; if (t) $('globo').textContent = t; }
 
-    function startGame() {
-        if(started && !isVictory) return;
-        
-        try {
-            if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); 
-        } catch(e){}
+/* ---------------- sonido ---------------- */
+let AC = null;
+function tono(f, d, tipo, v, del){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+  const t = AC.currentTime + (del || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = tipo || 'triangle'; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v || .25, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .02); }catch(e){} }
 
-        started = true;
-        isVictory = false;
-        level = 0;
-        gameSequence = [];
-        clickable = false;
-        
-        document.body.classList.remove('winner-bg');
-        
-        const btn = document.getElementById('start-btn');
-        btn.style.display = 'none';
+/* ---------------- juego ---------------- */
+const MODOS = { facil: { max: 8, vidas: 3, vel: 900 }, clasico: { max: 12, vidas: 1, vel: 700 } };
+let modo = MODOS.facil, sec = [], paso = 0, nivel = 0, vidas = 1, turno = false, timers = [];
+const espera = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+function limpiar(){ timers.forEach(clearTimeout); timers = []; }
 
-        updateInterface();
-        nextLevel();
-    }
-
-    function updateInterface() {
-        document.getElementById('level-display').innerText = `${level}/${MAX_LEVELS}`;
-        
-        const pct = (level / MAX_LEVELS) * 100;
-        const fill = document.getElementById('progress-fill');
-        
-        fill.style.width = `${pct}%`;
-        
-        const ratio = level / MAX_LEVELS;
-        const r = Math.round(255 - (209 * ratio)); 
-        const g = Math.round(255 - (51 * ratio));  
-        const b = Math.round(255 - (142 * ratio)); 
-        
-        const dynamicColor = `rgb(${r}, ${g}, ${b})`;
-        fill.style.backgroundColor = dynamicColor;
-        fill.style.boxShadow = `0 0 15px ${dynamicColor}`;
-    }
-
-    function nextLevel() {
-        playerSequence = [];
-        level++;
-        updateInterface();
-        
-        const randomColor = colors[Math.floor(Math.random() * 4)];
-        gameSequence.push(randomColor);
-
-        clickable = false;
-        setMessage("Memoriza...");
-        
-        let i = 0;
-        const interval = setInterval(() => {
-            activateButton(gameSequence[i]); 
-            i++;
-            if(i >= gameSequence.length) {
-                clearInterval(interval);
-                clickable = true;
-                setTimeout(() => setMessage("¡Tu turno!"), 400);
-            }
-        }, 800);
-    }
-
-    function activateButton(color) {
-        const btn = document.getElementById(color);
-        btn.classList.add('active');
-        playTone(color); 
-        setTimeout(() => btn.classList.remove('active'), 300);
-    }
-
-    function handlePlayerClick(color) {
-        if(!started || !clickable) return;
-
-        activateButton(color); 
-        playerSequence.push(color);
-
-        const currentStep = playerSequence.length - 1;
-        
-        if(playerSequence[currentStep] !== gameSequence[currentStep]) {
-            gameOver();
-            return;
-        }
-
-        if(playerSequence.length === gameSequence.length) {
-            clickable = false;
-            if(level === MAX_LEVELS) {
-                victory();
-            } else {
-                setMessage("¡Bien!");
-                setTimeout(nextLevel, 1000);
-            }
-        }
-    }
-
-    function victory() {
-        isVictory = true;
-        document.body.classList.add('winner-bg');
-        document.getElementById('level-display').innerText = "🏆";
-        document.getElementById('sub-text').innerText = "¡GANASTE!";
-        
-        const fill = document.getElementById('progress-fill');
-        fill.style.width = "100%";
-        fill.style.backgroundColor = "#fff"; 
-        setTimeout(() => fill.style.backgroundColor = "#2ecc71", 300);
-
-        setMessage("¡COMPLETO!");
-        playVictorySound();
-        
-        const btn = document.getElementById('start-btn');
-        btn.style.display = 'inline-block';
-        btn.innerText = "Jugar de nuevo";
-        btn.style.background = "#2ecc71";
-        
-        let count = 0;
-        const vicInt = setInterval(() => {
-            activateButton(colors[count % 4]);
-            count++;
-            if(count > 12) clearInterval(vicInt);
-        }, 150);
-    }
-
-    function gameOver() {
-        playTone('error', 0.8, 'sawtooth');
-        document.body.style.backgroundColor = '#c0392b';
-        setTimeout(() => {
-            if(!isVictory) document.body.style.backgroundColor = '#2c3e50';
-        }, 300);
-        
-        document.getElementById('level-display').innerText = "❌";
-        setMessage("¡Te equivocaste!");
-        
-        started = false;
-        gameSequence = [];
-        
-        const btn = document.getElementById('start-btn');
-        btn.style.display = 'inline-block';
-        btn.innerText = "Reintentar";
-        btn.style.background = "#e67e22";
-        
-        const fill = document.getElementById('progress-fill');
-        fill.style.backgroundColor = "#e74c3c";
-        fill.style.width = "0%";
-    }
-
-    function setMessage(msg) {
-        const m = document.getElementById('message');
-        m.innerText = msg;
-        m.style.opacity = 1;
-    }
-
-    colors.forEach(color => {
-        const el = document.getElementById(color);
-        el.addEventListener('click', () => handlePlayerClick(color));
-        el.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            handlePlayerClick(color);
-        });
-    });
-
+function encender(i, ms){ const el = $(PADS[i].id); el.classList.add('on'); tono(PADS[i].f, (ms || 320) / 1000 + .05);
+  espera(() => el.classList.remove('on'), ms || 320); }
+function hud(){
+  $('nivel').textContent = nivel + '/' + modo.max; $('barra').style.width = (nivel - 1) / modo.max * 100 + '%';
+  $('vidas').textContent = modo.vidas > 1 ? '❤️'.repeat(vidas) + '🤍'.repeat(modo.vidas - vidas) : '';
+  $('pasos').innerHTML = sec.map((_, i) => `<i class="${i < paso ? 'si' : ''}"></i>`).join('');
+}
+function empezar(m){
+  modo = MODOS[m]; $('inicio').classList.remove('on'); limpiar(); document.body.className = '';
+  sec = []; nivel = 0; vidas = modo.vidas; $('jugar').style.display = 'none'; siguiente();
+}
+function siguiente(){ nivel++; sec.push(Math.floor(Math.random() * 4)); mostrar(); }
+function mostrar(){
+  turno = false; paso = 0; hud(); cara('escucha', nivel === 1 ? '¡Mirá y escuchá!' : 'Nivel ' + nivel + ': ¡atención!');
+  /* se acelera un poco con los niveles, sin bajar de un mínimo cómodo */
+  const vel = Math.max(modo === MODOS.facil ? 560 : 400, modo.vel - nivel * 25), luz = vel * .55;
+  sec.forEach((p, i) => espera(() => encender(p, luz), 700 + i * vel));
+  espera(() => { turno = true; cara('piensa', '¡Tu turno! Repetí ' + sec.length + (sec.length === 1 ? ' botón' : ' botones')); }, 700 + sec.length * vel);
+}
+function tocar(i){
+  if (!turno) return; encender(i, 260);
+  if (i !== sec[paso]){ error(); return; }
+  paso++; hud();
+  if (paso === sec.length){
+    turno = false;
+    if (nivel >= modo.max){ gano(); return; }
+    cara('feliz', ['¡Bien!', '¡Genial!', '¡Muy bien!', '¡Excelente memoria!'][Math.floor(Math.random() * 4)]);
+    espera(siguiente, 1000);
+  }
+}
+function error(){
+  turno = false; vidas--; tono(130, .6, 'sawtooth', .15);
+  document.body.classList.add('mal'); espera(() => document.body.classList.remove('mal'), 700);
+  if (vidas > 0){ hud(); cara('triste', 'Uy, ese no era. Te la muestro otra vez…'); espera(mostrar, 1600); return; }
+  hud(); cara('triste', '¡Casi! Llegaste al nivel ' + nivel + '.');
+  $('jugar').textContent = 'Otra vez'; $('jugar').style.display = ''; $('jugar').onclick = () => $('inicio').classList.add('on');
+}
+function gano(){
+  $('barra').style.width = '100%'; cara('fiesta', '¡GANASTE! ¡Qué memoria!'); document.body.classList.add('fiesta');
+  [523, 659, 784, 1047, 1319].forEach((f, i) => tono(f, .3, 'triangle', .2, i * .12));
+  for (let k = 0; k < 12; k++) espera(() => encender(k % 4, 140), 600 + k * 160);
+  $('nivel').textContent = '🏆'; $('jugar').textContent = 'Jugar de nuevo'; $('jugar').style.display = ''; $('jugar').onclick = () => $('inicio').classList.add('on');
+}
+PADS.forEach((p, i) => $(p.id).addEventListener('pointerdown', e => { e.preventDefault(); tocar(i); }));
+addEventListener('keydown', e => { const m = { '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]; if (m !== undefined) tocar(m); });
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => empezar(b.dataset.m));
+$('jugar').onclick = () => $('inicio').classList.add('on');
+cara('feliz'); hud();
 </script>
 </body>
 </html>

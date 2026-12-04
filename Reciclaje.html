@@ -2,565 +2,227 @@
 <html lang="es">
 <head>
 <script src="lib/rendimiento.js"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>El Héroe del Reciclaje - Prof. Gastón</title>
-    <style>
-        @import url('fuentes/fuentes.css');
-
-        :root {
-            --bg-color: #a8e6cf;
-            --panel: #ffffff;
-            --text-dark: #2d3436;
-            --paper-blue: #3498db;
-            --plastic-yellow: #f1c40f;
-            --organic-green: #2ecc71;
-            --wrong: #e84118;
-        }
-
-        body {
-            background: linear-gradient(135deg, #a8e6cf 0%, #dcedc1 100%);
-            font-family: 'Fredoka One', cursive;
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            width: 100vw;
-            overflow: hidden;
-            touch-action: none; 
-            user-select: none;
-        }
-
-        /* --- CONTENEDOR A PANTALLA COMPLETA --- */
-        #game-container {
-            background: rgba(255, 255, 255, 0.9);
-            width: 100vw;
-            height: 100vh;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* --- UI SUPERIOR --- */
-        #ui-layer {
-            height: 80px;
-            background: white;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            padding: 0 5px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            z-index: 10;
-            border-bottom: 4px solid #bdc3c7;
-            font-size: 1.2rem; 
-            color: var(--text-dark);
-        }
-
-        .stat-box { display: flex; align-items: center; gap: 5px; }
-
-        /* --- ÁREA DE JUEGO --- */
-        #game-area {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 20px;
-            position: relative;
-        }
-
-        #waste-source-container {
-            flex-grow: 1;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-        }
-
-        #waste-label {
-            font-size: 1.2rem; color: #7f8c8d; margin-bottom: 10px;
-        }
-
-        #current-waste {
-            font-size: 6rem;
-            cursor: grab;
-            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
-            transition: transform 0.1s;
-            touch-action: none; 
-            position: relative;
-            z-index: 5;
-        }
-        #current-waste:active { cursor: grabbing; transform: scale(1.1); }
-
-        /* Contenedores */
-        #bins-container {
-            display: flex;
-            justify-content: space-around;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .bin {
-            width: 30%;
-            max-width: 200px;
-            aspect-ratio: 1 / 1.2;
-            border-radius: 15px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-end;
-            padding-bottom: 20px;
-            border-bottom: 8px solid rgba(0,0,0,0.2);
-            box-shadow: inset 0 -10px 20px rgba(0,0,0,0.1);
-            position: relative;
-            transition: transform 0.2s;
-        }
-
-        .bin-icon { font-size: 3rem; margin-bottom: 10px; }
-        .bin-label { font-size: 1rem; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
-        
-        .bin.drag-over { transform: scale(1.05); }
-
-        #bin-paper { background-color: var(--paper-blue); }
-        #bin-plastic { background-color: var(--plastic-yellow); }
-        #bin-organic { background-color: var(--organic-green); }
-
-        /* Feedback */
-        .feedback-icon {
-            position: absolute;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%) scale(0);
-            font-size: 4rem;
-            opacity: 0;
-            z-index: 20;
-            pointer-events: none;
-        }
-        @keyframes feedbackPop {
-            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
-            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
-            100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
-        }
-
-        /* --- PANTALLAS --- */
-        #menu, #overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            /* Aquí está la corrección: Cambiamos rgba a rgb sólido para quitar la transparencia */
-            background: rgb(46, 204, 113); 
-            display: flex; flex-direction: column;
-            justify-content: center; align-items: center;
-            z-index: 30; text-align: center;
-            color: white;
-            padding: 20px;
-            box-sizing: border-box;
-        }
-
-        h1 { font-size: 2.5rem; margin-bottom: 10px; text-shadow: 2px 2px 0 #27ae60; }
-        p { font-size: 1.2rem; margin-bottom: 30px; }
-
-        .btn {
-            padding: 15px 40px; font-size: 1.5rem; font-weight: bold;
-            background: white; color: var(--organic-green);
-            border: none; border-radius: 50px;
-            cursor: pointer;
-            box-shadow: 0 6px 0 #bdc3c7;
-            transition: transform 0.1s;
-            font-family: inherit;
-        }
-        .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #bdc3c7; }
-
-        /* ===== Mejoras visuales: parque ilustrado y tachos con tapa ===== */
-        #game-container{background:linear-gradient(#8fd3ff 0%,#d9f3ff 48%,#9be07a 48.2%,#6cc35a 100%)}
-        #game-container::before{content:"";position:absolute;left:-5%;right:-5%;top:36%;height:16%;background:radial-gradient(ellipse at 20% 100%,#7cc96a 0 40%,transparent 41%),radial-gradient(ellipse at 75% 100%,#86d474 0 45%,transparent 46%);pointer-events:none}
-        .tree{position:absolute;top:24%;font-size:min(16vh,12vw);pointer-events:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.15))}
-        #ui-layer{background:rgba(255,255,255,.92);border-bottom:0;margin:12px auto 0;width:min(92%,900px);height:64px;border-radius:999px;box-shadow:0 6px 18px rgba(0,60,0,.18);font-size:1.5rem}
-        #waste-label{color:#245a2e;font-size:1.6rem;background:rgba(255,255,255,.8);padding:4px 18px;border-radius:999px}
-        #current-waste{font-size:min(22vh,9rem);filter:drop-shadow(0 10px 8px rgba(0,0,0,.25));animation:flotar 2.4s ease-in-out infinite}
-        @keyframes flotar{50%{translate:0 -8px}}
-        #waste-name{margin-top:6px;font-size:1.4rem;color:#245a2e;background:rgba(255,255,255,.8);padding:2px 14px;border-radius:999px;min-height:1.6em}
-        #bins-container{gap:min(4vw,40px);justify-content:center;margin-top:28px}
-        .bin{cursor:pointer;width:min(26vw,210px);max-width:none;border-radius:12px 12px 26px 26px;border-bottom:0;padding-bottom:16px;margin-top:34px;
-             box-shadow:inset 10px 0 0 rgba(255,255,255,.18),inset -12px 0 0 rgba(0,0,0,.12),0 10px 0 rgba(0,0,0,.18);transition:transform .2s}
-        .bin::before{content:"";position:absolute;top:-30px;left:-6%;right:-6%;height:26px;border-radius:14px 14px 6px 6px;background:inherit;filter:brightness(.88);box-shadow:0 4px 0 rgba(0,0,0,.15);transition:transform .25s;transform-origin:10% 100%}
-        .bin::after{content:"";position:absolute;top:-40px;left:40%;width:20%;height:12px;border-radius:8px 8px 0 0;background:inherit;filter:brightness(.75)}
-        .bin.drag-over,.bin:hover{transform:translateY(-6px)}
-        .bin.drag-over::before,.bin:hover::before{transform:rotate(-14deg) translateY(-6px)}
-        .bin.hint{animation:pista .9s ease-in-out 2}
-        @keyframes pista{50%{transform:translateY(-14px) scale(1.06);box-shadow:0 0 0 8px rgba(255,255,255,.9),0 10px 0 rgba(0,0,0,.18)}}
-        .bin-icon{font-size:min(10vh,4rem);background:rgba(255,255,255,.85);border-radius:50%;width:1.6em;height:1.6em;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
-        .bin-label{font-size:1.5rem;text-shadow:0 2px 0 rgba(0,0,0,.25)}
-        #menu,#overlay{background:linear-gradient(160deg,#36c46e,#1f9a52)}
-        #menu h1{font-size:3.4rem}
-        #watermark {
-            position: absolute; bottom: 10px; right: 20px;
-            font-size: 14px; color: rgba(0,0,0,0.4); z-index: 40; font-family: sans-serif;
-        }
-        
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-        }
-        .shake { animation: shake 0.3s; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>El Héroe del Reciclaje - Prof. Gastón</title>
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<script src="lib/twemoji.min.js"></script>
+<style>
+/* =====================================================================
+   EL HÉROE DEL RECICLAJE — rediseño
+   Plaza ilustrada con Punto Verde, tachos dibujados (más chicos),
+   arrastre con mouse o dedo, tocar el tacho o teclas 1-2-3.
+   ===================================================================== */
+:root{--u:min(1vw,1.75vh);--ink:#1f3d2b;--papel:#2f80ed;--papelD:#1c5bb0;--plas:#f2c12e;--plasD:#c99a12;--org:#2fb36b;--orgD:#1d8048}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:'Fredoka One','Trebuchet MS',sans-serif;color:var(--ink);touch-action:none;background:#bfe8ff}
+img.emoji{height:1em;width:1em;vertical-align:-.12em;pointer-events:none}
+#plaza{position:fixed;inset:0;z-index:0;pointer-events:none}
+#plaza svg{width:100%;height:100%;display:block}
+.nube{position:fixed;height:6vmin;width:18vmin;background:#fff;border-radius:99px;opacity:.95;animation:nube linear infinite;z-index:0;pointer-events:none}
+.nube::before{content:"";position:absolute;width:8vmin;height:8vmin;border-radius:50%;background:#fff;left:3vmin;top:-4vmin}
+@keyframes nube{from{transform:translateX(-25vmin)}to{transform:translateX(125vw)}}
+/* ---------- HUD ---------- */
+#hud{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:center;align-items:center;gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.2)}
+.pill{background:rgba(255,255,255,.95);border-radius:999px;padding:calc(var(--u)*.5) calc(var(--u)*1.7);font-size:calc(var(--u)*2.2);box-shadow:0 calc(var(--u)*.5) 0 rgba(0,60,20,.2);white-space:nowrap}
+h1{margin:0;font-weight:normal;font-size:calc(var(--u)*3.3);color:#fff;text-shadow:0 calc(var(--u)*.4) 0 #1d8048,0 0 calc(var(--u)*1.4) rgba(0,0,0,.15);white-space:nowrap}
+#vidas{font-family:system-ui,'Segoe UI Emoji',sans-serif;letter-spacing:2px}
+#tiempo{position:relative;width:calc(var(--u)*14);height:calc(var(--u)*2.4);border-radius:999px;background:rgba(255,255,255,.95);overflow:hidden;box-shadow:0 calc(var(--u)*.5) 0 rgba(0,60,20,.2)}
+#tiempo b{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(90deg,#4ade80,#22c55e)}
+#tiempo b.poco{background:linear-gradient(90deg,#fb923c,#ef4444)}
+#tiempo span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*1.7)}
+/* ---------- residuo ---------- */
+#zona{position:fixed;left:50%;top:37%;transform:translate(-50%,-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1)}
+#ayuda{font-size:calc(var(--u)*2.1);background:rgba(255,255,255,.9);border-radius:999px;padding:calc(var(--u)*.4) calc(var(--u)*1.8);box-shadow:0 calc(var(--u)*.4) 0 rgba(0,60,20,.15)}
+#ayuda.bien{color:#1d8048}#ayuda.mal{color:#c0392b}
+#base{width:calc(var(--u)*18);height:calc(var(--u)*18);border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#eefbf1 60%,#d5f2dc);box-shadow:0 calc(var(--u)*1) 0 rgba(0,60,20,.18),0 0 0 calc(var(--u)*.7) rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;position:relative}
+#res{font-size:calc(var(--u)*11);line-height:1;cursor:grab;touch-action:none;animation:flota 2.4s ease-in-out infinite;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+@keyframes flota{50%{transform:translateY(-8px) rotate(-3deg)}}
+#res.arrastra{position:fixed;left:0;top:0;z-index:100;animation:none;cursor:grabbing;filter:drop-shadow(0 12px 10px rgba(0,0,0,.3))}
+#res.entra{animation:entra .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes entra{from{transform:scale(.2);opacity:0}}
+#nombre{font-size:calc(var(--u)*2.6);background:#fff;border-radius:999px;padding:calc(var(--u)*.3) calc(var(--u)*2);color:#245a2e;box-shadow:0 calc(var(--u)*.4) 0 rgba(0,60,20,.15)}
+#quedan{font-size:calc(var(--u)*1.8);color:#245a2e;background:rgba(255,255,255,.75);border-radius:999px;padding:0 calc(var(--u)*1.2)}
+/* ---------- tachos (33 % más chicos que antes) ---------- */
+#tachos{position:fixed;left:0;right:0;bottom:calc(var(--u)*3.5);z-index:8;display:flex;justify-content:center;gap:calc(var(--u)*5)}
+.tacho{width:min(17.4vw,22vh,140px);display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:transform .18s;position:relative}
+.tacho svg{width:100%;display:block;overflow:visible}
+.tacho .tapa{transition:transform .25s;transform-origin:16px 40px}
+.tacho:hover,.tacho.cerca{transform:translateY(-8px)}
+.tacho:hover .tapa,.tacho.cerca .tapa{transform:rotate(-24deg)}
+.tacho .et{margin-top:calc(var(--u)*.6);font-size:calc(var(--u)*2);color:#fff;border-radius:999px;padding:calc(var(--u)*.2) calc(var(--u)*1.4);white-space:nowrap}
+.tacho .tecla{position:absolute;top:calc(var(--u)*-1);right:calc(var(--u)*-.6);background:#fff;border-radius:50%;width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*1.6);color:#555;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+#tPapel .et{background:var(--papel)}#tPlas .et{background:var(--plasD)}#tOrg .et{background:var(--org)}
+.tacho.pista{animation:pista .9s ease-in-out 2}
+@keyframes pista{50%{transform:translateY(-14px) scale(1.08)}}
+.tacho.come{animation:come .4s}
+@keyframes come{30%{transform:scale(1.12,.9)}60%{transform:scale(.95,1.06)}}
+.signo{position:absolute;top:18%;font-size:calc(var(--u)*5);pointer-events:none;animation:signo .8s ease-out forwards;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+@keyframes signo{from{transform:scale(.3);opacity:0}30%{transform:scale(1.2);opacity:1}to{transform:translateY(-40px);opacity:0}}
+#credits{position:fixed;right:1.4vw;bottom:.8vh;z-index:3;color:#fff;font-size:calc(var(--u)*1.5);text-shadow:0 1px 2px rgba(0,0,0,.5);pointer-events:none}
+/* ---------- carteles ---------- */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,60,30,.5);display:none;align-items:center;justify-content:center}
+.ov.on{display:flex}
+.box{background:#fff;border-radius:calc(var(--u)*4);padding:calc(var(--u)*3) calc(var(--u)*6);text-align:center;max-width:92vw;box-shadow:0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.3);animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.box .e{font-size:calc(var(--u)*9);line-height:1.1;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+.box h2{margin:0;font-weight:normal;font-size:calc(var(--u)*4.6);color:#1d8048}
+.box p{font-size:calc(var(--u)*2.3);color:#4b5563;margin:calc(var(--u)*1) 0 calc(var(--u)*2.2)}
+.btn{font:inherit;font-size:calc(var(--u)*3);color:#fff;background:linear-gradient(#5fd068,#2f9e44);border:0;border-radius:999px;padding:calc(var(--u)*1) calc(var(--u)*4.4);cursor:pointer;box-shadow:0 calc(var(--u)*.8) 0 #1f6e2e}
+.btn:active{transform:translateY(4px)}
+@media (max-aspect-ratio:1/1){#zona{top:36%}}
+</style>
 </head>
 <body>
+<div id="plaza"></div>
+<div class="nube" style="top:9vh;animation-duration:90s;animation-delay:-20s"></div>
+<div class="nube" style="top:18vh;animation-duration:120s;animation-delay:-70s"></div>
 
-<div id="game-container">
-    <div class="tree" style="left:3%">🌳</div><div class="tree" style="right:4%;font-size:min(13vh,10vw)">🌲</div>
-    <div id="ui-layer">
-        <div class="stat-box">🚩 Nivel <span id="level">1</span></div>
-        <div class="stat-box">⭐ <span id="score">0</span></div>
-        <div class="stat-box">❤️ <span id="lives">3</span></div>
-        <div class="stat-box">⏱️ <span id="time">45</span></div>
-    </div>
+<div id="hud"><span class="pill" id="niv">Nivel 1/3</span><h1>♻️ Héroe del Reciclaje</h1><span class="pill"><span id="vidas">❤️❤️❤️</span></span><span class="pill">⭐ <span id="pts">0</span></span><div id="tiempo"><b id="barra"></b><span id="seg">45 s</span></div></div>
 
-    <div id="game-area">
-        <div id="waste-source-container">
-            <div id="waste-label">Arrastrá el residuo al tacho:</div>
-            <div id="current-waste" draggable="true">❓</div>
-            <div id="waste-name"></div>
-            <div style="margin-top:8px; font-size: 1.05rem; color: #2f6b38;">
-                Restantes en nivel: <span id="items-left">12</span>
-            </div>
-        </div>
-
-        <div id="bins-container">
-            <div id="bin-paper" class="bin" data-type="paper">
-                <div class="bin-icon">📦</div>
-                <div class="bin-label">PAPEL</div>
-                <div class="feedback-icon" id="fb-paper"></div>
-            </div>
-            <div id="bin-plastic" class="bin" data-type="plastic">
-                <div class="bin-icon">🥤</div>
-                <div class="bin-label">PLÁSTICO</div>
-                <div class="feedback-icon" id="fb-plastic"></div>
-            </div>
-            <div id="bin-organic" class="bin" data-type="organic">
-                <div class="bin-icon">🦴</div>
-                <div class="bin-label">ORGÁNICO</div>
-                <div class="feedback-icon" id="fb-organic"></div>
-            </div>
-        </div>
-    </div>
-
-    <div id="menu">
-        <h1>♻️ HÉROE DEL RECICLAJE</h1>
-        <p>¡Ayudá a limpiar el planeta! Arrastrá cada residuo al tacho correcto (o tocá el tacho).</p>
-        <button class="btn" onclick="initGame()">¡Empezar!</button>
-    </div>
-
-    <div id="overlay" style="display: none;">
-        <h1 id="overlay-title">NIVEL COMPLETADO</h1>
-        <div id="overlay-emoji" style="font-size: 80px; margin: 20px;">🏆</div>
-        <p id="overlay-msg">¡Excelente trabajo!</p>
-        <button class="btn" id="overlay-btn" onclick="">Siguiente Nivel</button>
-    </div>
-
-    <div id="watermark">Creado por el Prof. Gastón</div>
+<div id="zona">
+  <div id="ayuda">Arrastrá el residuo al tacho correcto</div>
+  <div id="base"><div id="res"></div></div>
+  <div id="nombre">—</div>
+  <div id="quedan"></div>
 </div>
 
+<div id="tachos"></div>
+<div id="credits">Creado por el Prof. Gastón</div>
+
+<div class="ov on" id="inicio"><div class="box">
+  <div class="e">♻️</div><h2>Héroe del Reciclaje</h2>
+  <p>¡Ayudá a limpiar la plaza!<br>Llevá cada residuo a su tacho: arrastralo, tocá el tacho o usá las teclas 1, 2 y 3.</p>
+  <button class="btn" id="go">¡Empezar!</button>
+</div></div>
+<div class="ov" id="cartel"><div class="box"><div class="e" id="cE"></div><h2 id="cT"></h2><p id="cM"></p><button class="btn" id="cB"></button></div></div>
+
 <script>
-    // --- BASE DE DATOS MAESTRA (50 Items únicos) ---
-    const fullWasteData = [
-        // --- PAPEL Y CARTÓN ---
-        { icon: "📰", type: "paper", n: "diario" }, { icon: "📦", type: "paper", n: "caja de cartón" },
-        { icon: "📜", type: "paper", n: "pergamino" }, { icon: "🗞️", type: "paper", n: "diario enrollado" },
-        { icon: "📘", type: "paper", n: "cuaderno" }, { icon: "✉️", type: "paper", n: "sobre" },
-        { icon: "📄", type: "paper", n: "hoja" }, { icon: "📃", type: "paper", n: "hoja" },
-        { icon: "🎫", type: "paper", n: "entrada" }, { icon: "📉", type: "paper", n: "gráfico impreso" },
-        { icon: "🗒️", type: "paper", n: "anotador" }, { icon: "🔖", type: "paper", n: "señalador" },
-        { icon: "🏷️", type: "paper", n: "etiqueta" }, { icon: "📆", type: "paper", n: "calendario" },
-        { icon: "📋", type: "paper", n: "planilla" }, { icon: "📨", type: "paper", n: "carta" },
-        { icon: "📇", type: "paper", n: "fichero" },
-        // --- PLÁSTICO ---
-        // Se quitaron objetos que confundían: aparatos electrónicos (mouse, joystick, CD, disquete, casete)
-        // van a puntos de reciclaje de electrónicos; la golosina es comida y el globo es de goma.
-        { icon: "🥤", type: "plastic", n: "vaso de plástico" }, { icon: "🧴", type: "plastic", n: "botella de plástico" },
-        { icon: "🍼", type: "plastic", n: "mamadera" }, { icon: "🪣", type: "plastic", n: "balde" },
-        { icon: "📏", type: "plastic", n: "regla" }, { icon: "🖊️", type: "plastic", n: "lapicera" },
-        { icon: "🪀", type: "plastic", n: "yoyó" }, { icon: "🪥", type: "plastic", n: "cepillo de dientes" },
-        // --- ORGÁNICO ---
-        { icon: "🍌", type: "organic", n: "cáscara de banana" }, { icon: "🦴", type: "organic", n: "hueso" },
-        { icon: "🍎", type: "organic", n: "manzana" }, { icon: "🍕", type: "organic", n: "resto de pizza" },
-        { icon: "🍂", type: "organic", n: "hojas secas" }, { icon: "🥕", type: "organic", n: "zanahoria" },
-        { icon: "🥚", type: "organic", n: "cáscara de huevo" }, { icon: "🍗", type: "organic", n: "resto de pollo" },
-        { icon: "🌷", type: "organic", n: "flor" }, { icon: "🥦", type: "organic", n: "brócoli" },
-        { icon: "🍉", type: "organic", n: "sandía" }, { icon: "🍇", type: "organic", n: "uvas" },
-        { icon: "🍒", type: "organic", n: "cerezas" }, { icon: "🍞", type: "organic", n: "pan" },
-        { icon: "🌽", type: "organic", n: "choclo" }, { icon: "🥑", type: "organic", n: "palta" }
-    ];
+"use strict";
+const $ = id => document.getElementById(id);
+const RES = {
+  papel: [['📰','diario'],['📦','caja de cartón'],['🗞️','diario enrollado'],['📘','cuaderno'],['✉️','sobre'],['📄','hoja'],['🎫','entrada'],['🗒️','anotador'],['🔖','señalador'],['📆','calendario'],['📋','planilla'],['📨','carta'],['📇','fichas'],['🏷️','etiqueta de papel']],
+  plastico: [['🥤','vaso de plástico'],['🧴','botella de plástico'],['🍼','mamadera'],['🪣','balde'],['📏','regla'],['🖊️','lapicera'],['🪀','yoyó'],['🪥','cepillo de dientes'],['🛍️','bolsa'],['🪮','peine']],
+  organico: [['🍌','cáscara de banana'],['🦴','hueso'],['🍎','manzana'],['🍕','resto de pizza'],['🍂','hojas secas'],['🥕','zanahoria'],['🥚','cáscara de huevo'],['🍗','resto de pollo'],['🌷','flor'],['🥦','brócoli'],['🍉','sandía'],['🍇','uvas'],['🍒','cerezas'],['🍞','pan'],['🌽','choclo'],['🥑','palta']]
+};
+const TACHOS = [
+  { t: 'papel', id: 'tPapel', nom: 'PAPEL', c: '#2f80ed', d: '#1c5bb0', k: '1', ic: '📦' },
+  { t: 'plastico', id: 'tPlas', nom: 'PLÁSTICO', c: '#f2c12e', d: '#c99a12', k: '2', ic: '🥤' },
+  { t: 'organico', id: 'tOrg', nom: 'ORGÁNICO', c: '#2fb36b', d: '#1d8048', k: '3', ic: '🍌' }
+];
+const NIVELES = [{ n: 9, s: 50 }, { n: 12, s: 50 }, { n: 15, s: 50 }];
+const twOpc = { base: 'lib/twemoji/', folder: 'svg', ext: '.svg', className: 'emoji' };
+function tw(el){ if (window.twemoji) try { twemoji.parse(el, twOpc); } catch (e) {} }
 
-    // Variables de Estado
-    let globalDeck = []; 
-    let currentLevelDeck = []; 
-    let currentLevel = 1;
-    const itemsPerLevel = 12; 
-    
-    let score = 0;
-    let lives = 3;
-    let timeLeft = 45; 
-    let gameInterval;
-    let gameActive = false;
-    let currentItem = null;
+/* ---------------- sonido ---------------- */
+let AC = null;
+function tono(f, d, tipo, v, f2, del){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+  const t = AC.currentTime + (del || 0), o = AC.createOscillator(), g = AC.createGain(); o.type = tipo || 'triangle'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v || .1, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); }catch(e){} }
+const SFX = { ok: () => { tono(600, .1, 'sine', .1, 1200); tono(1300, .08, 'triangle', .05, 0, .08); }, no: () => tono(180, .3, 'sawtooth', .06, 100),
+  nivel: () => [523, 659, 784, 1047].forEach((f, i) => tono(f, .2, 'triangle', .1, 0, i * .1)), fin: () => [392, 330, 262].forEach((f, i) => tono(f, .3, 'triangle', .08, 0, i * .18)) };
 
-    // Elementos DOM
-    const currentWasteEl = document.getElementById('current-waste');
-    const bins = document.querySelectorAll('.bin');
-    const itemsLeftEl = document.getElementById('items-left');
+/* ---------------- plaza de fondo (una vez) ---------------- */
+(function(){
+  const arbol = (x, y, k, c) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-9" y="-10" width="18" height="80" rx="6" fill="#8a5a33"/><circle cx="0" cy="-50" r="56" fill="${c}"/><circle cx="-38" cy="-20" r="38" fill="${c}"/><circle cx="38" cy="-18" r="40" fill="${c}"/><circle cx="-14" cy="-76" r="26" fill="#fff" opacity=".18"/></g>`;
+  const casa = (x, w, h, c, t) => `<g><rect x="${x}" y="${560 - h}" width="${w}" height="${h}" fill="${c}"/><path d="M${x - 12} ${560 - h} L${x + w / 2} ${560 - h - 60} L${x + w + 12} ${560 - h}Z" fill="${t}"/>
+    ${Array.from({ length: Math.floor(w / 60) }, (_, i) => `<rect x="${x + 18 + i * 60}" y="${560 - h + 30}" width="34" height="34" rx="4" fill="#fff6c9" stroke="#fff" stroke-width="4"/>`).join('')}</g>`;
+  let s = `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="ci" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc6ff"/><stop offset="1" stop-color="#dff4ff"/></linearGradient></defs>
+    <rect width="1600" height="900" fill="url(#ci)"/><circle cx="1420" cy="140" r="64" fill="#ffd23f"/><circle cx="1420" cy="140" r="96" fill="#ffd23f" opacity=".2"/>
+    ${casa(60, 200, 180, '#f8b4a6', '#d9534f')}${casa(300, 160, 240, '#a7d3f2', '#3b7dd8')}${casa(1100, 180, 200, '#ffe08a', '#e0a400')}${casa(1320, 220, 160, '#c9b6f2', '#7c5cc4')}
+    <path d="M0 560 Q400 520 800 560 T1600 550 V900 H0z" fill="#8fd67c"/>
+    ${arbol(520, 560, .9, '#3fae4f')}${arbol(1010, 560, .85, '#46b956')}${arbol(170, 610, 1.1, '#38a047')}${arbol(1450, 615, 1.15, '#38a047')}
+    <path d="M0 640 Q400 610 800 640 T1600 630 V900 H0z" fill="#72c45f"/>
+    <path d="M520 900 Q700 700 800 650 Q900 700 1080 900z" fill="#e9d3a8"/>
 
-    // Audio Context
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playSound(type) {
-        if(audioCtx.state === 'suspended') audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain); gain.connect(audioCtx.destination);
+    <g fill="#8a5a33"><rect x="250" y="700" width="180" height="16" rx="6"/><rect x="262" y="716" width="12" height="40"/><rect x="406" y="716" width="12" height="40"/><rect x="250" y="672" width="180" height="12" rx="6"/></g>
+    <g fill="#8a5a33"><rect x="1180" y="700" width="180" height="16" rx="6"/><rect x="1192" y="716" width="12" height="40"/><rect x="1336" y="716" width="12" height="40"/><rect x="1180" y="672" width="180" height="12" rx="6"/></g>
+    ${Array.from({ length: 14 }, (_, i) => `<g transform="translate(${40 + i * 115 + (i % 2) * 30} ${790 + (i % 3) * 30})"><circle r="8" fill="${['#ff7aa2', '#fff', '#b388ff', '#ffd23f'][i % 4]}"/><circle r="3.4" fill="#ffd23f"/></g>`).join('')}</svg>`;
+  $('plaza').innerHTML = s;
+})();
 
-        if (type === 'pop') {
-            osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
-            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.1);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.1);
-        } else if (type === 'wrong') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(150, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
-        } else if (type === 'win') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(523, audioCtx.currentTime); 
-            osc.frequency.setValueAtTime(659, audioCtx.currentTime + 0.2); 
-            osc.frequency.setValueAtTime(784, audioCtx.currentTime + 0.4); 
-            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.8);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.8);
-        }
-    }
+/* ---------------- tachos dibujados ---------------- */
+(function(){
+  $('tachos').innerHTML = TACHOS.map(T => `<div class="tacho" id="${T.id}" data-t="${T.t}"><span class="tecla">${T.k}</span>
+    <svg viewBox="0 0 120 150" aria-hidden="true">
+      <ellipse cx="60" cy="144" rx="48" ry="7" fill="rgba(0,0,0,.18)"/>
+      <path d="M14 46 H106 L96 140 Q60 148 24 140 Z" fill="${T.c}"/>
+      <path d="M14 46 H34 L40 140 Q30 140 24 140 Z" fill="#fff" opacity=".18"/><path d="M90 46 H106 L96 140 Q92 141 86 141 Z" fill="#000" opacity=".12"/>
+      <g stroke="${T.d}" stroke-width="4" opacity=".6"><line x1="42" y1="60" x2="45" y2="128"/><line x1="60" y1="60" x2="60" y2="130"/><line x1="78" y1="60" x2="75" y2="128"/></g>
+      <circle cx="60" cy="94" r="24" fill="#fff" opacity=".92"/>
+      <foreignObject x="36" y="70" width="48" height="48"><div xmlns="http://www.w3.org/1999/xhtml" class="ic" style="font-size:30px;line-height:48px;text-align:center;font-family:system-ui,'Segoe UI Emoji',sans-serif">${T.ic}</div></foreignObject>
+      <g class="tapa"><rect x="8" y="30" width="104" height="16" rx="7" fill="${T.d}"/><rect x="46" y="22" width="28" height="10" rx="4" fill="${T.d}"/></g>
+    </svg><span class="et">${T.nom}</span></div>`).join('');
+  tw($('tachos'));
+  TACHOS.forEach(T => $(T.id).addEventListener('click', () => { if (!arr) tirar(T.t); }));
+})();
 
-    // --- LÓGICA DEL JUEGO ---
+/* ---------------- estado ---------------- */
+let nivel = 0, mazo = [], actual = null, vidas = 3, pts = 0, tiempo = 50, jugando = false, ultimo = 0, raf = 0, arr = false;
+const mezclar = a => { for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function hud(){ $('niv').textContent = 'Nivel ' + (nivel + 1) + '/' + NIVELES.length; $('pts').textContent = pts;
+  $('vidas').textContent = '❤️'.repeat(vidas) + '🤍'.repeat(3 - vidas); tw($('vidas'));
+  $('quedan').textContent = 'Faltan ' + (mazo.length + (actual ? 1 : 0)) + ' residuos'; hudT(); }
+function hudT(){ $('seg').textContent = Math.ceil(tiempo) + ' s'; $('barra').style.transform = 'scaleX(' + Math.max(0, tiempo / NIVELES[nivel].s) + ')'; $('barra').classList.toggle('poco', tiempo < 12); }
+function ayuda(t, c){ const a = $('ayuda'); a.className = c || ''; a.textContent = t; }
+function empezarNivel(){
+  const N = NIVELES[nivel], k = Math.round(N.n / 3);
+  mazo = mezclar([].concat(...TACHOS.map(T => mezclar(RES[T.t].slice()).slice(0, k).map(r => ({ e: r[0], n: r[1], t: T.t })))));
+  vidas = 3; tiempo = N.s; jugando = true; ayuda('Arrastrá el residuo al tacho correcto');
+  siguiente(); ultimo = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(bucle);
+}
+function siguiente(){
+  if (!mazo.length){ actual = null; hud(); ganoNivel(); return; }
+  actual = mazo.pop(); const r = $('res'); r.textContent = actual.e; tw(r); $('nombre').textContent = actual.n;
+  r.classList.remove('entra'); void r.offsetWidth; r.classList.add('entra'); hud();
+}
+function bucle(t){ if (!jugando) return; raf = requestAnimationFrame(bucle); const dt = ultimo ? Math.min(.1, (t - ultimo) / 1000) : 0; ultimo = t; tiempo -= dt; hudT();
+  if (tiempo <= 0){ jugando = false; SFX.fin(); cartel('⏰', '¡Se terminó el tiempo!', 'Probemos este nivel otra vez. ¡Vos podés!', 'Reintentar', empezarNivel); } }
+document.addEventListener('visibilitychange', () => { ultimo = 0; });
 
-    function initGame() {
-        document.getElementById('menu').style.display = 'none';
-        document.getElementById('overlay').style.display = 'none';
+function tirar(tipo){
+  if (!jugando || !actual) return;
+  const T = TACHOS.find(x => x.t === tipo), el = $(T.id);
+  if (tipo === actual.t){
+    pts += 10; SFX.ok(); marca(el, '✅'); el.classList.remove('come'); void el.offsetWidth; el.classList.add('come');
+    ayuda('¡Bien! ' + cap(actual.n) + ' va en ' + T.nom.toLowerCase() + '.', 'bien'); siguiente();
+  } else {
+    vidas--; SFX.no(); marca(el, '❌'); const ok = TACHOS.find(x => x.t === actual.t);
+    ayuda(cap(actual.n) + ' no va en ' + T.nom.toLowerCase() + '. Mirá el tacho que salta.', 'mal');
+    const b = $(ok.id); b.classList.remove('pista'); void b.offsetWidth; b.classList.add('pista'); hud();
+    if (vidas <= 0){ jugando = false; setTimeout(() => { SFX.fin(); cartel('💪', '¡Casi!', 'Se terminaron los corazones. Probemos este nivel otra vez.', 'Reintentar', empezarNivel); }, 600); }
+  }
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function marca(el, s){ const m = document.createElement('div'); m.className = 'signo'; m.textContent = s; tw(m); el.appendChild(m); setTimeout(() => m.remove(), 850); }
 
-        // Mezclar mazo global
-        globalDeck = [...fullWasteData].sort(() => Math.random() - 0.5);
+/* ---------------- arrastre (mouse y dedo) ---------------- */
+const R = $('res'); let ox = 0, oy = 0;
+R.addEventListener('pointerdown', e => {
+  if (!jugando || !actual) return; e.preventDefault(); arr = true;
+  const r = R.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top;
+  R.classList.add('arrastra'); R.style.transform = `translate(${r.left}px,${r.top}px)`;
+  addEventListener('pointermove', mover); addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar);
+});
+function bajo(x, y){ return TACHOS.find(T => { const r = $(T.id).getBoundingClientRect(); return x > r.left - 20 && x < r.right + 20 && y > r.top - 40 && y < r.bottom + 10; }); }
+function mover(e){ if (!arr) return; R.style.transform = `translate(${e.clientX - ox}px,${e.clientY - oy}px) scale(.8)`;
+  const T = bajo(e.clientX, e.clientY); TACHOS.forEach(x => $(x.id).classList.toggle('cerca', T === x)); }
+function soltar(e){ if (!arr) return; removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); removeEventListener('pointercancel', soltar);
+  const T = bajo(e.clientX, e.clientY); TACHOS.forEach(x => $(x.id).classList.remove('cerca'));
+  R.classList.remove('arrastra'); R.style.transform = ''; setTimeout(() => { arr = false; }, 0);
+  if (T) tirar(T.t); }
+addEventListener('keydown', e => { const i = { '1': 0, '2': 1, '3': 2 }[e.key]; if (i !== undefined) tirar(TACHOS[i].t); });
 
-        score = 0;
-        lives = 3;
-        currentLevel = 1;
-        
-        startLevel();
-    }
-
-    function startLevel() {
-        if (globalDeck.length < itemsPerLevel) {
-            gameWin(); 
-            return;
-        }
-
-        // Tomar items del mazo global
-        currentLevelDeck = globalDeck.splice(0, itemsPerLevel);
-
-        gameActive = true;
-        timeLeft = 45; 
-        document.getElementById('overlay').style.display = 'none';
-        
-        updateUI();
-        
-        clearInterval(gameInterval);
-        gameInterval = setInterval(() => {
-            if(!gameActive) return;
-            timeLeft--;
-            updateUI();
-            if(timeLeft <= 0) gameOver("time");
-        }, 1000);
-
-        spawnWaste();
-    }
-
-    function updateUI() {
-        document.getElementById('score').innerText = score;
-        document.getElementById('lives').innerText = lives;
-        document.getElementById('time').innerText = timeLeft;
-        document.getElementById('level').innerText = currentLevel;
-        document.getElementById('items-left').innerText = currentLevelDeck.length + (currentItem ? 1 : 0);
-    }
-
-    function spawnWaste() {
-        if(!gameActive) return;
-
-        if (currentLevelDeck.length === 0) {
-            levelWin();
-            return;
-        }
-
-        currentItem = currentLevelDeck.pop();
-        
-        currentWasteEl.innerText = currentItem.icon;
-        document.getElementById('waste-name').innerText = currentItem.n || '';
-        
-        currentWasteEl.style.transform = 'translate(0px, 0px) scale(0.5)';
-        currentWasteEl.style.opacity = '0';
-        setTimeout(() => {
-            currentWasteEl.style.transform = 'translate(0px, 0px) scale(1)';
-            currentWasteEl.style.opacity = '1';
-        }, 50);
-
-        updateUI();
-    }
-
-    // --- ARRASTRAR Y SOLTAR ---
-    currentWasteEl.addEventListener('dragstart', (e) => {
-        e.dataTransfer.setData('text/plain', currentItem.type);
-        setTimeout(() => e.target.style.opacity = '0.5', 0);
-    });
-
-    currentWasteEl.addEventListener('dragend', (e) => {
-         e.target.style.opacity = '1';
-    });
-
-    bins.forEach(bin => {
-        bin.addEventListener('dragover', (e) => {
-            e.preventDefault(); 
-            bin.classList.add('drag-over');
-        });
-        bin.addEventListener('dragleave', () => {
-            bin.classList.remove('drag-over');
-        });
-        /* Tocar el tacho también tira el residuo (más fácil para los más chicos con el mouse) */
-        bin.addEventListener('click', () => { if (gameActive && currentItem) checkSort(bin, currentItem.type); });
-        bin.addEventListener('drop', (e) => {
-            e.preventDefault();
-            bin.classList.remove('drag-over');
-            const droppedType = e.dataTransfer.getData('text/plain');
-            checkSort(bin, droppedType);
-        });
-    });
-
-    // Táctil
-    let touchStartX, touchStartY, initialElX, initialElY;
-
-    currentWasteEl.addEventListener('touchstart', (e) => {
-        if(!gameActive) return;
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-        const transform = window.getComputedStyle(currentWasteEl).transform;
-        const matrix = new DOMMatrix(transform);
-        initialElX = matrix.m41;
-        initialElY = matrix.m42;
-        currentWasteEl.style.zIndex = 100;
-    }, { passive: false });
-
-    currentWasteEl.addEventListener('touchmove', (e) => {
-        if(!gameActive) return;
-        e.preventDefault(); 
-        const deltaX = e.touches[0].clientX - touchStartX;
-        const deltaY = e.touches[0].clientY - touchStartY;
-        currentWasteEl.style.transform = `translate(${initialElX + deltaX}px, ${initialElY + deltaY}px)`;
-    }, { passive: false });
-
-    currentWasteEl.addEventListener('touchend', (e) => {
-        if(!gameActive) return;
-        currentWasteEl.style.zIndex = 5;
-        const wasteRect = currentWasteEl.getBoundingClientRect();
-        const wasteCenter = { x: wasteRect.left + wasteRect.width/2, y: wasteRect.top + wasteRect.height/2 };
-
-        let droppedBin = null;
-        bins.forEach(bin => {
-            const binRect = bin.getBoundingClientRect();
-            if (wasteCenter.x >= binRect.left && wasteCenter.x <= binRect.right &&
-                wasteCenter.y >= binRect.top && wasteCenter.y <= binRect.bottom) {
-                droppedBin = bin;
-            }
-        });
-
-        if (droppedBin) checkSort(droppedBin, currentItem.type);
-        else currentWasteEl.style.transform = 'translate(0px, 0px)';
-    });
-
-    function checkSort(binElement, draggedType) {
-        const binType = binElement.dataset.type;
-        const feedbackEl = binElement.querySelector('.feedback-icon');
-
-        if (draggedType === binType) {
-            score += 10;
-            playSound('pop');
-            feedbackEl.innerText = "✅";
-            feedbackEl.style.animation = 'feedbackPop 0.6s forwards';
-            spawnWaste(); 
-        } else {
-            lives--;
-            playSound('wrong');
-            feedbackEl.innerText = "❌";
-            feedbackEl.style.animation = 'feedbackPop 0.6s forwards';
-            document.getElementById('game-container').classList.add('shake');
-            setTimeout(() => document.getElementById('game-container').classList.remove('shake'), 300);
-            
-            const ok = document.querySelector('.bin[data-type="' + draggedType + '"]');
-            if (ok) { ok.classList.remove('hint'); void ok.offsetWidth; ok.classList.add('hint'); }
-            if(lives <= 0) gameOver("lives");
-            else {
-                currentWasteEl.style.transform = 'translate(0px, 0px)';
-            }
-        }
-        updateUI();
-        setTimeout(() => { feedbackEl.style.animation = 'none'; }, 600);
-    }
-
-    // --- ESTADOS DE JUEGO ---
-
-    function levelWin() {
-        gameActive = false;
-        clearInterval(gameInterval);
-        playSound('win');
-        
-        currentLevel++; 
-        
-        const btn = document.getElementById('overlay-btn');
-        document.getElementById('overlay-title').innerText = "¡NIVEL COMPLETADO!";
-        document.getElementById('overlay-msg').innerText = "Has limpiado esta zona.";
-        document.getElementById('overlay-emoji').innerText = "✨";
-        btn.innerText = "Siguiente Nivel";
-        btn.onclick = startLevel; 
-        
-        document.getElementById('overlay').style.display = 'flex';
-    }
-
-    function gameWin() {
-        gameActive = false;
-        clearInterval(gameInterval);
-        playSound('win');
-        
-        const btn = document.getElementById('overlay-btn');
-        document.getElementById('overlay-title').innerText = "¡HÉROE SUPREMO!";
-        document.getElementById('overlay-msg').innerText = "¡Has reciclado TODOS los objetos!";
-        document.getElementById('overlay-emoji').innerText = "🌍";
-        btn.innerText = "Jugar Todo de Nuevo";
-        btn.onclick = initGame; 
-        
-        document.getElementById('overlay').style.display = 'flex';
-    }
-
-    function gameOver(reason) {
-        gameActive = false;
-        clearInterval(gameInterval);
-        let msg = reason === "lives" ? "¡Demasiados errores!" : "¡Se acabó el tiempo!";
-        
-        const btn = document.getElementById('overlay-btn');
-        document.getElementById('overlay-title').innerText = "FIN DEL JUEGO";
-        document.getElementById('overlay-msg').innerText = msg;
-        document.getElementById('overlay-emoji').innerText = "😢";
-        
-        btn.innerText = "Reintentar Juego";
-        btn.onclick = initGame; 
-        
-        document.getElementById('overlay').style.display = 'flex';
-    }
-
+/* ---------------- carteles ---------------- */
+function cartel(e, t, m, b, fn){ $('cE').textContent = e; $('cT').textContent = t; $('cM').textContent = m; $('cB').textContent = b; tw($('cE'));
+  $('cB').onclick = () => { $('cartel').classList.remove('on'); fn(); }; $('cartel').classList.add('on'); }
+function ganoNivel(){
+  jugando = false; SFX.nivel();
+  if (nivel < NIVELES.length - 1) cartel('✨', '¡Zona limpia!', 'Nivel ' + (nivel + 1) + ' completo. Llevás ' + pts + ' puntos.', 'Siguiente nivel', () => { nivel++; empezarNivel(); });
+  else cartel('🌍', '¡Héroe del reciclaje!', 'Limpiaste toda la plaza con ' + pts + ' puntos.', 'Jugar de nuevo', () => { nivel = 0; pts = 0; empezarNivel(); });
+}
+$('go').onclick = () => { $('inicio').classList.remove('on'); nivel = 0; pts = 0; empezarNivel(); };
+hud(); tw(document.body);
 </script>
 </body>
 </html>

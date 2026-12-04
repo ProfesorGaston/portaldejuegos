@@ -232,7 +232,7 @@
     function renderEmojis() {
         if (!window.twemoji || window._twFalla) return;
         twemoji.parse(document.body, {
-            base: 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/',
+            base: 'lib/twemoji/', folder: 'svg', ext: '.svg',
             onerror: function(){ window._twFalla = true; if (this.parentNode) this.parentNode.replaceChild(document.createTextNode(this.alt), this); }
         });
     }
