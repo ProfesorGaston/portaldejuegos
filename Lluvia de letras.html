@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="lib/rendimiento.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="UTF-8">
     <title>Lluvia de Letras - Prof. Gastón (Pantalla Completa)</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+        @import url('fuentes/fuentes.css');
         
         body {
             margin: 0;
@@ -99,6 +101,11 @@
         button:hover { transform: translateY(-2px); }
         button:active { transform: translateY(2px); box-shadow: 0 2px 0 #bdc3c7; }
 
+        /* ===== Mejoras visuales: suelo con colinas y sol ===== */
+        .ground{position:absolute;left:0;right:0;bottom:0;height:90px;z-index:4;pointer-events:none;
+          background:radial-gradient(ellipse at 15% 100%,#6fcf5a 0 58%,transparent 59%),radial-gradient(ellipse at 80% 100%,#5fbf4c 0 62%,transparent 63%),linear-gradient(transparent 55%,#4fae3e 55%)}
+        .sun{position:absolute;right:7vw;top:12vh;width:110px;height:110px;border-radius:50%;z-index:1;background:radial-gradient(circle at 40% 40%,#fff9c4,#ffd54f 60%,#ffb300);box-shadow:0 0 60px 20px rgba(255,220,100,.45)}
+        #ui-layer .stat-box{background:rgba(255,255,255,.22);padding:6px 18px;border-radius:999px}
         #watermark {
             position: absolute; 
             bottom: 10px; 
@@ -117,6 +124,8 @@
 
 <div id="game-container">
     <div id="clouds-layer"></div>
+    <div class="sun"></div>
+    <div class="ground"></div>
 
     <div id="ui-layer">
         <div class="stat-box">PUNTOS: <span id="score">0</span></div>
@@ -127,7 +136,7 @@
 
     <div id="overlay">
         <h1 id="title">CAÍDA DEL CIELO</h1>
-        <p>Presiona las letras (Lento: cada 3 seg)</p>
+        <p>Las letras bajan en paracaídas: ¡apretá esa letra en el teclado antes de que toquen el pasto!</p>
         <button onclick="startGame()">SALTAR</button>
     </div>
     
@@ -213,36 +222,43 @@
         }
     }
 
+    /* Paracaídas de colores: se dibujan una vez y se reutilizan (más liviano) */
+    const COLORES = [['#ff5c8a','#ffd1df'],['#ffb703','#fff1c2'],['#3ecf8e','#d4f7e7'],['#8f6bff','#e4dcff'],['#ff7a3d','#ffe1d1'],['#2fb3ff','#d6f0ff']];
+    const PARACAIDAS = COLORES.map(([a,b]) => {
+        const c = document.createElement('canvas'); c.width = 130; c.height = 120; const x = c.getContext('2d');
+        x.translate(65, 62);
+        for (let k = 0; k < 6; k++) { x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 58, Math.PI + k*Math.PI/6, Math.PI + (k+1)*Math.PI/6); x.closePath(); x.fillStyle = k % 2 ? b : a; x.fill(); }
+        x.beginPath(); x.arc(0, 0, 58, Math.PI, 0); x.lineWidth = 3; x.strokeStyle = 'rgba(0,0,0,.18)'; x.stroke();
+        x.strokeStyle = 'rgba(60,60,60,.55)'; x.lineWidth = 1.6;
+        [[-58,0],[-30,0],[30,0],[58,0]].forEach(([px,py]) => { x.beginPath(); x.moveTo(px, py); x.lineTo(px*0.35, 52); x.stroke(); });
+        return c;
+    });
+    const ABC = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
     class Letter {
         constructor() {
-            this.char = String.fromCharCode(65 + Math.floor(Math.random() * 26));
-            // Margen ajustado para el nuevo tamaño de letra más grande
-            this.x = Math.random() * (canvas.width - 120) + 60;
-            this.y = -60;
-            this.speed = baseSpeed + (score * 0.002); 
+            this.char = ABC[Math.floor(Math.random() * ABC.length)];
+            this.x = Math.random() * (canvas.width - 160) + 80;
+            this.y = 30;
+            this.speed = baseSpeed + (score * 0.002);
+            this.chute = PARACAIDAS[Math.floor(Math.random() * PARACAIDAS.length)];
+            this.fase = Math.random() * 6.28;
         }
 
         draw() {
-            // Tamaño de letra incrementado un 15% (de 50px a 57.5px)
-            ctx.font = "bold 57.5px 'Fredoka One'";
-            ctx.textAlign = "center";
-            
-            // Sombra adaptada
-            ctx.fillStyle = "rgba(0,0,0,0.1)";
-            ctx.fillText(this.char, this.x + 4, this.y + 4);
-
-            // Borde
-            ctx.lineWidth = 5; // Borde ligeramente más grueso para acompañar el tamaño
-            ctx.strokeStyle = "#2980b9";
-            ctx.strokeText(this.char, this.x, this.y);
-
-            // Relleno
-            ctx.fillStyle = "#fff";
-            ctx.fillText(this.char, this.x, this.y);
+            const sway = Math.sin(this.fase) * 10, inc = Math.cos(this.fase) * 0.08;
+            ctx.save(); ctx.translate(this.x + sway, this.y); ctx.rotate(inc);
+            ctx.drawImage(this.chute, -65, -122);
+            /* cajita con la letra */
+            ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2980b9'; ctx.lineWidth = 4;
+            ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-34, -40, 68, 66, 14); else ctx.rect(-34, -40, 68, 66); ctx.fill(); ctx.stroke();
+            ctx.font = "bold 52px 'Fredoka One', sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#1d4f91'; ctx.fillText(this.char, 0, -5);
+            ctx.restore();
         }
 
-        update(time) {
-            this.y += this.speed;
+        update(dt) {
+            this.y += this.speed * dt;
+            this.fase += 0.035 * dt;
         }
     }
 
@@ -252,7 +268,7 @@
             this.size = Math.random() * 8 + 4;
             this.speedX = (Math.random() - 0.5) * 4;
             this.speedY = (Math.random() - 0.5) * 4;
-            this.life = 1; 
+            this.life = 1; this.col = ['#fff','#ffd54f','#ff8fb1','#8be9b0'][Math.floor(Math.random()*4)];
         }
         update() {
             this.x += this.speedX;
@@ -262,7 +278,7 @@
         }
         draw() {
             ctx.globalAlpha = this.life;
-            ctx.fillStyle = "#fff"; 
+            ctx.fillStyle = this.col || "#fff"; 
             ctx.beginPath();
             ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
             ctx.fill();
@@ -276,7 +292,7 @@
         lives = 3;
         letters = [];
         particles = [];
-        frameCount = 0;
+        frameCount = 0; ultimoT = 0; acumulado = 150;
         gameActive = true;
         updateUI();
         if (animationId) cancelAnimationFrame(animationId);
@@ -304,16 +320,22 @@
         document.getElementById('lives').innerText = hearts;
     }
 
+    /* El movimiento se calcula con el tiempo real: antes, en monitores de 144 Hz las letras caían
+       más del doble de rápido y en PCs lentas mucho más despacio. */
+    let ultimoT = 0, acumulado = 0;
     function gameLoop(time) {
         if (!gameActive) return;
+        if (!ultimoT || !time) ultimoT = time || 0;
+        const dt = Math.min(3, ((time || 0) - ultimoT) / 16.667) || 1;
+        ultimoT = time || 0;
 
         ctx.clearRect(0, 0, canvas.width, canvas.height); 
 
-        frameCount++;
-        
+        acumulado += dt;
         let currentRate = Math.max(60, spawnRate - Math.floor(score / 50));
         
-        if (frameCount % currentRate === 0) {
+        if (acumulado >= currentRate) {
+            acumulado = 0;
             if (letters.length < MAX_LETTERS_ON_SCREEN) {
                 letters.push(new Letter());
             }
@@ -321,10 +343,10 @@
 
         for (let i = letters.length - 1; i >= 0; i--) {
             let l = letters[i];
-            l.update(time);
+            l.update(dt);
             l.draw();
 
-            if (l.y > canvas.height + 30) {
+            if (l.y > canvas.height - 70) {   /* tocó el pasto */
                 lives--;
                 playSound('miss');
                 letters.splice(i, 1);

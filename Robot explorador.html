@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="lib/rendimiento.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Robot Explorador - Prof. Gastón</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Open+Sans:wght@600&display=swap');
+        @import url('fuentes/fuentes.css');
 
         :root {
             --bg: #2c3e50;
@@ -159,6 +160,33 @@
             100% { transform: scale(1); }
         }
 
+
+        /* ===== Mejoras: tablero grande, laboratorio espacial, pasos resaltados ===== */
+        body{background:radial-gradient(ellipse at 50% 20%,#24406b 0%,#152541 55%,#0b1424 100%)}
+        body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.7;
+          background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 72% 12%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 46%,#cfe8ff 50%,transparent 51%),radial-gradient(1px 1px at 32% 78%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 58% 64%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 6% 58%,#fff 50%,transparent 51%);background-size:420px 420px}
+        #game-wrapper{transform:none}
+        .header{max-width:none;width:auto;gap:40px;font-size:1.7rem;margin-bottom:14px;background:rgba(255,255,255,.08);padding:8px 26px;border-radius:999px;border:2px solid rgba(255,255,255,.15)}
+        #game-box{max-width:none;width:auto;flex-direction:row;align-items:stretch;gap:22px;padding:20px}
+        #grid{width:min(74vh,56vw);height:min(74vh,56vw);gap:7px;padding:9px;background:linear-gradient(#3b5378,#2c4060);border-radius:16px}
+        .cell{font-size:min(7vh,5vw);border-radius:10px;background:linear-gradient(145deg,#f4f7fb,#dfe6ef);box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+        .cell.trail{background:linear-gradient(145deg,#d7f5e3,#b4ebc9)}
+        .cell.trail::after{content:"";position:absolute;width:22%;height:22%;border-radius:50%;background:#2ecc71;opacity:.55}
+        .cell.goal{animation:carga 1.4s ease-in-out infinite;background:linear-gradient(145deg,#fff7d1,#ffe58a)}
+        @keyframes carga{50%{box-shadow:0 0 0 6px rgba(255,214,0,.35),inset 0 -4px 0 rgba(0,0,0,.08)}}
+        .cell.wall{background:linear-gradient(145deg,#9aa7b8,#6f7d90)!important;box-shadow:inset 0 0 0 3px rgba(0,0,0,.15),inset 0 -5px 0 rgba(0,0,0,.2)!important}
+        .robot-sprite{filter:drop-shadow(0 4px 3px rgba(0,0,0,.3))}
+        .panel{display:flex;flex-direction:column;gap:16px;width:min(330px,30vw);justify-content:center}
+        .panel-t{color:#cfe2ff;font-family:'Fredoka One',cursive;font-size:1.2rem;text-align:center}
+        #screen{height:auto;min-height:110px;max-height:30vh;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:10px;white-space:normal;overflow-y:auto;overflow-x:hidden;background:#0b1626;border:3px solid #33507a;border-radius:14px}
+        .chip{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;padding:0 4px;border-radius:9px;background:#18304f;font-size:1.4rem;transition:transform .15s,background .15s}
+        .chip.now{background:#ffd23f;transform:scale(1.18);box-shadow:0 0 12px #ffd23f}
+        .chip.done{opacity:.45}
+        .chip-n{font-size:.7rem;color:#7fa3d6;margin-right:2px;font-family:sans-serif}
+        #controls{--btn-size:min(78px,9vh);gap:12px}
+        .btn{font-size:2rem}
+        #modal{border-radius:20px}
+        @media (max-aspect-ratio:1/1){#game-box{flex-direction:column;align-items:center}.panel{width:min(90vw,420px)}#grid{width:min(90vw,52vh);height:min(90vw,52vh)}}
     </style>
 </head>
 <body>
@@ -174,6 +202,8 @@
 
         <div id="game-box">
             <div id="grid"></div>
+            <div class="panel">
+            <div class="panel-t">🧾 Mi programa</div>
             <div id="screen"></div> 
             <div id="controls">
                 <button class="btn b-del" onclick="forceReset()" title="Reiniciar (Pánico)">🗑️</button>
@@ -187,6 +217,7 @@
                 <button class="btn b-jump" id="btn-jump" onclick="toggleJumpMode()" title="Saltar Obstáculo" style="visibility: hidden;">🦘</button>
                 <button class="btn b-arrow" onclick="add('down')">⬇️</button>
                 <div class="spacer"></div>
+            </div>
             </div>
         </div>
 
@@ -225,6 +256,7 @@
     let commands = [];
     let isRunning = false;
     let jumpMode = false;
+    let trail = new Set();   /* casilleros recorridos mientras se ejecuta el programa */
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
     // --- TRUCO ---
@@ -268,9 +300,18 @@
     }
 
     function init() {
+        trail = new Set();
         if(currentLvl >= levels.length) {
-            alert("¡Juego Completado!");
             currentLvl = 0;
+            setTimeout(() => {
+                const m = document.getElementById('modal');
+                document.getElementById('modal-icon').innerText = '🏆';
+                document.getElementById('modal-title').innerText = '¡Juego completado!';
+                document.getElementById('modal-msg').innerText = 'Programaste al robot en los 12 niveles. ¡Sos un gran programador/a!';
+                const b = document.getElementById('modal-btn'); b.innerText = 'Jugar de nuevo'; b.style.backgroundColor = '#2ecc71';
+                b.onclick = () => { m.style.display = 'none'; };
+                m.style.display = 'flex';
+            }, 50);
         }
         document.getElementById('lvl-display').innerText = currentLvl + 1;
         document.getElementById('modal').style.display = 'none';
@@ -310,12 +351,13 @@
                     botSpan.id = 'active-robot';
                     cell.appendChild(botSpan);
                 } else if(x === lvl.end[0] && y === lvl.end[1]) {
-                    cell.innerText = '🔋';
+                    cell.innerText = '🔋'; cell.classList.add('goal');
                 } else if(lvl.walls.some(w => w[0] === x && w[1] === y)) {
-                    cell.innerText = '🔩'; 
+ cell.innerText = '🔩'; cell.classList.add('wall');
                     cell.style.backgroundColor = '#95a5a6'; 
                     cell.style.boxShadow = 'inset 0 0 5px rgba(0,0,0,0.5)';
                 }
+                if(trail.has(x+','+y) && !(x === robot.x && y === robot.y)) cell.classList.add('trail');
                 grid.appendChild(cell);
             }
         }
@@ -376,7 +418,8 @@
             'up':'⬆️', 'down':'⬇️', 'left':'⬅️', 'right':'➡️',
             'jump-up':'🦘⬆️', 'jump-down':'🦘⬇️', 'jump-left':'🦘⬅️', 'jump-right':'🦘➡️'
         };
-        sc.innerText = commands.map(c => icons[c]).join(' ');
+        sc.innerHTML = '';
+        commands.forEach((c, i) => { const s = document.createElement('span'); s.className = 'chip'; s.innerHTML = '<span class="chip-n">' + (i+1) + '</span>'; s.appendChild(document.createTextNode(icons[c])); sc.appendChild(s); });
         sc.scrollLeft = sc.scrollWidth; 
     }
 
@@ -387,13 +430,17 @@
         
         // Reset posición
         robot = { x: lvl.start[0], y: lvl.start[1] };
+        trail = new Set([robot.x+','+robot.y]);
         drawGrid();
         await new Promise(r => setTimeout(r, 400));
+        const chips = document.querySelectorAll('#screen .chip');
 
         try {
             for(let i=0; i<commands.length; i++) {
                 if(!isRunning) break;
                 const cmd = commands[i];
+                chips.forEach((ch, k) => { ch.classList.toggle('now', k === i); ch.classList.toggle('done', k < i); });
+                if (chips[i]) chips[i].scrollIntoView({block:'nearest'});
                 
                 let isJump = cmd.startsWith('jump-');
                 let dir = isJump ? cmd.split('-')[1] : cmd;
@@ -434,6 +481,7 @@
 
                 robot.x = targetX; 
                 robot.y = targetY;
+                trail.add(robot.x+','+robot.y);
                 drawGrid(); 
                 
                 // Animación Visual

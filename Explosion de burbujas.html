@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="lib/rendimiento.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pescador de Palabras - Prof. Gastón</title>
@@ -236,7 +237,7 @@
     }
 
     function playSound(type) {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioCtx = window._ac || (window._ac = new (window.AudioContext || window.webkitAudioContext)()); /* un solo motor de audio */
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.connect(gain); gain.connect(audioCtx.destination);

@@ -9,11 +9,12 @@
 -->
 <html lang="es">
 <head>
+<script src="lib/rendimiento.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🔦%3C/text%3E%3C/svg%3E">
 <title>¿Cambia la sombra si me acerco a la luz?</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@600;700&display=swap">
+<link rel="stylesheet" href="fuentes/fuentes.css">
 <style>
 :root{--room:#dbe5ec;--ink:#13243a;--mute:#4d6078;--paper:#f7fafc;--grid:#d3e0ea;--pen:#2858d6;--warm:#ffcf6b;--ok:#12805c;--no:#b4441a;--line:#b4c4d3;color-scheme:light;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -174,7 +175,7 @@ img.emoji{height:1.15em;width:1.15em;margin:0 .08em;vertical-align:-.2em;display
   <div class="nb" id="nb"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js" crossorigin="anonymous"></script>
+<script src="lib/twemoji.min.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>(Math.round(n*10)/10).toFixed(1).replace('.',',').replace(',0','');
@@ -362,11 +363,11 @@ const step=()=>{g.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.vy+=.45;p.vx*
  ps=ps.filter(p=>p.l>0);if(ps.length)requestAnimationFrame(step);else{run=false;g.clearRect(0,0,c.width,c.height)}};
 new MutationObserver(ms=>{for(const m of ms){const t=m.target;if(t.classList&&t.classList.contains('note')&&t.classList.contains('ok'))return burst()}}).observe($('#nb'),{subtree:true,attributes:true,attributeFilter:['class']})})();
 /* Twemoji: convierte emojis en texto, también los que se generan al cambiar de pestaña */
-(()=>{if(!window.twemoji)return;let q=0;const o={base:'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/',folder:'svg',ext:'.svg'};
-const run=()=>{q=0;twemoji.parse(document.body,o)};
-new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});run()})();
+(()=>{if(!window.twemoji)return;let q=0,falla=false;const o={base:'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/',folder:'svg',ext:'.svg',onerror:function(){falla=true;if(this.parentNode)this.parentNode.replaceChild(document.createTextNode(this.alt),this)}};
+const run=()=>{q=0;if(!falla)twemoji.parse(document.body,o)};
+new MutationObserver(()=>{if(!q&&!falla)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});run()})();
 go(0);
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+
 </body>
 </html>

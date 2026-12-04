@@ -1,12 +1,11 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="lib/rendimiento.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mecanografía Motorizada - Prof. Gastón</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@500;700;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+<link href="fuentes/fuentes.css" rel="stylesheet">
 <style>
 :root{
   --ink:#11172b;--cobalt:#2a47d8;--paper:#fbf7ec;--signal:#ffcf2e;--kerb:#e8382e;--grass:#2f9e57;--mut:#5a6280;
@@ -289,7 +288,7 @@ tr.w td{background:var(--signal)}
 
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(8,14,40,.45),rgba(8,14,40,.18) 50%,rgba(8,14,40,.5)),radial-gradient(ellipse at center,rgba(0,0,0,0) 35%,rgba(4,6,20,.55) 100%)}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/mqtt@5.3.4/dist/mqtt.min.js" onerror="this.onerror=null;var q=document.createElement('script');q.src='https://unpkg.com/mqtt@5.3.4/dist/mqtt.min.js';document.head.appendChild(q)"></script>
+<script src="lib/mqtt.min.js" onerror="this.onerror=null;var q=document.createElement('script');q.src='https://unpkg.com/mqtt@5.3.4/dist/mqtt.min.js';document.head.appendChild(q)"></script>
 </head>
 <body>
 <div id="cred">Creado por el Prof. Gastón</div>

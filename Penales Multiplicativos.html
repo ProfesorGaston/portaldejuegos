@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="lib/rendimiento.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Penales Multiplicativos - Prof. Gastón</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;600;700&family=Barlow+Condensed:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="fuentes/fuentes.css" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
@@ -242,7 +243,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 //  CANVAS & RESPONSIVE CONSTANTS
 // ══════════════════════════════════════════
 const cv = document.getElementById('c');
-const cx = cv.getContext('2d');
+let cx = cv.getContext('2d');
 let W, H, GL, GR, GT, GB, GW, GH, PW, GRASSLINE;
 
 let seats = [];
@@ -538,30 +539,38 @@ function loop(){
 // ══════════════════════════════════════════
 //  RENDER FUNCTIONS
 // ══════════════════════════════════════════
+/* Optimización: las gradas (unos 2.600 asientos) y el césped se dibujan UNA sola vez en una imagen
+   guardada y después se copia esa imagen en cada cuadro. Antes se redibujaban todos los asientos 60 veces por segundo. */
+let stadiumCache = null, stadiumKey = '';
+function buildStadiumCache() {
+    const off = document.createElement('canvas');
+    off.width = W + 100; off.height = H + 100;
+    const real = cx; const o = off.getContext('2d');
+    o.translate(50, 50);
+    o.fillStyle = '#020408';
+    o.fillRect(-50, -50, W+100, GRASSLINE+50);
+    o.fillStyle = '#0a0a0a';
+    o.beginPath();
+    o.moveTo(-50, GRASSLINE*0.1);
+    o.bezierCurveTo(W*0.2, GRASSLINE*0.4, W*0.8, GRASSLINE*0.4, W+50, GRASSLINE*0.1);
+    o.lineTo(W+50, GRASSLINE+50); o.lineTo(-50, GRASSLINE+50);
+    o.fill();
+    seats.forEach(s => { o.fillStyle = s.col; o.fillRect(s.x, s.y, 4, 4); });
+    /* drawGrass usa la variable global cx: la apuntamos un momento al lienzo guardado */
+    cx = o; try { drawGrass(); } finally { cx = real; }
+    stadiumCache = off; stadiumKey = W + 'x' + H + ':' + seats.length;
+}
 function drawStadium() {
-    cx.fillStyle = '#020408';
-    // Dibujamos el cielo con margen de sangrado (-50)
-    cx.fillRect(-50, -50, W+100, GRASSLINE+50);
-
-    cx.fillStyle = '#0a0a0a';
-    cx.beginPath(); 
-    // Dibujamos las gradas expandiendo los bordes (W+50, -50)
-    cx.moveTo(-50, GRASSLINE*0.1); 
-    cx.bezierCurveTo(W*0.2, GRASSLINE*0.4, W*0.8, GRASSLINE*0.4, W+50, GRASSLINE*0.1);
-    cx.lineTo(W+50, GRASSLINE+50); cx.lineTo(-50, GRASSLINE+50); 
-    cx.fill();
-
-    seats.forEach(s => {
-        cx.fillStyle = s.col;
-        if(Math.random() < 0.003) {
-            cx.fillStyle = '#fff';
-            cx.shadowBlur = 15; cx.shadowColor = '#fff';
+    if (!stadiumCache || stadiumKey !== W + 'x' + H + ':' + seats.length) buildStadiumCache();
+    cx.drawImage(stadiumCache, -50, -50);
+    /* destellos de flashes en la tribuna (como antes, pero solo unos pocos por cuadro) */
+    for (let i = 0; i < 3; i++) {
+        if (Math.random() < 0.25 && seats.length) {
+            const s = seats[(Math.random() * seats.length) | 0];
+            cx.fillStyle = '#fff'; cx.shadowBlur = 15; cx.shadowColor = '#fff';
+            cx.fillRect(s.x, s.y, 4, 4); cx.shadowBlur = 0;
         }
-        cx.fillRect(s.x, s.y, 4, 4);
-        cx.shadowBlur = 0;
-    });
-
-    drawGrass();
+    }
 }
 
 function drawGrass(){

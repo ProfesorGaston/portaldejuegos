@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="lib/rendimiento.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>El Juego de la Oca</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Baloo+2:wght@600;800&display=swap">
+<link rel="stylesheet" href="fuentes/fuentes.css">
 <!-- Librería de Twemoji -->
-<script src="https://unpkg.com/twemoji@latest/dist/twemoji.min.js" crossorigin="anonymous"></script>
+<script src="lib/twemoji.min.js"></script>
 <style>
 :root{--sky1:#7dd3fc;--sky2:#34d399;--ink:#3b2a14;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#1e3a8a;--sky2:#14532d}}
@@ -197,23 +198,32 @@ async function land(){const p=P[T],t=SP[p.pos];let again=false;
  else await sleep(400);
  if(again){say('🎲 ¡Tirás otra vez!');await sleep(600);return roll()}next()}
 function next(){T=(T+1)%P.length;turn()}
-function win(){const p=P[T];draw();beep(523,.2);setTimeout(()=>beep(659,.2),200);setTimeout(()=>beep(784,.4),400);conf(80);$('eh').textContent=`🏆 ¡Ganó ${p.n}! 🏰`;$('et').innerHTML=P.map(q=>`${q.e} ${q.n}: ⭐ ${q.st}`).join('<br>');$('end').style.display='flex'}$('say').onclick=()=>{const t=Q.q.replace(/\+/g,' más ').replace(/−/g,' menos ').replace(/×/g,' por ').replace(/=/g,' es igual a ').replace(/❓/g,' qué número ').replace(/–/g,', ');try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-AR';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+function win(){const p=P[T];draw();beep(523,.2);setTimeout(()=>beep(659,.2),200);setTimeout(()=>beep(784,.4),400);conf(80);$('eh').textContent=`🏆 ¡Ganó ${p.n}! 🏰`;$('et').innerHTML=P.map(q=>`${q.e} ${q.n}: ⭐ ${q.st}`).join('<br>');$('end').style.display='flex'}$('say').onclick=()=>{if(!Q)return;const t=Q.q.replace(/\+/g,' más ').replace(/−/g,' menos ').replace(/×/g,' por ').replace(/=/g,' es igual a ').replace(/❓/g,' qué número ').replace(/–/g,', ');try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-AR';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
 ['selL','selP'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(c=>c.classList.remove('on'));b.classList.add('on')});
 $('go').onclick=()=>{lvl=+$('selL').querySelector('.on').dataset.v;const np=+$('selP').querySelector('.on').dataset.v;P=Array.from({length:np},(_,i)=>({e:AV[i],n:np>1?'Jugador '+(i+1):'Jugador',pos:1,st:0,skip:0,pozo:false}));$('start').style.display='none';beep(520,.2);turn()};
 build();
 
-// Inicializar Twemoji en la carga inicial
-twemoji.parse(document.body);
-
 // Observar cambios dinámicos en el DOM para actualizar los emojis automáticamente
+/* Emojis con Twemoji: si las imágenes no cargan (sin internet o red escolar con bloqueo)
+   se deja de intentar, para no entrar en un bucle infinito que congelaba la página. */
+let twFalla = false, twOcupado = false;
+const twOpc = { onerror: function(){ twFalla = true; if (this.parentNode) this.parentNode.replaceChild(document.createTextNode(this.alt), this); } };
 const observer = new MutationObserver((mutations) => {
-  mutations.forEach((mutation) => {
-    if (mutation.addedNodes.length > 0) {
-      twemoji.parse(mutation.target);
-    }
-  });
+  if (twFalla || twOcupado || typeof twemoji === 'undefined') return;
+  twOcupado = true;
+  observer.disconnect();
+  try {
+    mutations.forEach((mutation) => {
+      if (mutation.addedNodes.length > 0 && mutation.target.isConnected) twemoji.parse(mutation.target, twOpc);
+    });
+  } finally {
+    observer.observe(document.body, { childList: true, subtree: true });
+    twOcupado = false;
+  }
 });
 
+// Inicializar Twemoji en la carga inicial
+if (typeof twemoji !== 'undefined') twemoji.parse(document.body, twOpc);
 observer.observe(document.body, { childList: true, subtree: true });
 </script>
 </body>

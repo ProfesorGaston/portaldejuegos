@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head>
+<script src="lib/rendimiento.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Construccion del hogar - Prof. Gastón</title>
 <meta name="theme-color" content="#124a8c">
 <link rel="icon" type="image/png" href="logo.png">
@@ -12,7 +13,7 @@ body::before{content:'';position:fixed;left:0;right:0;bottom:0;height:42vh;z-ind
  background:radial-gradient(ellipse 55% 92% at 6% 116%,#2b7f48 0 57%,transparent 59%),radial-gradient(ellipse 48% 82% at 51% 122%,#1f6a3b 0 57%,transparent 59%),radial-gradient(ellipse 53% 90% at 97% 114%,#2f8a4c 0 57%,transparent 59%)}
 body::after{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
  background-image:radial-gradient(circle,#fff 1.2px,transparent 1.6px),radial-gradient(circle,#ffe9a0 1px,transparent 1.5px);background-size:137px 113px,211px 173px;background-position:12px 18px,71px 44px}
-.wrap{position:relative;z-index:1;max-width:1020px;margin:auto}
+.wrap{position:relative;z-index:1;max-width:min(1500px,148vh);margin:auto}
 /* HUD */
 .hud{position:sticky;top:6px;z-index:20;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(#3b95e6,var(--azul));border:2px solid #9fd2ff;border-radius:16px;padding:8px 12px;box-shadow:0 5px 16px #0007}
 .hud .titulo{font-weight:900;margin-right:auto;font-size:17px}
@@ -356,8 +357,14 @@ function dibujarPrimerPlano(c,t,n,noche){const verdes=noche?['#1d4d31','#27633c'
  [[104,414],[584,405],[32,385]].forEach(([x,y],i)=>{c.fillStyle=noche?'#4b5566':'#aab4bd';c.beginPath();c.ellipse(x,y,13-i*2,6,0,0,7);c.fill();c.fillStyle='#ffffff35';c.beginPath();c.ellipse(x-3,y-2,6,2,-.4,0,7);c.fill()});
  c.strokeStyle=noche?'#2b7044':'#338c42';c.lineWidth=1.5;c.beginPath();
  for(let i=0;i<34;i++){const lado=i<17?0:1,x=(lado?492:8)+semilla(i,71)*140,y=385+semilla(71,i)*33;c.moveTo(x,y);c.lineTo(x-2+semilla(i,3)*4,y-8)}c.stroke()}
+/* Resolución interna según el tamaño real en pantalla (antes siempre 1280×840 aunque se viera a 600 px de ancho:
+   dibujaba hasta 4 veces más píxeles de los necesarios y en PCs lentas iba a tirones) */
+let KC=2;
+function ajustarResolucion(){const k=Math.max(1,Math.min(2,(cv.clientWidth||LW)*(window.devicePixelRatio||1)/LW)),q=Math.round(k*4)/4;
+ if(q!==KC||cv.width!==Math.round(LW*q)){KC=q;cv.width=Math.round(LW*q);cv.height=Math.round(LH*q)}}
 function dibujar(t){requestAnimationFrame(dibujar);if(!S||!S.p||!cv||!sel||document.hidden)return;
- const c=cv.getContext('2d');c.setTransform(2,0,0,2,0,0);
+ ajustarResolucion();
+ const c=cv.getContext('2d');c.setTransform(KC,0,0,KC,0,0);
  const n=S.n,p=S.p,noche=n===2;
  dibujarFondoMundo(c,t,n,noche);
  /* terreno */

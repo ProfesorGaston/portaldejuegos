@@ -1,356 +1,191 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Desafío de Oficios - Prof. Gastón</title>
-    
-    <script src="https://unpkg.com/twemoji@14.0.2/dist/twemoji.min.js"></script>
-
-    <style>
-        :root {
-            --bg: #d6eaf8;
-            --panel: #ffffff;
-            --primary: #2980b9;
-            --correct: #27ae60;
-            --wrong: #e74c3c;
-            --line: #3498db;
-        }
-
-        body {
-            background-color: var(--bg);
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            overflow: hidden;
-            touch-action: none;
-        }
-
-        #game-container {
-            background: var(--panel);
-            width: 100vw;
-            height: 100vh;
-            padding: 20px;
-            box-sizing: border-box; 
-            text-align: center;
-            position: relative;
-            display: flex;
-            flex-direction: column;
-        }
-
-        #header { margin-bottom: 10px; padding-top: 10px; }
-        h1 { color: var(--primary); margin: 0; font-size: 2rem; }
-        #level-indicator { 
-            font-weight: bold; 
-            color: #f39c12; 
-            font-size: 1.6rem;
-            text-transform: uppercase;
-        }
-
-        #match-area {
-            flex-grow: 1;
-            display: flex;
-            justify-content: space-between;
-            position: relative;
-            padding: 20px 80px; 
-        }
-
-        .column {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-around;
-            z-index: 2;
-        }
-
-        .item {
-            background: white;
-            border: 4px solid #dcdde1;
-            border-radius: 25px;
-            padding: 10px;
-            cursor: pointer;
-            transition: 0.2s;
-            box-shadow: 0 5px 0 #bdc3c7;
-            width: 100px;
-            height: 100px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            user-select: none;
-        }
-
-        /* Tamaños de las tarjetas */
-        .large-emoji { font-size: 80px !important; width: 130px; height: 130px; }
-        .normal-emoji { font-size: 60px; }
-
-        /* ESTILOS PARA LAS IMÁGENES DE TWEMOJI */
-        img.emoji {
-            width: 1em; /* Se adapta al font-size de la tarjeta */
-            height: 1em;
-            pointer-events: none; /* Crucial: Evita que la imagen bloquee el clic en la tarjeta */
-            margin: 0;
-            vertical-align: -0.1em;
-        }
-
-        .item.selected { border-color: var(--line); transform: scale(1.1); background: #ebf5fb; }
-        .item.matched { border-color: var(--correct); background: #e9f7ef; opacity: 0.7; cursor: default; }
-
-        canvas {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        /* Carteles Flotantes */
-        #overlay {
-            display: none;
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255,255,255,0.95);
-            z-index: 100;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            animation: fadeIn 0.3s;
-        }
-
-        #overlay h2 { margin: 0; }
-        #overlay-emoji { font-size: 6rem; line-height: 1; margin-bottom: 20px;}
-        #overlay-title { font-size: 4rem; font-weight: bold; }
-        #overlay p { font-size: 2rem; color: #555; }
-        
-        #overlay button {
-            padding: 20px 40px;
-            font-size: 1.5rem;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 15px;
-            cursor: pointer;
-            box-shadow: 0 5px 0 #1b4f72;
-            margin-top: 30px;
-            transition: transform 0.1s;
-        }
-        #overlay button:active {
-            transform: translateY(5px);
-            box-shadow: none;
-        }
-
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        #credits {
-            position: absolute;
-            bottom: 15px;
-            right: 25px;
-            font-size: 1rem;
-            color: #7f8c8d;
-            font-style: italic;
-        }
-    </style>
+<script src="lib/rendimiento.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafío de Oficios - Prof. Gastón</title>
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<script src="lib/twemoji.min.js"></script>
+<style>
+/* =========================================================
+   CONECTANDO OFICIOS — unir cada oficio con su herramienta
+   Rediseño: ciudad ilustrada, tarjetas con nombre, voz,
+   3 vidas por nivel (antes un error volvía al nivel 1),
+   oficios de mujeres y varones.
+   ========================================================= */
+:root{--u:min(1vw,1.7vh);--ink:#23304a;--blue:#2f80ed;--blued:#1b5cb8;--ok:#27ae60;--okd:#1c8048;--bad:#e5484d;--sel:#ffb703}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:'Fredoka One','Trebuchet MS',system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  background:linear-gradient(#7cc6ff,#c9ecff 55%,#e9f8ff)}
+img.emoji{height:1em;width:1em;margin:0;vertical-align:-.1em;pointer-events:none}
+/* ---------- ciudad ---------- */
+.city{position:fixed;left:0;right:0;bottom:0;height:42vh;z-index:0;pointer-events:none}
+.bld{position:absolute;bottom:9vh;border-radius:1vmin 1vmin 0 0;background-image:linear-gradient(rgba(255,255,255,.55) 0 0);background-size:1.4vmin 1.8vmin;background-repeat:repeat;
+  -webkit-mask:linear-gradient(#000 0 0);background-blend-mode:normal}
+.bld::after{content:"";position:absolute;inset:1.6vmin 1.4vmin 2vmin;background:repeating-linear-gradient(90deg,rgba(255,255,255,.65) 0 1.6vmin,transparent 1.6vmin 3.4vmin),repeating-linear-gradient(0deg,transparent 0 1.2vmin,rgba(0,0,0,0) 1.2vmin 3vmin);
+  -webkit-mask:repeating-linear-gradient(0deg,#000 0 1.8vmin,transparent 1.8vmin 3.6vmin);mask:repeating-linear-gradient(0deg,#000 0 1.8vmin,transparent 1.8vmin 3.6vmin)}
+.street{position:absolute;left:0;right:0;bottom:0;height:9vh;background:#59616d}
+.street::after{content:"";position:absolute;left:0;right:0;top:4vh;height:.8vh;background:repeating-linear-gradient(90deg,#fff 0 5vw,transparent 5vw 10vw)}
+.walk{position:absolute;left:0;right:0;bottom:9vh;height:1.5vh;background:#c5ccd6}
+.cl{position:fixed;z-index:0;background:#fff;border-radius:99px;height:6vmin;width:18vmin;opacity:.9;animation:cl linear infinite}
+.cl::before{content:"";position:absolute;width:8vmin;height:8vmin;border-radius:50%;background:#fff;left:3vmin;top:-4vmin}
+@keyframes cl{from{transform:translateX(-25vmin)}to{transform:translateX(125vw)}}
+/* ---------- panel ---------- */
+#game{position:relative;z-index:2;height:100vh;display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*1.6) calc(var(--u)*3) calc(var(--u)*2)}
+.hud{display:flex;align-items:center;gap:calc(var(--u)*1.4);background:rgba(255,255,255,.92);border-radius:999px;padding:calc(var(--u)*.7) calc(var(--u)*2.2);box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.6) rgba(0,40,90,.18)}
+.hud h1{margin:0;font-size:calc(var(--u)*3.2);color:var(--blued);font-weight:normal;white-space:nowrap}
+.pill{background:var(--sel);color:#4a3000;border-radius:999px;padding:calc(var(--u)*.3) calc(var(--u)*1.4);font-size:calc(var(--u)*2)}
+#hearts{font-size:calc(var(--u)*2.3);letter-spacing:2px;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+.help{margin:calc(var(--u)*1) 0 0;font-size:calc(var(--u)*2.1);color:#21456f;background:rgba(255,255,255,.75);padding:calc(var(--u)*.4) calc(var(--u)*1.6);border-radius:999px}
+#area{position:relative;flex:1;width:min(100%,130vh);display:flex;justify-content:space-between;align-items:stretch;padding:calc(var(--u)*1.4) calc(var(--u)*2) 0}
+.col{display:flex;flex-direction:column;justify-content:space-around;z-index:2;gap:calc(var(--u)*1)}
+.col-t{text-align:center;font-size:calc(var(--u)*1.9);color:#21456f;background:rgba(255,255,255,.75);border-radius:999px;padding:calc(var(--u)*.2) calc(var(--u)*1)}
+.card{width:var(--cw);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.3);padding:calc(var(--u)*.8) calc(var(--u)*.6) calc(var(--u)*.7);
+  background:#fff;border-radius:calc(var(--u)*2.4);border:calc(var(--u)*.55) solid #dfe6ef;box-shadow:0 calc(var(--u)*.7) 0 #c9d3e0;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.card .em{font-size:var(--es);line-height:1;font-family:system-ui,'Segoe UI Emoji','Apple Color Emoji',sans-serif}
+.compact .card{flex-direction:row;justify-content:flex-start;gap:calc(var(--u)*1.4);padding:calc(var(--u)*.5) calc(var(--u)*1.4)}
+.compact .col{gap:calc(var(--u)*1.6);justify-content:space-evenly}
+.card .nm{font-size:calc(var(--u)*1.75);color:#3b4a63;white-space:nowrap}
+.card:hover{transform:translateY(-3px)}
+.card.sel{border-color:var(--sel);background:#fff8e1;transform:scale(1.07);box-shadow:0 calc(var(--u)*.7) 0 #e09a00,0 0 0 calc(var(--u)*.6) rgba(255,183,3,.3)}
+.card.ok{border-color:var(--ok);background:#e8f8ee;box-shadow:0 calc(var(--u)*.7) 0 var(--okd);cursor:default;animation:yay .5s}
+.card.no{animation:shake .45s;border-color:var(--bad)}
+@keyframes yay{40%{transform:scale(1.12) rotate(-3deg)}}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#credits{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--u)*.8);z-index:3;font-size:calc(var(--u)*1.5);color:#fff;font-family:system-ui,sans-serif;font-style:italic;text-shadow:0 1px 2px rgba(0,0,0,.6);pointer-events:none}
+/* ---------- carteles ---------- */
+#ov{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(20,40,70,.45)}
+#ov.on{display:flex}
+.box{background:#fff;border-radius:calc(var(--u)*4);padding:calc(var(--u)*3) calc(var(--u)*6);text-align:center;box-shadow:0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.3);animation:pop .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#ovE{font-size:calc(var(--u)*11);line-height:1.1;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+#ovT{margin:calc(var(--u)*1) 0 0;font-size:calc(var(--u)*5);color:var(--blued);font-weight:normal}
+#ovM{margin:calc(var(--u)*1) 0 calc(var(--u)*2.4);font-size:calc(var(--u)*2.6);color:#5a6a85}
+.btn{font:inherit;font-size:calc(var(--u)*3.2);color:#fff;background:var(--blue);border:0;border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1) calc(var(--u)*4);cursor:pointer;box-shadow:0 calc(var(--u)*.8) 0 var(--blued)}
+.btn:active{transform:translateY(5px);box-shadow:0 calc(var(--u)*.3) 0 var(--blued)}
+.confe{position:fixed;top:-6vh;z-index:11;font-size:4vmin;pointer-events:none;animation:fall linear forwards;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+</style>
 </head>
 <body>
+<div class="cl" style="top:8vh;animation-duration:80s;animation-delay:-30s"></div>
+<div class="cl" style="top:18vh;animation-duration:110s;animation-delay:-70s;transform:scale(.7)"></div>
+<div class="city" id="city"><div class="walk"></div><div class="street"></div></div>
 
-<div id="game-container">
-    <div id="header">
-        <div id="level-indicator">Nivel 1</div>
-        <h1>👨‍🔧 Conectando Oficios</h1>
-    </div>
-    
-    <div id="match-area">
-        <canvas id="lineCanvas"></canvas>
-        <div class="column" id="left-col"></div>
-        <div class="column" id="right-col"></div>
-    </div>
-
-    <div id="overlay">
-        <div id="overlay-emoji">😢</div>
-        <h2 id="overlay-title">¡Oh no!</h2>
-        <p id="overlay-msg">Te has equivocado.</p>
-        <button onclick="closeOverlay()">Intentar de nuevo</button>
-    </div>
-
-    <div id="credits">Creado por el Prof. Gastón</div>
+<div id="game">
+  <div class="hud"><span class="pill" id="lvl">Nivel 1</span><h1>👷 Conectando Oficios</h1><span id="hearts">❤️❤️❤️</span></div>
+  <div class="help" id="help">Tocá un oficio y después lo que usa en su trabajo</div>
+  <div id="area">
+    <canvas id="cv"></canvas>
+    <div class="col" id="L"></div>
+    <div class="col" id="R"></div>
+  </div>
 </div>
+<div id="credits">Creado por el Prof. Gastón</div>
+
+<div id="ov"><div class="box"><div id="ovE">🏆</div><h2 id="ovT"></h2><p id="ovM"></p><button class="btn" id="ovB"></button></div></div>
 
 <script>
-    const allData = [
-        { l: '👷‍♂️', r: '🚜', id: 'const' },
-        { l: '👨‍🚒', r: '🚒', id: 'bomb' },
-        { l: '👨‍⚕️', r: '🚑', id: 'med' },
-        { l: '👨‍🍳', r: '🍳', id: 'coc' },
-        { l: '👮‍♂️', r: '🚔', id: 'pol' },
-        { l: '👨‍🚀', r: '🚀', id: 'astro' },
-        { l: '👨‍🔧', r: '🔧', id: 'meca' },
-        { l: '🕵️‍♂️', r: '🔍', id: 'detec' },
-        { l: '📬', r: '✉️', id: 'cart' },
-        { l: '💇‍♂️', r: '✂️', id: 'pelu' },
-        { l: '👨‍🎨', r: '🎨', id: 'pintor' },
-        { l: '👨‍🌾', r: '🌿', id: 'jardi' },
-        { l: '🥋', r: '🏆', id: 'deport' }
-    ];
+"use strict";
+/* Cada par: oficio (izq) → lo que usa (der). Se mezclan mujeres y varones. */
+const DATA=[
+ {l:'👷‍♀️',ln:'Constructora',r:'🚜',rn:'Topadora',id:'const'},
+ {l:'🧑‍🚒',ln:'Bombero',r:'🚒',rn:'Autobomba',id:'bomb'},
+ {l:'👩‍⚕️',ln:'Médica',r:'🚑',rn:'Ambulancia',id:'med'},
+ {l:'👨‍🍳',ln:'Cocinero',r:'🍳',rn:'Sartén',id:'coc'},
+ {l:'👮‍♀️',ln:'Policía',r:'🚓',rn:'Patrullero',id:'pol'},
+ {l:'👨‍🚀',ln:'Astronauta',r:'🚀',rn:'Cohete',id:'astro'},
+ {l:'👩‍🔧',ln:'Mecánica',r:'🔧',rn:'Llave',id:'meca'},
+ {l:'🕵️',ln:'Detective',r:'🔍',rn:'Lupa',id:'detec'},
+ {l:'💇',ln:'Peluquera',r:'✂️',rn:'Tijera',id:'pelu'},
+ {l:'👨‍🎨',ln:'Pintor',r:'🎨',rn:'Paleta',id:'pintor'},
+ {l:'👩‍🌾',ln:'Agricultora',r:'🌽',rn:'Cosecha',id:'agri'},
+ {l:'🧑‍🏫',ln:'Maestra',r:'📚',rn:'Libros',id:'maes'},
+ {l:'👩‍🔬',ln:'Científica',r:'🔬',rn:'Microscopio',id:'cien'},
+ {l:'👨‍✈️',ln:'Piloto',r:'✈️',rn:'Avión',id:'pilo'},
+ {l:'👩‍💻',ln:'Programadora',r:'💻',rn:'Computadora',id:'prog'},
+ {l:'🧑‍⚕️',ln:'Dentista',r:'🦷',rn:'Diente',id:'dent'}
+];
+const NIVELES=4;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+let nivel=1,pares=0,total=0,vidas=3,sel=null,lineas=[],AC=null,bloq=false;
 
-    let currentLevel = 1;
-    let matches = 0;
-    let selectedItem = null;
-    let currentLines = [];
-    const canvas = document.getElementById('lineCanvas');
-    const ctx = canvas.getContext('2d');
+/* ---- una sola fuente de sonido (antes se creaba una nueva por cada sonido) ---- */
+function tono(f,d,tipo,v,f2,del){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(del||0),o=AC.createOscillator(),g=AC.createGain();
+ o.type=tipo||'triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={sel:()=>tono(520,.08,'triangle',.07),ok:()=>{tono(523,.12);tono(784,.2,'triangle',.1,0,.1)},no:()=>tono(220,.3,'sawtooth',.06,110),win:()=>[523,659,784,1047].forEach((f,i)=>tono(f,.2,'triangle',.1,0,i*.1))};
+function hablar(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-AR';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
 
-    // Función mágica que convierte el texto a imágenes coloridas
-    function renderEmojis() {
-        twemoji.parse(document.body, {
-            // Usamos un servidor CDN confiable para las imágenes
-            base: 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/'
-        });
-    }
+/* ---- Twemoji con protección: si no hay internet queda el emoji del sistema ---- */
+let twFalla=false;
+const twOpc={folder:'svg',ext:'.svg',onerror:function(){twFalla=true;if(this.parentNode)this.parentNode.replaceChild(document.createTextNode(this.alt),this)}};
+function tw(el){if(window.twemoji&&!twFalla)try{twemoji.parse(el,twOpc)}catch(e){}}
 
-    // Función de sonido
-    function playSound(type) {
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
+/* ---- ciudad de fondo (edificios de colores) ---- */
+(function(){const c=$('city'),cols=['#f6a6a6','#ffd08a','#a8d8ff','#b9e4a8','#d7c2ff','#ffc2e0','#9fe3da'];let x=-2;
+ while(x<104){const w=6+Math.random()*9,h=12+Math.random()*22,b=document.createElement('div');b.className='bld';
+  b.style.cssText=`left:${x}vw;width:${w}vw;height:${h}vh;background-color:${cols[Math.floor(Math.random()*cols.length)]}`;c.prepend(b);x+=w+.6}})();
 
-        if(type === 'win') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(440, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.2);
-            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
-        } else {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(200, audioCtx.currentTime);
-            osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
-            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
-        }
-    }
+function corazones(){$('hearts').textContent='❤️'.repeat(vidas)+'🤍'.repeat(3-vidas);tw($('hearts'))}
 
-    function showOverlay(title, msg, emoji, isWin) {
-        document.getElementById('overlay-title').innerText = title;
-        document.getElementById('overlay-msg').innerText = msg;
-        document.getElementById('overlay-emoji').innerText = emoji;
-        document.getElementById('overlay').style.display = 'flex';
-        renderEmojis(); // Convertimos el emoji del cartel a imagen también
-        playSound(isWin ? 'win' : 'lose');
-    }
+function iniciarNivel(){
+  pares=0;sel=null;lineas=[];vidas=3;bloq=false;corazones();
+  $('lvl').textContent='Nivel '+nivel;
+  total=nivel+2;
+  const datos=DATA.slice().sort(()=>Math.random()-.5).slice(0,total);
+  const area=$('area');
+  /* el tamaño de las tarjetas se adapta a la altura disponible y a la cantidad */
+  medir();
+  const L=$('L'),R=$('R');L.innerHTML='<div class="col-t">Oficio</div>';R.innerHTML='<div class="col-t">¿Qué usa?</div>';
+  datos.forEach(p=>L.appendChild(tarjeta(p.l,p.ln,p.id,'L')));
+  datos.slice().sort(()=>Math.random()-.5).forEach(p=>R.appendChild(tarjeta(p.r,p.rn,p.id,'R')));
+  tw(area);requestAnimationFrame(ajustar);
+}
+function medir(){const area=$('area'),H=area.clientHeight-parseFloat(getComputedStyle(area).paddingTop)-50,u=Math.min(innerWidth/100,innerHeight*.017);
+  const ch=(H-total*u*1.6)/total;                          /* alto disponible por tarjeta */
+  const compacta=total>=4;area.classList.toggle('compact',compacta);
+  if(compacta){area.style.setProperty('--es',Math.max(26,Math.min(u*6,ch-u*2.6))+'px');area.style.setProperty('--cw',(u*26)+'px')}
+  else{area.style.setProperty('--es',Math.max(30,Math.min(u*8.5,ch-66))+'px');area.style.setProperty('--cw',Math.min(u*18,u*12+ch*.4)+'px')}}
+function tarjeta(em,nm,id,lado){const d=document.createElement('div');d.className='card';d.dataset.id=id;d.dataset.lado=lado;
+  d.innerHTML='<span class="em"></span><span class="nm"></span>';d.firstChild.textContent=em;d.lastChild.textContent=nm;d.onclick=()=>elegir(d);return d}
 
-    function closeOverlay() {
-        document.getElementById('overlay').style.display = 'none';
-        currentLevel = 1;
-        initLevel();
-    }
+function elegir(el){
+  if(bloq||el.classList.contains('ok'))return;
+  hablar(el.querySelector('.nm').textContent);
+  if(!sel||sel.dataset.lado===el.dataset.lado){if(sel)sel.classList.remove('sel');sel=el;el.classList.add('sel');SFX.sel();return}
+  const a=sel;sel=null;a.classList.remove('sel');
+  if(a.dataset.id===el.dataset.id){
+    a.classList.add('ok');el.classList.add('ok');lineas.push([a,el,0]);SFX.ok();pares++;animarLineas();
+    if(pares===total){bloq=true;setTimeout(()=>{if(nivel<NIVELES)cartel('🏅','¡Nivel '+nivel+' completo!','Uniste todos los oficios. ¡Vamos por más!','Siguiente nivel',()=>{nivel++;iniciarNivel()});
+      else cartel('🏆','¡EXCELENTE!','¡Sos un maestro de los oficios!','Jugar de nuevo',()=>{nivel=1;iniciarNivel()})},700)}
+  }else{
+    SFX.no();vidas--;corazones();[a,el].forEach(x=>{x.classList.remove('no');void x.offsetWidth;x.classList.add('no')});
+    $('help').textContent='¡Ups! '+a.querySelector('.nm').textContent+' no usa '+el.querySelector('.nm').textContent.toLowerCase()+'. Probá otra vez.';
+    if(vidas<=0){bloq=true;setTimeout(()=>cartel('💪','¡Casi!','Se terminaron los corazones. Repetimos este nivel.','Intentar de nuevo',iniciarNivel),600)}
+  }
+}
+function cartel(e,t,m,b,fn){$('ovE').textContent=e;$('ovT').textContent=t;$('ovM').textContent=m;$('ovB').textContent=b;$('ovB').onclick=()=>{$('ov').classList.remove('on');$('help').textContent='Tocá un oficio y después lo que usa en su trabajo';fn()};
+  tw($('ov'));$('ov').classList.add('on');if(e!=='💪'){SFX.win();confeti()}hablar(t.replace(/[¡!]/g,''))}
+function confeti(){for(let i=0;i<30;i++){const c=document.createElement('span');c.className='confe';c.textContent=['🎉','⭐','🎈','✨'][i%4];c.style.left=Math.random()*100+'vw';
+  c.style.animationDuration=(2+Math.random()*2)+'s';c.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4800)}}
 
-    function initLevel() {
-        matches = 0;
-        selectedItem = null;
-        currentLines = [];
-        clearCanvas();
-        document.getElementById('level-indicator').innerText = `Nivel ${currentLevel}`;
-        
-        const numPairs = currentLevel + 2;
-        const gameData = [...allData].sort(() => Math.random() - 0.5).slice(0, numPairs);
-        
-        const leftCol = document.getElementById('left-col');
-        const rightCol = document.getElementById('right-col');
-        leftCol.innerHTML = ''; rightCol.innerHTML = '';
+/* ---- líneas: se dibujan creciendo, con borde y puntas redondas ---- */
+function centro(el,r0){const r=el.getBoundingClientRect();return[(r.left+r.right)/2-r0.left,(r.top+r.bottom)/2-r0.top]}
+let anim=0;
+function animarLineas(){if(!anim)anim=requestAnimationFrame(pintar)}
+function pintar(){anim=0;const r0=cv.getBoundingClientRect();ctx.clearRect(0,0,cv.width,cv.height);let falta=false;
+  lineas.forEach(l=>{l[2]=Math.min(1,l[2]+.08);if(l[2]<1)falta=true;const[a,b]=[centro(l[0],r0),centro(l[1],r0)],x=a[0]+(b[0]-a[0])*l[2],y=a[1]+(b[1]-a[1])*l[2];
+   ctx.lineCap='round';ctx.strokeStyle='#1c8048';ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(x,y);ctx.stroke();
+   ctx.strokeStyle='#5fd98a';ctx.lineWidth=8;ctx.stroke();ctx.fillStyle='#fff';[a,[x,y]].forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],6,0,6.3);ctx.fill()})});
+  if(falta)animarLineas()}
+function ajustar(){medir();cv.width=cv.offsetWidth;cv.height=cv.offsetHeight;pintar()}
+addEventListener('resize',ajustar);
 
-        gameData.forEach(pair => leftCol.appendChild(createItem(pair.l, pair.id, 'left')));
-        [...gameData].sort(() => Math.random() - 0.5).forEach(pair => rightCol.appendChild(createItem(pair.r, pair.id, 'right')));
-        
-        renderEmojis(); // Transformamos todos los emojis recién creados en la pantalla
-        resizeCanvas();
-    }
-
-    function createItem(emoji, id, side) {
-        const div = document.createElement('div');
-        const sizeClass = (currentLevel <= 2) ? 'large-emoji' : 'normal-emoji';
-        div.className = `item ${sizeClass}`;
-        div.innerText = emoji; // Insertamos el texto normal, Twemoji hará la magia luego
-        div.dataset.id = id;
-        div.dataset.side = side;
-        div.onclick = () => handleSelect(div);
-        return div;
-    }
-
-    function handleSelect(element) {
-        if (element.classList.contains('matched')) return;
-
-        if (selectedItem && selectedItem.dataset.side === element.dataset.side) {
-            selectedItem.classList.remove('selected');
-            selectedItem = element;
-            element.classList.add('selected');
-            return;
-        }
-
-        if (!selectedItem) {
-            selectedItem = element;
-            element.classList.add('selected');
-        } else {
-            if (selectedItem.dataset.id === element.dataset.id) {
-                // ACIERTO
-                element.classList.add('matched');
-                selectedItem.classList.add('matched');
-                currentLines.push({el1: selectedItem, el2: element});
-                drawLine(selectedItem, element);
-                selectedItem.classList.remove('selected');
-                selectedItem = null;
-                matches++;
-                playSound('win');
-
-                if (matches === (currentLevel + 2)) {
-                    if (currentLevel < 4) {
-                        setTimeout(() => { currentLevel++; initLevel(); }, 800);
-                    } else {
-                        setTimeout(() => { 
-                            showOverlay("¡EXCELENTE!", "¡Eres un maestro de los oficios!", "🏆", true);
-                        }, 500);
-                    }
-                }
-            } else {
-                // ERROR
-                showOverlay("¡UPS!", "¡Volvamos a intentarlo!", "😢", false);
-            }
-        }
-    }
-
-    function drawLine(el1, el2) {
-        const rect1 = el1.getBoundingClientRect();
-        const rect2 = el2.getBoundingClientRect();
-        const containerRect = canvas.getBoundingClientRect();
-        const x1 = (rect1.left + rect1.right) / 2 - containerRect.left;
-        const y1 = (rect1.top + rect1.bottom) / 2 - containerRect.top;
-        const x2 = (rect2.left + rect2.right) / 2 - containerRect.left;
-        const y2 = (rect2.top + rect2.bottom) / 2 - containerRect.top;
-
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.strokeStyle = '#27ae60';
-        ctx.lineWidth = 10;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-    }
-
-    function resizeCanvas() {
-        canvas.width = canvas.offsetWidth;
-        canvas.height = canvas.offsetHeight;
-        currentLines.forEach(line => drawLine(line.el1, line.el2));
-    }
-
-    function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
-
-    window.addEventListener('resize', resizeCanvas);
-    
-    // Iniciar juego y parsear emojis iniciales (el título)
-    initLevel();
-    renderEmojis();
+tw(document.body);iniciarNivel();
 </script>
 </body>
 </html>

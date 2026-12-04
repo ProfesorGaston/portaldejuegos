@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<script src="lib/rendimiento.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>El Héroe del Reciclaje - Prof. Gastón</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
+        @import url('fuentes/fuentes.css');
 
         :root {
             --bg-color: #a8e6cf;
@@ -168,6 +169,28 @@
         }
         .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #bdc3c7; }
 
+        /* ===== Mejoras visuales: parque ilustrado y tachos con tapa ===== */
+        #game-container{background:linear-gradient(#8fd3ff 0%,#d9f3ff 48%,#9be07a 48.2%,#6cc35a 100%)}
+        #game-container::before{content:"";position:absolute;left:-5%;right:-5%;top:36%;height:16%;background:radial-gradient(ellipse at 20% 100%,#7cc96a 0 40%,transparent 41%),radial-gradient(ellipse at 75% 100%,#86d474 0 45%,transparent 46%);pointer-events:none}
+        .tree{position:absolute;top:24%;font-size:min(16vh,12vw);pointer-events:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.15))}
+        #ui-layer{background:rgba(255,255,255,.92);border-bottom:0;margin:12px auto 0;width:min(92%,900px);height:64px;border-radius:999px;box-shadow:0 6px 18px rgba(0,60,0,.18);font-size:1.5rem}
+        #waste-label{color:#245a2e;font-size:1.6rem;background:rgba(255,255,255,.8);padding:4px 18px;border-radius:999px}
+        #current-waste{font-size:min(22vh,9rem);filter:drop-shadow(0 10px 8px rgba(0,0,0,.25));animation:flotar 2.4s ease-in-out infinite}
+        @keyframes flotar{50%{translate:0 -8px}}
+        #waste-name{margin-top:6px;font-size:1.4rem;color:#245a2e;background:rgba(255,255,255,.8);padding:2px 14px;border-radius:999px;min-height:1.6em}
+        #bins-container{gap:min(4vw,40px);justify-content:center;margin-top:28px}
+        .bin{cursor:pointer;width:min(26vw,210px);max-width:none;border-radius:12px 12px 26px 26px;border-bottom:0;padding-bottom:16px;margin-top:34px;
+             box-shadow:inset 10px 0 0 rgba(255,255,255,.18),inset -12px 0 0 rgba(0,0,0,.12),0 10px 0 rgba(0,0,0,.18);transition:transform .2s}
+        .bin::before{content:"";position:absolute;top:-30px;left:-6%;right:-6%;height:26px;border-radius:14px 14px 6px 6px;background:inherit;filter:brightness(.88);box-shadow:0 4px 0 rgba(0,0,0,.15);transition:transform .25s;transform-origin:10% 100%}
+        .bin::after{content:"";position:absolute;top:-40px;left:40%;width:20%;height:12px;border-radius:8px 8px 0 0;background:inherit;filter:brightness(.75)}
+        .bin.drag-over,.bin:hover{transform:translateY(-6px)}
+        .bin.drag-over::before,.bin:hover::before{transform:rotate(-14deg) translateY(-6px)}
+        .bin.hint{animation:pista .9s ease-in-out 2}
+        @keyframes pista{50%{transform:translateY(-14px) scale(1.06);box-shadow:0 0 0 8px rgba(255,255,255,.9),0 10px 0 rgba(0,0,0,.18)}}
+        .bin-icon{font-size:min(10vh,4rem);background:rgba(255,255,255,.85);border-radius:50%;width:1.6em;height:1.6em;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+        .bin-label{font-size:1.5rem;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+        #menu,#overlay{background:linear-gradient(160deg,#36c46e,#1f9a52)}
+        #menu h1{font-size:3.4rem}
         #watermark {
             position: absolute; bottom: 10px; right: 20px;
             font-size: 14px; color: rgba(0,0,0,0.4); z-index: 40; font-family: sans-serif;
@@ -184,6 +207,7 @@
 <body>
 
 <div id="game-container">
+    <div class="tree" style="left:3%">🌳</div><div class="tree" style="right:4%;font-size:min(13vh,10vw)">🌲</div>
     <div id="ui-layer">
         <div class="stat-box">🚩 Nivel <span id="level">1</span></div>
         <div class="stat-box">⭐ <span id="score">0</span></div>
@@ -193,16 +217,17 @@
 
     <div id="game-area">
         <div id="waste-source-container">
-            <div id="waste-label">Arrastra el residuo:</div>
+            <div id="waste-label">Arrastrá el residuo al tacho:</div>
             <div id="current-waste" draggable="true">❓</div>
-            <div style="margin-top:10px; font-size: 14px; color: #999;">
+            <div id="waste-name"></div>
+            <div style="margin-top:8px; font-size: 1.05rem; color: #2f6b38;">
                 Restantes en nivel: <span id="items-left">12</span>
             </div>
         </div>
 
         <div id="bins-container">
             <div id="bin-paper" class="bin" data-type="paper">
-                <div class="bin-icon">♻️</div>
+                <div class="bin-icon">📦</div>
                 <div class="bin-label">PAPEL</div>
                 <div class="feedback-icon" id="fb-paper"></div>
             </div>
@@ -221,7 +246,7 @@
 
     <div id="menu">
         <h1>♻️ HÉROE DEL RECICLAJE</h1>
-        <p>¡Ayuda a limpiar el planeta!</p>
+        <p>¡Ayudá a limpiar el planeta! Arrastrá cada residuo al tacho correcto (o tocá el tacho).</p>
         <button class="btn" onclick="initGame()">¡Empezar!</button>
     </div>
 
@@ -238,37 +263,32 @@
 <script>
     // --- BASE DE DATOS MAESTRA (50 Items únicos) ---
     const fullWasteData = [
-        // --- PAPEL Y CARTÓN (17) ---
-        { icon: "📰", type: "paper" }, { icon: "📦", type: "paper" },
-        { icon: "📜", type: "paper" }, { icon: "🛍️", type: "paper" },
-        { icon: "📘", type: "paper" }, { icon: "✉️", type: "paper" },
-        { icon: "🥡", type: "paper" }, { icon: "🧻", type: "paper" },
-        { icon: "🎫", type: "paper" }, { icon: "📉", type: "paper" },
-        { icon: "🗒️", type: "paper" }, { icon: "🔖", type: "paper" },
-        { icon: "🏷️", type: "paper" }, { icon: "📆", type: "paper" },
-        { icon: "📋", type: "paper" }, { icon: "📨", type: "paper" },
-        { icon: "📇", type: "paper" },
-
-        // --- PLÁSTICO Y ENVASES (17) ---
-        { icon: "🥤", type: "plastic" }, { icon: "🧃", type: "plastic" },
-        { icon: "🧴", type: "plastic" }, { icon: "🥣", type: "plastic" },
-        { icon: "💿", type: "plastic" }, { icon: "💳", type: "plastic" },
-        { icon: "🕶️", type: "plastic" }, { icon: "🖊️", type: "plastic" },
-        { icon: "🍬", type: "plastic" }, { icon: "🍼", type: "plastic" },
-        { icon: "🗑️", type: "plastic" }, { icon: "📏", type: "plastic" },
-        { icon: "🕹️", type: "plastic" }, { icon: "📼", type: "plastic" },
-        { icon: "💾", type: "plastic" }, { icon: "🖱️", type: "plastic" },
-        { icon: "🎈", type: "plastic" },
-
-        // --- ORGÁNICO (16) ---
-        { icon: "🍌", type: "organic" }, { icon: "🦴", type: "organic" },
-        { icon: "🍎", type: "organic" }, { icon: "🍕", type: "organic" },
-        { icon: "🍂", type: "organic" }, { icon: "🥕", type: "organic" },
-        { icon: "🥚", type: "organic" }, { icon: "🍗", type: "organic" },
-        { icon: "🌷", type: "organic" }, { icon: "🥦", type: "organic" },
-        { icon: "🍉", type: "organic" }, { icon: "🍇", type: "organic" },
-        { icon: "🍒", type: "organic" }, { icon: "🍞", type: "organic" },
-        { icon: "🌽", type: "organic" }, { icon: "🥑", type: "organic" }
+        // --- PAPEL Y CARTÓN ---
+        { icon: "📰", type: "paper", n: "diario" }, { icon: "📦", type: "paper", n: "caja de cartón" },
+        { icon: "📜", type: "paper", n: "pergamino" }, { icon: "🗞️", type: "paper", n: "diario enrollado" },
+        { icon: "📘", type: "paper", n: "cuaderno" }, { icon: "✉️", type: "paper", n: "sobre" },
+        { icon: "📄", type: "paper", n: "hoja" }, { icon: "📃", type: "paper", n: "hoja" },
+        { icon: "🎫", type: "paper", n: "entrada" }, { icon: "📉", type: "paper", n: "gráfico impreso" },
+        { icon: "🗒️", type: "paper", n: "anotador" }, { icon: "🔖", type: "paper", n: "señalador" },
+        { icon: "🏷️", type: "paper", n: "etiqueta" }, { icon: "📆", type: "paper", n: "calendario" },
+        { icon: "📋", type: "paper", n: "planilla" }, { icon: "📨", type: "paper", n: "carta" },
+        { icon: "📇", type: "paper", n: "fichero" },
+        // --- PLÁSTICO ---
+        // Se quitaron objetos que confundían: aparatos electrónicos (mouse, joystick, CD, disquete, casete)
+        // van a puntos de reciclaje de electrónicos; la golosina es comida y el globo es de goma.
+        { icon: "🥤", type: "plastic", n: "vaso de plástico" }, { icon: "🧴", type: "plastic", n: "botella de plástico" },
+        { icon: "🍼", type: "plastic", n: "mamadera" }, { icon: "🪣", type: "plastic", n: "balde" },
+        { icon: "📏", type: "plastic", n: "regla" }, { icon: "🖊️", type: "plastic", n: "lapicera" },
+        { icon: "🪀", type: "plastic", n: "yoyó" }, { icon: "🪥", type: "plastic", n: "cepillo de dientes" },
+        // --- ORGÁNICO ---
+        { icon: "🍌", type: "organic", n: "cáscara de banana" }, { icon: "🦴", type: "organic", n: "hueso" },
+        { icon: "🍎", type: "organic", n: "manzana" }, { icon: "🍕", type: "organic", n: "resto de pizza" },
+        { icon: "🍂", type: "organic", n: "hojas secas" }, { icon: "🥕", type: "organic", n: "zanahoria" },
+        { icon: "🥚", type: "organic", n: "cáscara de huevo" }, { icon: "🍗", type: "organic", n: "resto de pollo" },
+        { icon: "🌷", type: "organic", n: "flor" }, { icon: "🥦", type: "organic", n: "brócoli" },
+        { icon: "🍉", type: "organic", n: "sandía" }, { icon: "🍇", type: "organic", n: "uvas" },
+        { icon: "🍒", type: "organic", n: "cerezas" }, { icon: "🍞", type: "organic", n: "pan" },
+        { icon: "🌽", type: "organic", n: "choclo" }, { icon: "🥑", type: "organic", n: "palta" }
     ];
 
     // Variables de Estado
@@ -381,6 +401,7 @@
         currentItem = currentLevelDeck.pop();
         
         currentWasteEl.innerText = currentItem.icon;
+        document.getElementById('waste-name').innerText = currentItem.n || '';
         
         currentWasteEl.style.transform = 'translate(0px, 0px) scale(0.5)';
         currentWasteEl.style.opacity = '0';
@@ -410,6 +431,8 @@
         bin.addEventListener('dragleave', () => {
             bin.classList.remove('drag-over');
         });
+        /* Tocar el tacho también tira el residuo (más fácil para los más chicos con el mouse) */
+        bin.addEventListener('click', () => { if (gameActive && currentItem) checkSort(bin, currentItem.type); });
         bin.addEventListener('drop', (e) => {
             e.preventDefault();
             bin.classList.remove('drag-over');
@@ -477,6 +500,8 @@
             document.getElementById('game-container').classList.add('shake');
             setTimeout(() => document.getElementById('game-container').classList.remove('shake'), 300);
             
+            const ok = document.querySelector('.bin[data-type="' + draggedType + '"]');
+            if (ok) { ok.classList.remove('hint'); void ok.offsetWidth; ok.classList.add('hint'); }
             if(lives <= 0) gameOver("lives");
             else {
                 currentWasteEl.style.transform = 'translate(0px, 0px)';

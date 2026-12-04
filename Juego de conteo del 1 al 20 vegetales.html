@@ -1,292 +1,229 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>La Huerta de Números - Prof. Gastón</title>
-    <style>
-        :root {
-            --bg: #f1f8e9;
-            --panel: #ffffff;
-            --primary: #558b2f;
-            --accent: #ff8f00;
-            --correct: #4caf50;
-            --wrong: #d84315;
-        }
-
-        body {
-            background-color: var(--bg);
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            overflow: hidden;
-        }
-
-        #game-container {
-            background: var(--panel);
-            width: 90%;
-            max-width: 800px;
-            padding: 25px;
-            border-radius: 40px;
-            border: 8px solid var(--primary);
-            box-shadow: 0 10px 0 #33691e;
-            text-align: center;
-            position: relative;
-        }
-
-        #credits {
-            position: absolute;
-            bottom: 15px;
-            right: 25px;
-            font-size: 0.9rem;
-            color: #7f8c8d;
-            font-style: italic;
-            pointer-events: none;
-        }
-
-        #overlay {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255,255,255,0.98);
-            z-index: 100;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            border-radius: 32px;
-        }
-
-        .play-btn {
-            background: var(--accent);
-            color: white;
-            border: none;
-            padding: 20px 60px;
-            font-size: 40px;
-            border-radius: 20px;
-            cursor: pointer;
-            box-shadow: 0 8px 0 #c67100;
-            transition: 0.1s;
-        }
-
-        .play-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #c67100; }
-
-        #progress-wrapper {
-            width: 100%; height: 25px;
-            background: #e0e0e0;
-            border-radius: 12px;
-            margin-bottom: 15px;
-            border: 3px solid #ced4da;
-            overflow: hidden;
-        }
-
-        #progress-bar {
-            width: 0%; height: 100%;
-            background: var(--correct);
-            transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-
-        #display-area {
-            background: #fafafa;
-            min-height: 250px;
-            border-radius: 20px;
-            border: 4px dashed #a5d6a7;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            padding: 20px;
-            margin: 15px 0;
-        }
-
-        .item-huerta {
-            font-size: 45px;
-            margin: 4px;
-            display: inline-block;
-            animation: bounceIn 0.4s ease-out;
-        }
-
-        @keyframes bounceIn {
-            0% { transform: scale(0); }
-            100% { transform: scale(1); }
-        }
-
-        .btn-option {
-            background: #fff9c4;
-            border: 4px solid #fbc02d;
-            border-radius: 15px;
-            font-size: 35px;
-            font-weight: bold;
-            padding: 10px 25px;
-            margin: 8px;
-            cursor: pointer;
-            box-shadow: 0 5px 0 #f9a825;
-            min-width: 90px;
-        }
-
-        #message { font-size: 1.6rem; font-weight: bold; height: 35px; margin-bottom: 10px; color: #33691e; }
-
-        .shake { animation: shake 0.4s; }
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px); }
-            75% { transform: translateX(10px); }
-        }
-    </style>
+<script src="lib/rendimiento.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Huerta de Números - Prof. Gastón</title>
+<link rel="stylesheet" href="fuentes/fuentes.css">
+<style>
+/* =========================================================
+   La Huerta de Números — Conteo del 1 al 20 (1.er grado)
+   Rediseño: escenario ilustrado, conteo tocando cada objeto,
+   grupos de a 5, lectura en voz alta y festejo por nivel.
+   ========================================================= */
+:root{
+  --c1:#3f9b3a; --c1d:#2b6e28; --c2:#e2641b; --c2d:#a84510;
+  --ok:#2e9e4f; --bad:#e5484d; --ink:#23304a;
+  --u:min(1vw,1.6vh);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:'Fredoka One','Trebuchet MS',system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;
+  display:flex;align-items:center;justify-content:center;background:linear-gradient(#78c8ff,#cdeeff 60%,#effaff)}
+/* ---------- escenario ---------- */
+.scene{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.sun{position:absolute;right:8vw;top:7vh;width:12vmin;height:12vmin;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff7c2,#ffd23f 55%,#ffb300);box-shadow:0 0 6vmin 2vmin rgba(255,214,80,.55)}
+.cloud{position:absolute;height:7vmin;width:20vmin;background:#fff;border-radius:7vmin;opacity:.92;animation:cloud linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:9vmin;height:9vmin;left:3vmin;top:-4.5vmin}
+.cloud::after{width:7vmin;height:7vmin;left:10vmin;top:-3vmin}
+@keyframes cloud{from{transform:translateX(-30vmin)}to{transform:translateX(130vw)}}
+.hill{position:absolute;bottom:16vh;border-radius:50% 50% 0 0;}
+.h1{left:-10vw;width:70vw;height:34vh;background:#8fd46e}
+.h2{right:-15vw;width:80vw;height:28vh;background:#72c35a}
+.ground{position:absolute;left:0;right:0;bottom:0;height:17vh;background:repeating-linear-gradient(0deg,#8a5a34 0 2.2vh,#7a4d2b 2.2vh 4.4vh)}
+.fence{position:absolute;left:0;right:0;bottom:16.5vh;height:7vh;background:linear-gradient(transparent 30%,#fff3dc 30% 42%,transparent 42% 70%,#fff3dc 70% 82%,transparent 82%),repeating-linear-gradient(90deg,#fff3dc 0 1.3vw,transparent 1.3vw 6vw)}.sprout{position:absolute;bottom:4vh;font-size:5vmin}
+/* ---------- tablero ---------- */
+#board{position:relative;z-index:2;width:min(94vw,135vh);height:min(92vh,70vw);background:rgba(255,255,255,.93);border-radius:calc(var(--u)*4);
+  border:calc(var(--u)*.8) solid var(--c1);box-shadow:0 calc(var(--u)*1.2) 0 var(--c1d),0 calc(var(--u)*3) calc(var(--u)*5) rgba(0,0,0,.25);
+  display:flex;flex-direction:column;align-items:center;padding:calc(var(--u)*2.2) calc(var(--u)*3) calc(var(--u)*1.6)}
+.top{width:100%;display:flex;align-items:center;gap:calc(var(--u)*1.5)}
+.lvl{background:var(--c1);color:#fff;border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*1.8);font-size:calc(var(--u)*2.2);white-space:nowrap;box-shadow:0 calc(var(--u)*.4) 0 var(--c1d)}
+.track{flex:1;height:calc(var(--u)*2.6);background:#e7ecf3;border-radius:999px;position:relative;overflow:hidden;border:calc(var(--u)*.35) solid #d3dbe6}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#7be08f,var(--ok));border-radius:999px;transition:width .5s cubic-bezier(.2,1.4,.4,1)}
+.runner{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:calc(var(--u)*3.4);transition:left .5s cubic-bezier(.2,1.4,.4,1);left:2%;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+.stars{font-size:calc(var(--u)*2.2);white-space:nowrap}
+.q{display:flex;align-items:center;gap:calc(var(--u)*1.2);margin:calc(var(--u)*1.4) 0 calc(var(--u)*.8);font-size:calc(var(--u)*3.6);text-align:center}
+.say{border:0;background:var(--c2);color:#fff;border-radius:50%;width:calc(var(--u)*5.4);height:calc(var(--u)*5.4);font-size:calc(var(--u)*2.8);cursor:pointer;box-shadow:0 calc(var(--u)*.45) 0 var(--c2d);flex:none}
+.say:active{transform:translateY(3px);box-shadow:none}
+#area{flex:1;width:100%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:calc(var(--u)*1.6);padding:calc(var(--u)*1);
+  background:linear-gradient(#fbfff6,#eef7e3);border-radius:calc(var(--u)*3);border:calc(var(--u)*.45) dashed rgba(0,0,0,.14);min-height:0;position:relative}
+.grp{display:flex;gap:calc(var(--u)*.6);padding:calc(var(--u)*.9);background:rgba(255,255,255,.7);border-radius:calc(var(--u)*2.2);box-shadow:inset 0 0 0 calc(var(--u)*.3) rgba(0,0,0,.06)}
+.it{position:relative;width:var(--s);height:var(--s);display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)*.78);cursor:pointer;
+  font-family:system-ui,'Segoe UI Emoji','Apple Color Emoji',sans-serif;line-height:1;transition:transform .15s;animation:in .45s both cubic-bezier(.2,1.5,.4,1);animation-delay:calc(var(--k)*45ms)}
+img.emoji{height:1em;width:1em;margin:0 .05em 0 .1em;vertical-align:-.12em}
+.it img.emoji{width:82%;height:82%;margin:0}
+.it:hover{transform:scale(1.08)}
+.it.on{transform:scale(.92);filter:saturate(1.2)}
+.it .n{position:absolute;right:-6%;top:-8%;min-width:calc(var(--s)*.42);height:calc(var(--s)*.42);border-radius:999px;background:var(--c2);color:#fff;font-size:calc(var(--s)*.27);
+  display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 var(--c2d);font-family:'Fredoka One',sans-serif;animation:pop .25s}
+.it.jump{animation:hop .6s calc(var(--k)*35ms) both}
+@keyframes in{from{transform:scale(0) translateY(30%);opacity:0}to{transform:none;opacity:1}}
+@keyframes hop{0%,100%{transform:none}40%{transform:translateY(-35%) rotate(-8deg)}70%{transform:translateY(5%)}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.tools{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:calc(var(--u)*.8);min-height:calc(var(--u)*3.4)}
+.reset{border:0;background:#eef2f7;color:#56657e;border-radius:999px;padding:calc(var(--u)*.5) calc(var(--u)*1.6);font:inherit;font-size:calc(var(--u)*1.7);cursor:pointer;visibility:hidden}
+.tip{font-size:calc(var(--u)*1.8);color:#6b7891}
+#msg{font-size:calc(var(--u)*2.6);height:calc(var(--u)*3.6);margin:calc(var(--u)*.4) 0}
+#msg.ok{color:var(--ok)}#msg.bad{color:var(--bad)}
+#opts{display:flex;gap:calc(var(--u)*2);justify-content:center;flex-wrap:wrap}
+.op{min-width:calc(var(--u)*12);font:inherit;font-size:calc(var(--u)*5.4);padding:calc(var(--u)*.6) calc(var(--u)*2);border-radius:calc(var(--u)*2.4);cursor:pointer;
+  border:calc(var(--u)*.55) solid var(--c2);background:#fff;color:var(--c2d);box-shadow:0 calc(var(--u)*.7) 0 var(--c2d);transition:transform .1s}
+.op:hover{transform:translateY(-3px)}
+.op:active{transform:translateY(4px);box-shadow:0 calc(var(--u)*.2) 0 var(--c2d)}
+.op.no{border-color:#f3b4b4;color:#e5a0a0;box-shadow:0 calc(var(--u)*.4) 0 #f3b4b4;animation:shake .4s;pointer-events:none}
+.op.si{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 calc(var(--u)*.7) 0 #1d7a3a}
+@keyframes shake{25%{transform:translateX(-12px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}}
+#credits{position:absolute;right:calc(var(--u)*2.4);bottom:calc(var(--u)*.6);font-size:calc(var(--u)*1.35);color:#8a96aa;font-family:system-ui,sans-serif;font-style:italic;pointer-events:none}
+/* ---------- pantallas ---------- */
+.ov{position:absolute;inset:0;z-index:5;border-radius:inherit;background:rgba(255,255,255,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:calc(var(--u)*2)}
+.ov.hide{display:none}
+.ov h1{margin:0;font-size:calc(var(--u)*7);color:var(--c1);text-shadow:0 calc(var(--u)*.5) 0 rgba(0,0,0,.08);font-weight:normal}
+.ov p{margin:0;font-size:calc(var(--u)*2.6);color:#5a6a85;max-width:80%}
+.big{font-size:calc(var(--u)*11);font-family:system-ui,'Segoe UI Emoji',sans-serif;animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8%)}}
+.go{font:inherit;font-size:calc(var(--u)*4);color:#fff;background:var(--c2);border:0;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.2) calc(var(--u)*6);cursor:pointer;box-shadow:0 calc(var(--u)*.9) 0 var(--c2d)}
+.go:active{transform:translateY(5px);box-shadow:0 calc(var(--u)*.3) 0 var(--c2d)}
+.lvsel{display:flex;gap:calc(var(--u)*1.2)}
+.lvsel button{font:inherit;font-size:calc(var(--u)*2);border:calc(var(--u)*.4) solid #d6dde8;background:#fff;color:#56657e;border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*.6) calc(var(--u)*1.6);cursor:pointer}
+.lvsel button.on{border-color:var(--c1);background:var(--c1);color:#fff}
+.lvsel small{display:block;font-size:.7em;opacity:.85}
+.confe{position:fixed;top:-5vh;z-index:9;font-size:4vmin;pointer-events:none;animation:fall linear forwards;font-family:system-ui,'Segoe UI Emoji',sans-serif}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
 </head>
 <body>
-
-<div id="game-container">
-    <div id="overlay">
-        <h1 style="color: var(--primary); font-size: 3.5rem; margin-bottom: 30px;">🍎 La Huerta de Números</h1>
-        <button class="play-btn" onclick="iniciarApp()">¡COSECHAR!</button>
-    </div>
-
-    <div id="progress-wrapper">
-        <div id="progress-bar"></div>
-    </div>
-
-    <div id="message"></div>
-    <div id="display-area"></div>
-    <div id="options-container"></div>
-    <p id="lvl-info" style="color: #689f38; font-weight: bold; font-size: 1.1rem;"></p>
-    
-    <div id="credits">Creado por el Prof. Gastón</div>
+<div class="scene">
+  <div class="sun"></div>
+  <div class="cloud" style="top:9vh;animation-duration:70s;animation-delay:-20s"></div>
+  <div class="cloud" style="top:20vh;transform:scale(.7);animation-duration:95s;animation-delay:-60s"></div>
+  <div class="cloud" style="top:4vh;animation-duration:85s;animation-delay:-5s"></div>
+  <div class="hill h1"></div><div class="hill h2"></div>
+  <div class="ground"></div>
+  <div class="fence"></div><div class="sprout" style="left:6vw;bottom:10vh">🌱</div><div class="sprout" style="left:18vw;bottom:4vh">🌱</div><div class="sprout" style="left:30vw;bottom:11vh">🌱</div><div class="sprout" style="left:44vw;bottom:5vh">🌱</div><div class="sprout" style="left:58vw;bottom:10vh">🌱</div><div class="sprout" style="left:70vw;bottom:3vh">🌱</div><div class="sprout" style="left:82vw;bottom:9vh">🌱</div><div class="sprout" style="left:93vw;bottom:4vh">🌱</div>
 </div>
 
+<main id="board">
+  <div class="top">
+    <span class="lvl" id="lvl">Nivel 1</span>
+    <div class="track"><div class="fill" id="fill"></div><span class="runner" id="runner">🚜</span></div>
+    <span class="stars" id="stars">⭐ 0</span>
+  </div>
+  <div class="q"><button class="say" id="say" title="Escuchar la pregunta">🔊</button><span id="qt">¿Cuántos hay en la cosecha?</span></div>
+  <div id="area"></div>
+  <div class="tools"><button class="reset" id="reset">↺ Contar de nuevo</button><span class="tip" id="tip">👆 Tocá cada uno para contarlo</span></div>
+  <div id="msg"></div>
+  <div id="opts"></div>
+  <div id="credits">Creado por el Prof. Gastón</div>
+
+  <div class="ov" id="start">
+    <div class="big">🧺</div>
+    <h1>La Huerta de Números</h1>
+    <p>Contá lo que cosechamos y elegí el número correcto. ¡Tocá cada uno para no perderte!</p>
+    <div class="lvsel" id="lvsel">
+      <button data-l="1" class="on">Nivel 1<small>1 al 5</small></button>
+      <button data-l="2">Nivel 2<small>1 al 10</small></button>
+      <button data-l="3">Nivel 3<small>6 al 15</small></button>
+      <button data-l="4">Nivel 4<small>11 al 20</small></button>
+    </div>
+    <button class="go" id="go">¡A COSECHAR!</button>
+  </div>
+  <div class="ov hide" id="lvup">
+    <div class="big" id="lvupIcon">🏅</div>
+    <h1 id="lvupT">¡Nivel superado!</h1>
+    <p id="lvupP"></p>
+    <button class="go" id="next">¡Seguir!</button>
+  </div>
+</main>
+
+<script src="lib/twemoji.min.js"></script>
 <script>
-    let audioCtx;
-    let etapa = 0;
-    let nivel = 1;
-    let metaActual = 0;
-    let ultimoNumero = 0;
-    const etapasPorNivel = 20;
-    
-    // Lista de elementos de la huerta y jardín
-    const itemsOriginales = ['🍎', '🥕', '🌽', '🥦', '🍓', '🍇', '🌻', '🍅', '🥔', '🍐', '🍄', '🍒', '🍋', '🍉', '🍑', '🍊', '🍍', '🌵'];
-    let bolsaItems = [...itemsOriginales];
+"use strict";
+const ITEMS=["🍎", "🥕", "🌽", "🥦", "🍓", "🍇", "🌻", "🍅", "🥔", "🍐", "🍄", "🍒", "🍋", "🍉", "🍑", "🍊", "🍍", "🌵"];
+const RANG={1:[1,5],2:[1,10],3:[6,15],4:[11,20]};
+const RONDAS=10;
+const $=id=>document.getElementById(id);
+let nivel=1,ronda=0,meta=0,ultimo=0,bolsa=[],bloqueado=true,estrellas=0,contados=0,errores=0,AC=null;
 
-    function iniciarApp() {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        document.getElementById('overlay').style.display = 'none';
-        nuevaRonda();
-    }
+/* ---- sonido sin archivos ---- */
+function tono(f,d,tipo,v,f2,del){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+(del||0),o=AC.createOscillator(),g=AC.createGain();
+ o.type=tipo||'triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={tap:n=>tono(330*Math.pow(1.06,n),.12,'triangle',.09),ok:()=>[523,659,784,1047].forEach((f,i)=>tono(f,.18,'triangle',.1,0,i*.09)),no:()=>tono(200,.25,'square',.05,120),lv:()=>[392,523,659,784,1047].forEach((f,i)=>tono(f,.22,'triangle',.1,0,i*.11))};
+function hablar(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-AR';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
 
-    function sonar(tipo) {
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        if (tipo === 'bien') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
-            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-        } else {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(200, audioCtx.currentTime);
-            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-        }
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.2);
-    }
+/* ---- emojis lindos también en PCs viejas (si hay internet) ---- */
+let twFalla=false;
+const twOpc={folder:'svg',ext:'.svg',onerror:function(){twFalla=true;if(this.parentNode)this.parentNode.replaceChild(document.createTextNode(this.alt),this)}};
+function tw(el){if(window.twemoji&&!twFalla)try{twemoji.parse(el,twOpc)}catch(e){}}
 
-    function obtenerItemSinRepetir() {
-        if (bolsaItems.length === 0) {
-            bolsaItems = [...itemsOriginales];
-        }
-        const index = Math.floor(Math.random() * bolsaItems.length);
-        const item = bolsaItems[index];
-        bolsaItems.splice(index, 1);
-        return item;
-    }
+function item(){if(!bolsa.length)bolsa=ITEMS.slice();return bolsa.splice(Math.floor(Math.random()*bolsa.length),1)[0]}
+function tam(n){return n<=5?'calc(var(--u)*11)':n<=10?'calc(var(--u)*8.6)':n<=15?'calc(var(--u)*7)':'calc(var(--u)*6.2)'}
 
-    function nuevaRonda() {
-        const area = document.getElementById('display-area');
-        const opts = document.getElementById('options-container');
-        const msg = document.getElementById('message');
-        const bar = document.getElementById('progress-bar');
-        const info = document.getElementById('lvl-info');
+function progreso(){const p=ronda/RONDAS*100;$('fill').style.width=p+'%';$('runner').style.left=Math.max(3,Math.min(97,p))+'%';$('lvl').textContent='Nivel '+nivel;$('stars').textContent='⭐ '+estrellas}
 
-        area.innerHTML = '';
-        opts.innerHTML = '';
-        msg.innerText = "¿Cuántos hay en la cosecha?";
-        
-        bar.style.width = (etapa * 5) + "%";
-        info.innerText = `Nivel ${nivel} • Aciertos ${etapa}/${etapasPorNivel}`;
-
-        let min, max;
-        switch(nivel) {
-            case 1: min = 1; max = 5; break;
-            case 2: min = 4; max = 10; break;
-            case 3: min = 7; max = 15; break;
-            case 4: min = 11; max = 25; break;
-            default: min = 11; max = 25;
-        }
-
-        let nuevoNumero;
-        do {
-            nuevoNumero = Math.floor(Math.random() * (max - min + 1)) + min;
-        } while (nuevoNumero === ultimoNumero && max > min);
-        
-        metaActual = nuevoNumero;
-        ultimoNumero = nuevoNumero;
-
-        const icono = obtenerItemSinRepetir();
-
-        for (let i = 0; i < metaActual; i++) {
-            const span = document.createElement('span');
-            span.className = 'item-huerta';
-            span.innerText = icono;
-            area.appendChild(span);
-        }
-
-        let botones = [metaActual];
-        while (botones.length < 4) {
-            let error = metaActual + (Math.floor(Math.random() * 7) - 3);
-            if (error > 0 && error <= 30 && !botones.includes(error)) botones.push(error);
-        }
-        botones.sort((a, b) => a - b);
-
-        botones.forEach(num => {
-            const btn = document.createElement('button');
-            btn.className = 'btn-option';
-            btn.innerText = num;
-            btn.onclick = () => validar(num);
-            opts.appendChild(btn);
-        });
-    }
-
-    function validar(n) {
-        if (n === metaActual) {
-            sonar('bien');
-            document.getElementById('message').innerText = "¡Qué buena cosecha! 🌟";
-            document.getElementById('message').style.color = "var(--correct)";
-            etapa++;
-            
-            document.getElementById('progress-bar').style.width = (etapa * 5) + "%";
-
-            if (etapa >= etapasPorNivel) {
-                etapa = 0;
-                nivel++;
-                if(nivel > 4) {
-                    alert("¡Increíble! Eres el mejor agricultor. La huerta del Prof. Gastón está completa.");
-                    nivel = 1;
-                }
-            }
-            setTimeout(nuevaRonda, 1000);
-        } else {
-            sonar('mal');
-            document.getElementById('message').innerText = "Cuenta otra vez... 🧐";
-            document.getElementById('message').style.color = "var(--wrong)";
-            document.getElementById('game-container').classList.add('shake');
-            setTimeout(() => document.getElementById('game-container').classList.remove('shake'), 400);
-        }
-    }
+function nuevaRonda(){
+  const [mn,mx]=RANG[nivel];let n;do{n=mn+Math.floor(Math.random()*(mx-mn+1))}while(n===ultimo&&mx>mn);
+  meta=ultimo=n;contados=0;errores=0;progreso();
+  const ic=item(),area=$('area');area.innerHTML='';area.style.setProperty('--s',tam(n));
+  let grp=null;
+  for(let i=0;i<n;i++){
+    if(i%5===0){grp=document.createElement('div');grp.className='grp';area.appendChild(grp)}
+    const s=document.createElement('span');s.className='it';s.style.setProperty('--k',i);s.textContent=ic;s.onclick=()=>tocar(s);grp.appendChild(s);
+  }
+  tw(area);
+  $('reset').style.visibility='hidden';$('tip').style.visibility='visible';
+  const msg=$('msg');msg.textContent='';msg.className='';
+  let ops=[n];while(ops.length<4){const e=n+Math.floor(Math.random()*7)-3;if(e>0&&e<=20&&!ops.includes(e))ops.push(e)}
+  ops.sort((a,b)=>a-b);const o=$('opts');o.innerHTML='';
+  ops.forEach(v=>{const b=document.createElement('button');b.className='op';b.textContent=v;b.onclick=()=>responder(v,b);o.appendChild(b)});
+  bloqueado=false;
+}
+function tocar(s){
+  if(bloqueado||s.classList.contains('on'))return;
+  contados++;s.classList.add('on');const b=document.createElement('span');b.className='n';b.textContent=contados;s.appendChild(b);
+  SFX.tap(contados);$('reset').style.visibility='visible';$('tip').style.visibility='hidden';
+  if(contados===meta)hablar(String(meta));
+}
+function reiniciarConteo(){contados=0;document.querySelectorAll('#area .it').forEach(s=>{s.classList.remove('on');const n=s.querySelector('.n');if(n)n.remove()});$('reset').style.visibility='hidden'}
+function responder(v,btn){
+  if(bloqueado)return;
+  const msg=$('msg');
+  if(v===meta){
+    bloqueado=true;btn.classList.add('si');SFX.ok();
+    if(!errores)estrellas++;
+    msg.textContent='¡Qué buena cosecha! 🌟';msg.className='ok';
+    document.querySelectorAll('#area .it').forEach(s=>{s.classList.remove('jump');void s.offsetWidth;s.classList.add('jump')});
+    hablar('¡Muy bien! Son '+meta);
+    ronda++;progreso();
+    setTimeout(()=>{if(ronda>=RONDAS)finNivel();else nuevaRonda()},1500);
+  }else{
+    errores++;btn.classList.add('no');SFX.no();
+    msg.textContent='¡Casi! Contá de nuevo tocando cada uno 👆';msg.className='bad';
+    reiniciarConteo();
+  }
+}
+function confeti(n){for(let i=0;i<n;i++){const c=document.createElement('span');c.className='confe';c.textContent=['🎉','⭐','🎈','✨',ITEMS[i%ITEMS.length]][i%5];
+  c.style.left=Math.random()*100+'vw';c.style.animationDuration=(2.2+Math.random()*2)+'s';c.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),5000)}}
+function finNivel(){
+  bloqueado=true;SFX.lv();confeti(36);
+  const ultimoNivel=nivel>=4;
+  $('lvupIcon').textContent=ultimoNivel?'🏆':'🏅';
+  $('lvupT').textContent=ultimoNivel?'¡Completaste todo!':'¡Nivel '+nivel+' superado!';
+  $('lvupP').textContent=(ultimoNivel?'¡Sos el mejor agricultor! ':'')+'Ganaste '+estrellas+' estrellas ⭐ (una por cada respuesta al primer intento).';
+  $('next').textContent=ultimoNivel?'Jugar de nuevo':'¡Seguir al nivel '+(nivel+1)+'!';
+  tw($('lvup'));$('lvup').classList.remove('hide');
+  hablar(ultimoNivel?'¡Completaste todos los niveles!':'¡Nivel superado!');
+}
+$('next').onclick=()=>{$('lvup').classList.add('hide');nivel=nivel>=4?1:nivel+1;ronda=0;if(nivel===1)estrellas=0;nuevaRonda()};
+$('reset').onclick=reiniciarConteo;
+$('say').onclick=()=>hablar('¿Cuántos hay en la cosecha?');
+document.querySelectorAll('#lvsel button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#lvsel button').forEach(x=>x.classList.toggle('on',x===b));nivel=+b.dataset.l});
+$('go').onclick=()=>{tono(1,.01,'sine',.001);$('start').classList.add('hide');ronda=0;estrellas=0;nuevaRonda();setTimeout(()=>hablar('¿Cuántos hay en la cosecha?'),300)};
+document.addEventListener('keydown',e=>{if(bloqueado)return;const b=[...document.querySelectorAll('.op')].find(x=>x.textContent===e.key);if(b)b.click()});
+tw(document.body);progreso();
 </script>
 </body>
 </html>

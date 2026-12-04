@@ -9,11 +9,7 @@
 <link rel="icon" type="image/png" href="logo.png">
 
 <!-- Conexiones anticipadas: ahorran ~200ms en el primer render -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800;900&display=swap"></noscript>
+<link rel="stylesheet" href="fuentes/fuentes.css">
 
 <style>
 /* ============================================================
@@ -311,6 +307,12 @@ html.fx-glitch .tile.hot .tile-icon{animation:rgbGlitch .42s ease-out}
 }
 .tile-badge.new{background:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
 .tile-badge.hide{display:none}
+.tile-grade{
+  position:absolute;left:6px;bottom:calc(var(--tile-h) * .075 + 22px);z-index:4;font-size:clamp(7.5px,calc(var(--tile-w) * .044),9.5px);font-weight:800;letter-spacing:.3px;
+  padding:2px 7px;border-radius:20px;background:rgba(255,255,255,.92);color:#1a1a2e;transform:translateZ(30px);box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none
+}
+.hero-tile .tile-grade{font-size:11px;padding:3px 10px;bottom:calc(var(--tile-h) * .11 + 34px)}
+#chip-grade.active{background:#ffb703;border-color:#ffb703;color:#1a1a2e;box-shadow:0 3px 12px rgba(255,183,3,.45)}
 .tile-g{
   position:absolute;top:6px;right:6px;z-index:4;font-size:clamp(8px,calc(var(--tile-w) * .046),9.5px);font-weight:900;color:#fff;
   padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.5);display:flex;align-items:center;gap:3px;transform:translateZ(30px);
@@ -840,6 +842,7 @@ html.glass-on .launch-overlay{backdrop-filter:blur(12px);-webkit-backdrop-filter
 <div class="toolbar" id="toolbar">
   <button class="chip active" data-filter="all"><svg class="ic xs"><use href="#i-grid"/></svg>Todos</button>
   <span class="toolbar-sep"></span>
+  <button class="chip" id="chip-grade" title="Mostrar solo los juegos de un grado (se recuerda en esta computadora)">🎒 <span id="grade-label">Grado: todos</span></button>
   <button class="chip" id="chip-sort"><svg class="ic xs"><use href="#i-sliders"/></svg><span id="sort-label">Orden: por defecto</span></button>
   <span class="result-count" id="result-count"></span>
 </div>
@@ -872,78 +875,78 @@ html.glass-on .launch-overlay{backdrop-filter:blur(12px);-webkit-backdrop-filter
    Agregá/sacá juegos acá. Campos: title, url, emoji, locked.
    ============================================================ */
 const data = [
-  { category:"Lengua", color:"#e50914", bgGif:"fondo_gamer_liter.gif", games:[
-    { title:'Lluvia de Letras', url:'Lluvia de letras.html', emoji:'⌨️' },
-    { title:'Constructor', url:'Constructor de palabras.html', emoji:'🧩' },
-    { title:'Tren de Oraciones', url:'Tren de oraciones.html', emoji:'🚂' },
-    { title:'Carreras de Teclado', url:'Carreras de teclado.html', emoji:'🏎️' },
-    { title:'Regla Ortográfica', url:'regla ortografica.html', emoji:'🔤' },
-    { title:'Laboratorio', url:'Laboratorio de Clasificación.html', emoji:'🧪' },
-    { title:'Misión Pronombres', url:'pronombres.html', emoji:'🚀' },
-    { title:'Detectives', url:'detective.html', emoji:'🔍' },
-    { title:'Archery Ortográfico', url:'archery.html', emoji:'🏹' },
-    { title:'Cave Runner', url:'cave_runner.html', emoji:'🏃' },
-    { title:'Mazmorra Gramatical', url:'Mazmorra_Gramatical.html', emoji:'🏰' },
-    { title:'Detectives de la Oración', url:'sintaxis_quest.html', emoji:'🕵️' },
-    { title:'Mecanografía Motorizada', url:'Mecanografia_Motorizada.html', emoji:'🏍️' },
-    { title:'Diario Escolar', url:'diario_escolar.html', emoji:'📰' }
+  { category:"Lengua", color:"#e50914", bgGif:"fondo_gamer_liter.webp", games:[
+    { title:'Lluvia de Letras', url:'Lluvia de letras.html', emoji:'⌨️', grado:[1,3], desc:'Atrapá las letras que caen tecleándolas.' },
+    { title:'Constructor', url:'Constructor de palabras.html', emoji:'🧩', grado:[1,2], desc:'Ordená las letras para formar la palabra del dibujo.' },
+    { title:'Tren de Oraciones', url:'Tren de oraciones.html', emoji:'🚂', grado:[1,3], desc:'Ordená las palabras para armar la oración.' },
+    { title:'Carreras de Teclado', url:'Carreras de teclado.html', emoji:'🏎️', grado:[3,7], desc:'Escribí rápido y sin errores para ganar la carrera.' },
+    { title:'Regla Ortográfica', url:'regla ortografica.html', emoji:'🔤', grado:[3,5], desc:'Completá la letra que falta y navegá la travesía.' },
+    { title:'Laboratorio', url:'Laboratorio de Clasificación.html', emoji:'🧪', grado:[3,5], desc:'Clasificá sustantivos, adjetivos y verbos corriendo.' },
+    { title:'Misión Pronombres', url:'pronombres.html', emoji:'🚀', grado:[3,5], desc:'Elegí el pronombre que reemplaza al sustantivo.' },
+    { title:'Detectives', url:'detective.html', emoji:'🔍', grado:[5,7], desc:'Diptongo, triptongo o hiato: resolvé cada caso.' },
+    { title:'Archery Ortográfico', url:'archery.html', emoji:'🏹', grado:[4,6], desc:'Agudas, graves y esdrújulas: apuntá al blanco correcto.' },
+    { title:'Cave Runner', url:'cave_runner.html', emoji:'🏃', grado:[3,6], desc:'Corré por la cueva eligiendo el sinónimo correcto.' },
+    { title:'Mazmorra Gramatical', url:'Mazmorra_Gramatical.html', emoji:'🏰', grado:[3,6], desc:'Batallas por turnos: reconocé sustantivo, adjetivo y verbo.' },
+    { title:'Detectives de la Oración', url:'sintaxis_quest.html', emoji:'🕵️', grado:[5,7], desc:'Sujeto, predicado y concordancia en casos de detectives.' },
+    { title:'Mecanografía Motorizada', url:'Mecanografia_Motorizada.html', emoji:'🏍️', grado:[4,7], desc:'Carrera de mecanografía para 2 a 4 jugadores.' },
+    { title:'Diario Escolar', url:'diario_escolar.html', emoji:'📰', grado:[4,7], desc:'Corregí ortografía, tildes y puntuación del diario.' }
   ]},
-  { category:"Lógica", color:"#f5b041", bgGif:"fondo_gamer_logi.gif", games:[
-    { title:'La Hormiga', url:'La hormiga.html', emoji:'🐜' },
-    { title:'Memoria Gamer', url:'Rompe-cabezas.html', emoji:'🎮' },
+  { category:"Lógica", color:"#f5b041", bgGif:"fondo_gamer_logi.webp", games:[
+    { title:'La Hormiga', url:'La hormiga.html', emoji:'🐜', grado:[1,7], desc:'Juntá bayas y escapá de la hormiga roja.' },
+    { title:'Memoria Gamer', url:'Rompe-cabezas.html', emoji:'🎮', grado:[1,4], desc:'Memotest: encontrá los pares iguales.' },
     { title:'Pesca Marítima', url:'#', locked:true, emoji:'🔒' },
-    { title:'¿Quién suena?', url:'Juego de sonidos animales.html', emoji:'👂' },
-    { title:'Conectando Oficios', url:'Juego de oficios.html', emoji:'👨‍🔧' },
-    { title:'Burbujas', url:'Explosion de burbujas.html', emoji:'🔵' },
-    { title:'Reciclaje', url:'Reciclaje.html', emoji:'♻️' },
-    { title:'Simón Dice', url:'Simon dice.html', emoji:'🔔' },
-    { title:'Cuerpo Humano', url:'Cuerpo humano.html', emoji:'🦴' },
-    { title:'Desafío Saludable', url:'Desafio saludable.html', emoji:'🍎' },
-    { title:'¿Qué hora es?', url:'La hora.html', emoji:'⏰' },
-    { title:'Sombras', url:'Sombras Misteriosas.html', emoji:'👤' },
-    { title:'Golpea al Topo', url:'Golpea al topo.html', emoji:'🔨' },
-    { title:'Orden', url:'orden.html', emoji:'📖' },
-    { title:'Misión Galáctica', url:'mision galactica.html', emoji:'🌌' },
-    { title:'Bubi', url:'bubi.html', emoji:'🐾' }
+    { title:'¿Quién suena?', url:'Juego de sonidos animales.html', emoji:'👂', grado:[1,1], desc:'Escuchá el sonido y elegí el animal.' },
+    { title:'Conectando Oficios', url:'Juego de oficios.html', emoji:'👨‍🔧', grado:[1,2], desc:'Uní cada oficio con su herramienta.' },
+    { title:'Burbujas', url:'Explosion de burbujas.html', emoji:'🔵', grado:[1,2], desc:'Buscá las palabras que empiezan con la letra pedida.' },
+    { title:'Reciclaje', url:'Reciclaje.html', emoji:'♻️', grado:[1,3], desc:'Separá cada residuo en el tacho correcto.' },
+    { title:'Simón Dice', url:'Simon dice.html', emoji:'🔔', grado:[1,4], desc:'Memoria: repetí la secuencia de colores.' },
+    { title:'Cuerpo Humano', url:'Cuerpo humano.html', emoji:'🦴', grado:[1,2], desc:'Armá el cuerpo humano con sus partes.' },
+    { title:'Desafío Saludable', url:'Desafio saludable.html', emoji:'🍎', grado:[1,3], desc:'¿Es saludable o no? Deslizá cada alimento.' },
+    { title:'¿Qué hora es?', url:'La hora.html', emoji:'⏰', grado:[2,3], desc:'Leé el reloj de agujas y elegí la hora.' },
+    { title:'Sombras', url:'Sombras Misteriosas.html', emoji:'👤', grado:[1,1], desc:'Descubrí de quién es cada sombra.' },
+    { title:'Golpea al Topo', url:'Golpea al topo.html', emoji:'🔨', grado:[1,2], desc:'Golpeá solo los topos que se piden.' },
+    { title:'Orden', url:'orden.html', emoji:'📖', grado:[1,2], desc:'Ordená la historieta en la secuencia correcta.' },
+    { title:'Misión Galáctica', url:'mision galactica.html', emoji:'🌌', grado:[1,3], desc:'Completá los patrones espaciales.' },
+    { title:'Bubi', url:'bubi.html', emoji:'🐾', grado:[1,7], desc:'Cuidá a tu mascota virtual y jugá minijuegos.' }
   ]},
-  { category:"Matemática", color:"#3498db", bgGif:"fondo_gamer_mtae.gif", games:[
-    { title:'La Balanza', url:'La_balanza.html', emoji:'⚖️' },
-    { title:'Supermercado', url:'Supermercado.html', emoji:'🛒' },
-    { title:'Proporción Gamer', url:'prop.html', emoji:'🕹️' },
-    { title:'Pizzería lo del Pipe', url:'pizzeria.html', emoji:'🍕' },
-    { title:'Raft Math', url:'raft-math.html', emoji:'🛶' },
-    { title:'Penales Multiplicativos', url:'Penales Multiplicativos.html', emoji:'⚽' },
-    { title:'Math Invaders', url:'Math Invaders.html', emoji:'👽' },
-    { title:'Pac-Mates', url:'Pacman de sumas.html', emoji:'👻' },
+  { category:"Matemática", color:"#3498db", bgGif:"fondo_gamer_mtae.webp", games:[
+    { title:'La Balanza', url:'La_balanza.html', emoji:'⚖️', grado:[5,6], desc:'Equilibrá fracciones y decimales en la balanza.' },
+    { title:'Supermercado', url:'Supermercado.html', emoji:'🛒', grado:[2,4], desc:'Cobrá y pagá con billetes y monedas.' },
+    { title:'Proporción Gamer', url:'prop.html', emoji:'🕹️', grado:[6,7], desc:'Proporcionalidad directa e inversa.' },
+    { title:'Pizzería lo del Pipe', url:'pizzeria.html', emoji:'🍕', grado:[3,5], desc:'Atendé las mesas y armá los pedidos de pizza.' },
+    { title:'Raft Math', url:'raft-math.html', emoji:'🛶', grado:[3,5], desc:'Divisiones en alta mar: apuntá al resultado.' },
+    { title:'Penales Multiplicativos', url:'Penales Multiplicativos.html', emoji:'⚽', grado:[2,5], desc:'Patear penales resolviendo tablas de multiplicar.' },
+    { title:'Math Invaders', url:'Math Invaders.html', emoji:'👽', grado:[1,3], desc:'Disparale al invasor con el resultado correcto.' },
+    { title:'Pac-Mates', url:'Pacman de sumas.html', emoji:'👻', grado:[1,3], desc:'Comé el número que resuelve la suma.' },
     { title:'Safari Numérico', url:'#', locked:true, emoji:'🔒' },
     { title:'La Huerta', url:'#', locked:true, emoji:'🔒' },
-    { title:'Estación Numérica', url:'Juego de conteo del 1 al 20 transportes.html', emoji:'🚢' },
-    { title:'Flappy Fractions', url:'Flappy fractions.html', emoji:'🐦' },
-    { title:'Mario X', url:'Mario X.html', emoji:'🍄' },
-    { title:'A contar', url:'A contar.html', emoji:'🧸' },
-    { title:'El Banco', url:'El_Banco.html', emoji:'🏦' },
+    { title:'Estación Numérica', url:'Juego de conteo del 1 al 20 transportes.html', emoji:'🚢', grado:[1,1], desc:'Contá los transportes del 1 al 20.' },
+    { title:'Flappy Fractions', url:'Flappy fractions.html', emoji:'🐦', grado:[4,6], desc:'Volá por la fracción equivalente.' },
+    { title:'Tablas X', url:'tablas-x.html', emoji:'🍄', grado:[2,4], desc:'Aventura de plataformas: golpeá el bloque con el resultado de la tabla.' },
+    { title:'A contar', url:'A contar.html', emoji:'🧸', grado:[1,1], desc:'Guardá en la caja la cantidad pedida.' },
+    { title:'El Banco', url:'El_Banco.html', emoji:'🏦', grado:[4,6], desc:'Atendé la caja: vueltos, descuentos y presupuestos.' },
     { title:'Fracción Rush', url:'#', locked:true, emoji:'🔒' },
-    { title:'Juego de la Oca', url:'Juego_de_la_Oca.html', emoji:'🦆' },
-    { title:'Desafio Fraccionario', url:'desafio_fraccionario.html', emoji:'⚗️' },
-    { title:'Construcción del Hogar', url:'Construccion_del_hogar.html', emoji:'🏗️' },
-    { title:'Funky Math Night', url:'Funky_combinado.html', emoji:'🕺' }
+    { title:'Juego de la Oca', url:'Juego_de_la_Oca.html', emoji:'🦆', grado:[1,3], desc:'La Oca con desafíos matemáticos para tirar el dado.' },
+    { title:'Desafio Fraccionario', url:'desafio_fraccionario.html', emoji:'⚗️', grado:[5,7], desc:'Operaciones con fracciones en el laboratorio.' },
+    { title:'Construcción del Hogar', url:'Construccion_del_hogar.html', emoji:'🏗️', grado:[4,6], desc:'Área y perímetro construyendo una casa.' },
+    { title:'Funky Math Night', url:'Funky_combinado.html', emoji:'🕺', grado:[5,7], desc:'Operaciones combinadas al ritmo de la música.' }
   ]},
-  { category:"Programación", color:"#2ecc71", bgGif:"fondo_gamer_programa.gif", games:[
-    { title:'Robot Explorador', url:'Robot explorador.html', emoji:'🤖' },
-    { title:'El Infiltrado', url:'El infiltrado.html', emoji:'👾' },
-    { title:'Rover', url:'rover.html', emoji:'🚙' },
-    { title:'El Escarabajo', url:'Escarabajo_programador.html', emoji:'🪲' },
-    { title:'Coche Robot', url:'coche_secuenciador.html', emoji:'🚗' }
+  { category:"Programación", color:"#2ecc71", bgGif:"fondo_gamer_programa.webp", games:[
+    { title:'Robot Explorador', url:'Robot explorador.html', emoji:'🤖', grado:[1,3], desc:'Programá al robot con flechas para llegar a la batería.' },
+    { title:'El Infiltrado', url:'El infiltrado.html', emoji:'👾', grado:[3,6], desc:'Algoritmos con bucles para atravesar el firewall.' },
+    { title:'Rover', url:'rover.html', emoji:'🚙', grado:[2,4], desc:'Programá el rover espacial paso a paso.' },
+    { title:'El Escarabajo', url:'Escarabajo_programador.html', emoji:'🪲', grado:[1,3], desc:'Armá el programa con bloques para juntar las hojas.' },
+    { title:'Coche Robot', url:'coche_secuenciador.html', emoji:'🚗', grado:[2,5], desc:'Secuencias de bloques para llevar el coche a la meta.' }
   ]},
-  { category:"Informática", color:"#00f2fe", bgGif:"fondo_gamer_info.gif", games:[
-    { title:'System_Search', url:'System_Search.html', emoji:'🔍' },
-    { title:'Infiltración Digital', url:'Infiltracion-digital.html', emoji:'💻' },
-    { title:'Ahorcado Informático', url:'Ahorcado_informatico.html', emoji:'🖥️' }
+  { category:"Informática", color:"#00f2fe", bgGif:"fondo_gamer_info.webp", games:[
+    { title:'System_Search', url:'System_Search.html', emoji:'🔍', grado:[4,7], desc:'Sopa de letras de hardware y software.' },
+    { title:'Infiltración Digital', url:'Infiltracion-digital.html', emoji:'💻', grado:[5,7], desc:'Comandos de consola en una misión hacker.' },
+    { title:'Ahorcado Informático', url:'Ahorcado_informatico.html', emoji:'🖥️', grado:[3,6], desc:'Ahorcado con palabras de informática.' }
   ]},
-  { category:"Arduino", color:"#e67e22", bgGif:"fondo_gamer_ardu.gif", games:[
-    { title:'Caja Fuerte', url:'caja_fuerte.html', emoji:'🔐' },
+  { category:"Arduino", color:"#e67e22", bgGif:"fondo_gamer_ardu.webp", games:[
+    { title:'Caja Fuerte', url:'caja_fuerte.html', emoji:'🔐', grado:[5,7], desc:'Abrí la caja fuerte con Arduino.' },
     { title:'Arquero', url:'#', locked:true, emoji:'🔒' },
-    { title:'Tetris', url:'tetris arduino.html', emoji:'🧱' }
+    { title:'Tetris', url:'tetris arduino.html', emoji:'🧱', grado:[4,7], desc:'Tetris para jugar con teclado o Arduino.' }
   ]}
 ];
 
@@ -1000,7 +1003,7 @@ const DEFAULTS = {
   perf:'auto', bg:'gif', dim:35, tile:210, gap:15, radius:13, anim:100, glass:14, glassTiles:false,
   tilt:true, glare:true, glitch:true, crt:true, vignette:false, orbs:true, parallax:true,
   confetti:true, entry:true, shine:true, sound:true, vol:40,
-  clock:true, questChip:true, badges:true, toolbar:true, hints:true, hideLocked:false,
+  clock:true, questChip:true, badges:true, toolbar:true, hints:true, hideLocked:false, grade:0,
   fpsHud:false, autoDegrade:true, prefetch:true, pauseHidden:true, twemoji:true, launchDelay:800, cfgv:3
 };
 const PROG0 = {
@@ -1563,7 +1566,7 @@ function loadTwemoji(cb){
   if(twemojiLoading) return;
   twemojiLoading = true;
   const s = document.createElement('script');
-  s.src = 'https://cdn.jsdelivr.net/npm/@twemoji/api@15.0.3/dist/twemoji.min.js';
+  s.src = 'lib/twemoji.min.js';
   s.crossOrigin = 'anonymous'; s.async = true;
   s.onload = function(){ twemojiReady = true; twemojiLoading = false; cb && cb(); };
   s.onerror = function(){ twemojiLoading = false; prefs.twemoji = false; savePrefs(); };
@@ -1697,6 +1700,10 @@ const UI = {
       list = c.games.map(function(g){ return {g:g, cat:c}; });
     }
     if(prefs.hideLocked) list = list.filter(function(o){ return !o.g.locked; });
+    if(prefs.grade){
+      const gr = prefs.grade;
+      list = list.filter(function(o){ return o.g.grado ? (o.g.grado[0] <= gr && gr <= o.g.grado[1]) : !o.g.locked; });
+    }
 
     const s = state.sort;
     if(s === 'az') list.sort(function(a,b){ return a.g.title.localeCompare(b.g.title); });
@@ -1718,7 +1725,7 @@ const UI = {
     let empty = grid.querySelector('.empty-state');
     if(!list.length){
       if(!empty){
-        grid.innerHTML = '<div class="empty-state"><svg class="ic"><use href="#i-search"/></svg>No se encontraron resultados en el archivo del sistema.</div>';
+        grid.innerHTML = '<div class="empty-state"><svg class="ic"><use href="#i-search"/></svg>' + (prefs.grade && !state.search ? 'Todavía no hay juegos de esta materia para '+prefs.grade+'.º grado. Probá otra materia o tocá el botón 🎒 para ver todos los grados.' : 'No se encontraron resultados en el archivo del sistema.') + '</div>';
       }
       state.busy = false; return;
     }
@@ -1749,6 +1756,9 @@ const UI = {
       el._g.style.display = g.locked ? 'none' : '';
       el._fav.style.display = g.locked ? 'none' : '';
       el._bar.style.width = g.locked ? '0%' : clamp(plays*20,0,100)+'%';
+      if(g.grado && prefs.badges){ el._grade.textContent = g.grado[0]===g.grado[1] ? g.grado[0]+'.º grado' : g.grado[0]+'.º a '+g.grado[1]+'.º'; el._grade.style.display = ''; }
+      else el._grade.style.display = 'none';
+      el.title = g.desc ? g.title+' — '+g.desc : g.title;
       el.classList.remove('enter');
     }
 
@@ -1768,12 +1778,13 @@ const UI = {
     el.innerHTML =
       '<div class="tile-3d"><div class="tile-icon" data-emoji-host></div><div class="tile-label"></div></div>'+
       '<div class="tile-glare"></div>'+
-      '<span class="tile-badge"></span><span class="tile-g"></span>'+
+      '<span class="tile-badge"></span><span class="tile-g"></span><span class="tile-grade"></span>'+
       '<button class="tile-fav" title="Favorito (F)"><svg class="ic sm"><use href="#i-star"/></svg></button>'+
       '<div class="tile-bar"></div>';
     el._icon  = el.querySelector('.tile-icon');
     el._label = el.querySelector('.tile-label');
     el._badge = el.querySelector('.tile-badge');
+    el._grade = el.querySelector('.tile-grade');
     el._g     = el.querySelector('.tile-g');
     el._fav   = el.querySelector('.tile-fav');
     el._bar   = el.querySelector('.tile-bar');
@@ -2207,6 +2218,15 @@ function wire(){
 
   /* --- barra de filtros de la grilla --- */
   /* El portal muestra siempre la materia completa: el chip "Todos" queda como indicador. */
+  function syncGradeChip(){
+    $('#grade-label').textContent = prefs.grade ? 'Grado: '+prefs.grade+'.º' : 'Grado: todos';
+    $('#chip-grade').classList.toggle('active', !!prefs.grade);
+  }
+  syncGradeChip();
+  $('#chip-grade').addEventListener('click', function(){
+    prefs.grade = ((prefs.grade||0) + 1) % 8; savePrefs(); syncGradeChip();
+    state.tile = 0; UI.renderGrid(); Snd.move();
+  });
   $('#chip-sort').addEventListener('click', function(){
     let i = SORTS.findIndex(function(s){ return s[0] === state.sort; });
     i = (i+1) % SORTS.length; state.sort = SORTS[i][0];
@@ -2421,5 +2441,5 @@ function startClock(){
   setTimeout(function(){ const b = $('#boot-screen'); if(b && !state.booted){ b.style.display='none'; } }, 2500);
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a47d38a92a3407e6',t:'MTc5MTU0NzE4OA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a47f9bf1cf5664ce',t:'MTc5MTU3MjIyNg=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</body>
 </html>
