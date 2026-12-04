@@ -1523,6 +1523,114 @@
             return minD;
         }
 
+        /* ================= ESCENARIO: vegetación, rocas, carteles, gomas, banderas, casas, tribunas, montañas ================= */
+        let lastBld = [];
+        function sampleAt(i, side, off) { const s = trackSamples[((i % trackSamples.length) + trackSamples.length) % trackSamples.length]; return { x: s.pos.x + s.norm.x * side * off, z: s.pos.z + s.norm.z * side * off, s }; }
+        function farFromAll(x, z, halfW, minTrack, list, pad) {
+            if (distToTrackCenter(x, z) < halfW + minTrack) return false;
+            for (const b of list) if (Math.abs(x - b.x) < b.w * 0.5 + pad && Math.abs(z - b.z) < b.d * 0.5 + pad) return false;
+            return true;
+        }
+        function adCanvas(k) {
+            const W = 512, H = 256, c = mkCanvas(W, H), g = c.getContext('2d');
+            const sets = [['#0ea5e9', '#082f49', 'NEON'], ['#ef4444', '#450a0a', 'TURBO'], ['#facc15', '#422006', 'DRIFT'], ['#22c55e', '#052e16', 'GRIP+'], ['#a855f7', '#2e1065', 'PRO'], ['#f97316', '#431407', 'NITRO']][k % 6];
+            const gd = g.createLinearGradient(0, 0, W, H); gd.addColorStop(0, sets[0]); gd.addColorStop(1, sets[1]); g.fillStyle = gd; g.fillRect(0, 0, W, H);
+            g.fillStyle = 'rgba(255,255,255,.12)'; for (let i = -H; i < W; i += 46) { g.beginPath(); g.moveTo(i, H); g.lineTo(i + 24, H); g.lineTo(i + H + 24, 0); g.lineTo(i + H, 0); g.fill(); }
+            g.fillStyle = '#fff'; g.font = '900 96px Orbitron, Arial Black, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sets[2], W / 2, H / 2 - 8);
+            g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(40, H - 44, W - 80, 6); g.font = '700 26px Arial'; g.fillText('LEAGUE 3D · RACE ON', W / 2, H - 20);
+            g.strokeStyle = '#0b1220'; g.lineWidth = 10; g.strokeRect(5, 5, W - 10, H - 10);
+            return c;
+        }
+        function getAdTex(k) { const key = 'ad' + k; return miscTex[key] || (miscTex[key] = finishTex(adCanvas(k))); }
+        function getHillTex() {
+            if (miscTex.hill) return miscTex.hill;
+            const S = 512, c = mkCanvas(S, 128), g = c.getContext('2d'), f = fbm(S, 33, [4, 12, 40], [1, .6, .3]);
+            const img = g.createImageData(S, 128), d = img.data;
+            for (let y = 0; y < 128; y++) for (let x = 0; x < S; x++) { const v = f[(y % S) * S + x], t = y / 128, k = 0.55 + v * 0.6 - t * 0.2; const i = (y * S + x) * 4; d[i] = 70 * k + t * 30; d[i + 1] = 105 * k; d[i + 2] = 70 * k; d[i + 3] = 255; }
+            g.putImageData(img, 0, 0); return (miscTex.hill = finishTex(c, 3, 1));
+        }
+
+        function buildProps(levelObj, halfW) {
+            const N = trackSamples.length, R = rng(900 + (levelObj.id | 0) * 13), dm = new THREE.Object3D(), q = NDL.q | 0, kQ = q <= 0 ? 0.5 : (q === 1 ? 0.75 : 1);
+            const fx = LEVEL_FX[levelObj.id] || LEVEL_FX[1], sky = levelObj.skyline, glow = winGlow();
+            const place = (inst, k, x, y, z, sx, sy, sz, ry) => { dm.position.set(x, y, z); dm.scale.set(sx, sy, sz); dm.rotation.set(0, ry || 0, 0); dm.updateMatrix(); inst.setMatrixAt(k, dm.matrix); };
+
+            // 1) Arbustos
+            const nB = Math.round((sky === 'city' ? 120 : 220) * kQ), bushes = [];
+            for (let i = 0; i < nB * 3 && bushes.length < nB; i++) { const p = sampleAt((R() * N) | 0, R() < 0.5 ? 1 : -1, halfW + 9 + R() * 26); if (distToTrackCenter(p.x, p.z) > halfW + 8.5) bushes.push(p); }
+            if (bushes.length) {
+                const bi = new THREE.InstancedMesh(lumpyGeo(1.4, 1, 77), new THREE.MeshLambertMaterial({ map: getTreeTextures().foliage, color: levelObj.foliage || 0xffffff }), bushes.length), c = new THREE.Color();
+                bushes.forEach((p, k) => { const s = 0.7 + R() * 1.1; place(bi, k, p.x, 0.75 * s, p.z, s * 1.2, s * 0.8, s * 1.2, R() * 6); c.setHSL(0.2 + R() * 0.12, 0.45 + R() * 0.3, 0.55 + R() * 0.4); bi.setColorAt(k, c); });
+                bi.instanceColor.needsUpdate = true; trackGroup.add(bi);
+            }
+            // 2) Rocas
+            const nR = Math.round(70 * kQ), rocks = [];
+            for (let i = 0; i < nR * 3 && rocks.length < nR; i++) { const p = sampleAt((R() * N) | 0, R() < 0.5 ? 1 : -1, halfW + 10 + R() * 30); if (distToTrackCenter(p.x, p.z) > halfW + 9.5) rocks.push(p); }
+            if (rocks.length) {
+                const ri = new THREE.InstancedMesh(lumpyGeo(1.2, 1, 55), new THREE.MeshLambertMaterial({ map: getGravelTexture(), color: 0xb9b2a8 }), rocks.length);
+                rocks.forEach((p, k) => { const s = 0.6 + R() * 1.6; place(ri, k, p.x, 0.35 * s, p.z, s * (1 + R() * 0.5), s * 0.7, s, R() * 6); }); trackGroup.add(ri);
+            }
+            // 3) Gomas apiladas detrás del muro en las curvas fuertes
+            const tires = []; const cv = i => Math.abs(trackCurv[i % N] || 0);
+            let thr = 0; for (let i = 0; i < N; i++) thr = Math.max(thr, cv(i)); thr *= 0.32;
+            for (let i = 0; i < N; i += 3) if (cv(i) > thr) for (const side of [-1, 1]) { const p = sampleAt(i, side, halfW + 8.6); tires.push(p); }
+            if (tires.length) {
+                const tg = mergeGeos([part(new THREE.CylinderGeometry(0.62, 0.62, 0.5, 10), 0, 0.25, 0), part(new THREE.CylinderGeometry(0.62, 0.62, 0.5, 10), 0, 0.75, 0), part(new THREE.CylinderGeometry(0.62, 0.62, 0.5, 10), 0.3, 1.25, 0.1)]);
+                const ti = new THREE.InstancedMesh(tg, new THREE.MeshLambertMaterial({ color: 0x1a1c20 }), tires.length), tw = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.64, 0.64, 0.08, 10), new THREE.MeshLambertMaterial({ color: 0xf1f1ec }), tires.length);
+                tires.forEach((p, k) => { place(ti, k, p.x, 0, p.z, 1, 1, 1, R() * 6); place(tw, k, p.x, 0.5, p.z, 1, 1, 1, 0); }); trackGroup.add(ti, tw);
+            }
+            // 4) Carteles publicitarios (6 diseños)
+            const ads = [[], [], [], [], [], []], step = Math.max(8, (N / 16) | 0);
+            for (let i = 6, n = 0; i < N; i += step, n++) { const side = n % 2 ? 1 : -1, p = sampleAt(i, side, halfW + 15), ang = Math.atan2(p.s.tan.x, p.s.tan.z); ads[n % 6].push({ p, ang, side }); }
+            const postG = mergeGeos([part(new THREE.BoxGeometry(0.4, 7, 0.4), -4.2, 3.5, 0), part(new THREE.BoxGeometry(0.4, 7, 0.4), 4.2, 3.5, 0)]), postM = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.5 });
+            const pg = [];
+            ads.forEach((list, v) => {
+                if (!list.length) return; const panel = new THREE.PlaneGeometry(10, 4.4), face = new THREE.InstancedMesh(panel, new THREE.MeshLambertMaterial({ map: getAdTex(v), emissive: 0xffffff, emissiveMap: getAdTex(v), emissiveIntensity: Math.max(0.35, glow * 0.8), side: THREE.DoubleSide }), list.length);
+                list.forEach((a, k) => { place(face, k, a.p.x, 7.2, a.p.z, 1, 1, 1, a.ang + Math.PI / 2 + (a.side > 0 ? Math.PI : 0)); pg.push(a); }); trackGroup.add(face);
+            });
+            if (pg.length) { const pi = new THREE.InstancedMesh(postG, postM, pg.length); pg.forEach((a, k) => place(pi, k, a.p.x, 0, a.p.z, 1, 1, 1, a.ang + Math.PI / 2 + (a.side > 0 ? Math.PI : 0))); trackGroup.add(pi); }
+            // 5) Banderas de colores
+            const flagsP = [], fs = Math.max(5, (N / 40) | 0);
+            for (let i = 3; i < N; i += fs) flagsP.push(sampleAt(i, (i / fs | 0) % 2 ? 1 : -1, halfW + 8.8));
+            if (flagsP.length) {
+                const fp = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.1, 9, 6), new THREE.MeshLambertMaterial({ color: 0xcfd5de }), flagsP.length);
+                const fg = new THREE.PlaneGeometry(2.6, 1.5); fg.translate(1.3, 0, 0); const fl = new THREE.InstancedMesh(fg, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), flagsP.length), c = new THREE.Color(), cols = ['#ef4444', '#facc15', '#22d3ee', '#a855f7', '#22c55e', '#f8fafc'];
+                flagsP.forEach((p, k) => { place(fp, k, p.x, 4.5, p.z, 1, 1, 1, 0); place(fl, k, p.x, 8.1, p.z, 1, 1, 1, Math.atan2(p.s.tan.x, p.s.tan.z) + 0.3); c.set(cols[k % cols.length]); fl.setColorAt(k, c); });
+                fl.instanceColor.needsUpdate = true; trackGroup.add(fp, fl);
+            }
+            // 6) Valla de red a lo largo de la pista (una capa semitransparente)
+            { const P = [], U = [], ix = []; let u = 0;
+              for (const side of [-1, 1]) { const b = P.length / 3; for (let i = 0; i <= N; i++) { const s = trackSamples[i % N], x = s.pos.x + s.norm.x * side * (halfW + 12.5), z = s.pos.z + s.norm.z * side * (halfW + 12.5); P.push(x, 0, z, x, 3.2, z); U.push(i * 0.45, 0, i * 0.45, 1); if (i < N) { const k = b + i * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } } }
+              const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(ix); g.computeVertexNormals();
+              const fm = new THREE.MeshBasicMaterial({ map: getFenceTexture(), transparent: true, alphaTest: 0.25, side: THREE.DoubleSide }); trackGroup.add(new THREE.Mesh(g, fm)); }
+            // 7) Casas bajas rellenando los vacíos (reutiliza las fachadas de los edificios)
+            const houses = [], nH = Math.round((sky === 'forest' ? 40 : 90) * kQ), all = lastBld.slice();
+            for (let i = 0; i < nH * 8 && houses.length < nH; i++) {
+                const a = R() * 6.283, rad = 70 + R() * 330, x = Math.cos(a) * rad, z = Math.sin(a) * rad, w = 9 + R() * 8, d = 9 + R() * 8;
+                if (farFromAll(x, z, halfW, 22 + w * 0.5, all, 6)) { const h = { x, z, w, d, h: 7 + R() * 14 }; houses.push(h); all.push(h); }
+            }
+            if (houses.length) buildCity(houses, levelObj);
+            // 8) Tribunas pequeñas en curvas (con público) y pórticos neón sobre la pista
+            const stG = [], stM = new THREE.MeshLambertMaterial({ map: getCrowdTexture(fx.crowd) }), roofG = [];
+            [0.2, 0.45, 0.7, 0.9].forEach((f, n) => {
+                const i = (f * N) | 0, side = n % 2 ? 1 : -1, p = sampleAt(i, side, halfW + 17), ang = Math.atan2(p.s.tan.x, p.s.tan.z);
+                if (!farFromAll(p.x, p.z, halfW, 12, all, 2)) return;
+                const g1 = part(new THREE.BoxGeometry(7, 3, 22), 0, 1.5, 0), g2 = part(new THREE.BoxGeometry(5, 6, 22), side * 2.2, 3, 0), r = part(new THREE.BoxGeometry(10, 0.5, 23), side * 0.8, 7, 0);
+                [g1, g2].forEach(g => { g.applyMatrix4(_m4.makeRotationY(ang)); g.applyMatrix4(_m4.makeTranslation(p.x, 0, p.z)); stG.push(g); });
+                r.applyMatrix4(_m4.makeRotationY(ang)); r.applyMatrix4(_m4.makeTranslation(p.x, 0, p.z)); roofG.push(r);
+            });
+            if (stG.length) { trackGroup.add(new THREE.Mesh(mergeGeos(stG), stM), new THREE.Mesh(mergeGeos(roofG), new THREE.MeshLambertMaterial({ color: 0x27303f }))); }
+            const gantry = [];
+            [0.33, 0.66].forEach(f => { const s = trackSamples[(f * N) | 0], ang = Math.atan2(s.tan.x, s.tan.z), W2 = halfW + 8.6;
+                [[-W2, 5.5, 1.1, 11, 1.1], [W2, 5.5, 1.1, 11, 1.1], [0, 11, W2 * 2 + 1.1, 1.1, 1.4]].forEach(([ox, oy, w, h, d]) => { const g = new THREE.BoxGeometry(w, h === 11 ? 11 : 1.1, h === 11 ? 1.1 : 1.4); g.translate(ox, oy, 0); g.applyMatrix4(_m4.makeRotationY(ang)); g.applyMatrix4(_m4.makeTranslation(s.pos.x, 0, s.pos.z)); gantry.push(g); }); });
+            if (gantry.length) trackGroup.add(new THREE.Mesh(mergeGeos(gantry), new THREE.MeshBasicMaterial({ color: levelObj.accent })));
+            // 9) Cordillera lejana en anillo (un solo objeto)
+            { const seg = 96, P = [], U = [], ix = [], Rr = 640, f = noiseField(128, 16, 5 + (levelObj.id | 0));
+              for (let i = 0; i <= seg; i++) { const a = i / seg * 6.2832, h = 40 + f[(i % seg) % 128] * 110 + Math.sin(a * 9 + levelObj.id) * 16; P.push(Math.cos(a) * Rr, -2, Math.sin(a) * Rr, Math.cos(a) * (Rr - 90), h, Math.sin(a) * (Rr - 90)); U.push(i / seg, 0, i / seg, 1); if (i < seg) { const k = i * 2; ix.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
+              const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(ix); g.computeVertexNormals();
+              const hm = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: getHillTex(), side: THREE.DoubleSide, color: sky === 'city' ? 0x7a8aa0 : 0xffffff })); trackGroup.add(hm); }
+        }
+
         function buildCircuitAndCity(levelObj) {
             levelObj = atmosLevel(levelObj);
             clearTrackGroup();
@@ -1715,7 +1823,7 @@
                 const d = 18 + ((i + 2) % 4) * 6;
                 if (distToTrackCenter(bx, bz) > halfW + w * 0.8 + 10) bldList.push({ x: bx, z: bz, w, d, h: 38 + ((i * 29) % 95) });
             }
-            buildCity(bldList, levelObj);
+            lastBld = bldList; buildCity(bldList, levelObj);
 
             // Árboles Frondosos con Textura de Corteza y Hojas (InstancedMesh >60 FPS)
             const treeTex = getTreeTextures();
@@ -1759,6 +1867,7 @@
                 crownInst.instanceMatrix.needsUpdate = true;
                 trackGroup.add(trunkInst, crownInst);
             }
+            buildProps(levelObj, halfW);
         }
 
         // =========================================================================
