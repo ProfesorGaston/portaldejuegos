@@ -419,7 +419,7 @@ th,td{border-color:color-mix(in srgb,var(--tc) 18%,#e6ebf2)}
       <p class="kicker a" style="--c:var(--margen)">NP.15 · Lengua y su enseñanza en la Educación Primaria</p>
       <h1 class="a">Mi año en <span class="subrayado">Lengua<svg viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M4 20 C 60 6, 120 28, 180 14 S 270 10, 296 18"/></svg></span> y su enseñanza</h1>
       <p class="a" style="font-size:30px"><strong>Portfolio de trabajos y defensa</strong></p>
-      <p class="a" style="font-size:24px">Gastón Patiño · Profesorado de Educación Primaria · Instituto Superior Marista<br>Prof. Valeria Rodríguez · Cursada 2025</p>
+      <p class="a" style="font-size:24px">Gastón Patiño · Profesorado de Educación Primaria <br>Prof. Valeria Rodríguez · Cursada 2025</p>
     </div>
     <div style="text-align:center">
       <div class="rueda-box"><div class="puntero"></div><svg id="rueda" viewBox="-260 -260 520 520" role="group" aria-label="Libro rueda: estaciones del portfolio"></svg></div>
@@ -977,7 +977,7 @@ th,td{border-color:color-mix(in srgb,var(--tc) 18%,#e6ebf2)}
     t.setAttribute('x',tx);t.setAttribute('y',ty);t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','middle');t.setAttribute('transform',`rotate(${rot} ${tx} ${ty})`);t.textContent=d.t;g.appendChild(t);
     const go=()=>girar(i);g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();go();}});svg.appendChild(g);});
   const hub=document.createElementNS(NS,'circle');hub.setAttribute('r','54');hub.setAttribute('fill','#F3F6F9');hub.setAttribute('stroke','#1B2F6E');hub.setAttribute('stroke-width','5');svg.appendChild(hub);
-  const ht=document.createElementNS(NS,'text');ht.setAttribute('text-anchor','middle');ht.setAttribute('dominant-baseline','middle');ht.setAttribute('style','fill:#1B2F6E;font-size:19px');ht.textContent='NP.15';svg.appendChild(ht);
+  const ht=document.createElementNS(NS,'text');ht.setAttribute('text-anchor','middle');ht.setAttribute('dominant-baseline','middle');ht.setAttribute('style','fill:#1B2F6E;font-size:19px');ht.textContent='X';svg.appendChild(ht);
   let giro=0;
   function girar(i){
     const obj=-i*paso;let d=((obj-giro)%360+540)%360-180;giro+=d+360;svg.style.transform=`rotate(${giro}deg)`;
