@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!--
+  ====================================================
+  PORTAL DE JUEGOS EDUCATIVOS - PROF. GASTÓN
+  Menú para celulares y tablets.
+  Lee la lista de juegos directamente de index.html: al
+  agregar o sacar un juego allá, acá cambia solo.
+  ====================================================
+-->
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17202e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="portal.webmanifest"><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="logo.png"><title>Portal de Juegos</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}html{background:#17202e;-webkit-text-size-adjust:100%}body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff;min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 18px) env(safe-area-inset-left)}
+header{position:sticky;top:0;background:#17202e;z-index:2;padding:12px 14px 8px;border-bottom:2px solid #263449}.t{display:flex;gap:10px;align-items:center}h1{font-size:21px;line-height:1.1;flex:none}#b{flex:1;min-width:0;height:42px;border:0;border-radius:12px;background:#263449;color:#fff;font-size:16px;padding:0 13px;outline:none}#b::placeholder{color:#9fb0c9}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:none;border:0;border-radius:11px;background:#263449;color:#fff;font:600 15px system-ui,sans-serif;padding:10px 14px}nav .on{background:var(--c,#ffc83d);color:#fff}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;padding:14px}main a{color:#fff;text-decoration:none;background:#263449;border-radius:15px;padding:12px 6px 11px;text-align:center;font-weight:600;font-size:13.500px;line-height:1.15;border-bottom:5px solid var(--c);display:flex;flex-direction:column;align-items:center;gap:7px;min-height:104px}main a:active{background:#3b4d68}main i{font-style:normal;font-size:36px;line-height:1.1}p{padding:20px 16px;opacity:.8;text-align:center;grid-column:1/-1;line-height:1.4}footer{text-align:center;font-size:13px;opacity:.65;padding:8px}
+</style></head><body>
+<header><div class="t"><h1>Portal de Juegos</h1><input id="b" type="search" placeholder="Buscar un juego" autocomplete="off"></div><nav id="n"></nav></header><main id="m"></main><footer>Creado por el Prof. Gastón</footer>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),mem=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},pon=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},llano=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D=[],c=+mem('cat')||0;
+function ver(){const q=llano($('#b').value.trim()),L=q?D.flatMap(d=>d.games.filter(g=>llano(g.title).includes(q)).map(g=>[g,d.color])):(D[c]||{games:[]}).games.map(g=>[g,D[c].color]);$('#n').innerHTML=D.map((d,i)=>`<button data-i="${i}" class="${!q&&i===c?'on':''}" style="--c:${esc(d.color)}">${esc(d.category)}</button>`).join('');$('#m').innerHTML=L.map(([g,k])=>`<a href="jugar.html?j=${encodeURIComponent(g.url)}" style="--c:${esc(k)}"><i>${esc(g.emoji||'🎮')}</i>${esc(g.title)}</a>`).join('')||'<p>No hay juegos con ese nombre.</p>'}
+$('#n').onclick=e=>{const b=e.target.closest('button');if(b){c=+b.dataset.i;pon('cat',c);$('#b').value='';ver();scrollTo(0,0)}};$('#b').oninput=ver;
+fetch('index.html',{cache:'no-cache'}).then(r=>r.text()).then(t=>{const i=t.indexOf('const data = ['),j=t.indexOf('\n];',i);if(i<0||j<0)throw 0;D=new Function('return '+t.slice(i+13,j+2))().map(d=>({...d,games:d.games.filter(g=>!g.locked&&/\.html$/i.test(g.url||''))})).filter(d=>d.games.length);if(c>=D.length)c=0;ver();const o=$('#n .on');o&&o.scrollIntoView({inline:'center',block:'nearest'})}).catch(()=>$('#m').innerHTML='<p>No pude leer la lista de juegos de index.html. Hace falta abrir esta página desde la web o desde la app, no como archivo suelto.</p>');
+</script></body></html>

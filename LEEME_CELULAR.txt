@@ -1,0 +1,52 @@
+PORTAL DE JUEGOS EN EL CELULAR - Prof. Gastón
+================================================
+
+QUÉ SE SUBE
+Estos archivos van en la misma carpeta que los juegos (la raíz del GitHub):
+
+  celular.html          menú para el celular (lee los juegos de index.html)
+  jugar.html            abre un juego y le pone los controles
+  portal.webmanifest    permite instalarlo desde Chrome en el inicio del celular
+  Viaje_cuerpo_3D.html  juego que el índice nombra y no estaba subido
+  lib/movil.js          adapta el dedo a cada juego
+  lib/controles.js      los controles de cada juego (es el archivo para editar)
+
+No reemplazan nada. Los juegos y el index.html de la PC no se tocan.
+
+
+CÓMO LO USA LA APP DE ANDROID
+Menú completo:   https://portaldejuegos.com.ar/celular.html
+Un juego solo:   https://portaldejuegos.com.ar/jugar.html?j=Bomberos_al_Rescate.html
+(los espacios y las tildes del nombre se escriben con encodeURIComponent / Uri.encode)
+
+La app no necesita modificar los juegos: jugar.html lee el juego original y le
+agrega los controles en memoria. Si un juego cambia en la web, cambia en la app.
+
+El WebView tiene que tener:
+  settings.javaScriptEnabled = true
+  settings.domStorageEnabled = true
+  settings.mediaPlaybackRequiresUserGesture = false
+  settings.useWideViewPort = true
+  settings.loadWithOverviewMode = true
+  webChromeClient = WebChromeClient()     (algunos juegos usan carteles alert)
+Y en la actividad:
+  android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+  pantalla completa (modo inmersivo), para que no se vean las barras del sistema
+  botón Atrás -> webView.goBack()
+
+Si la app lleva los juegos adentro para funcionar sin internet, hay que servirlos
+con WebViewAssetLoader (o Capacitor). Con file:///android_asset/ NO funciona,
+porque Android no deja leer un archivo desde otro.
+
+La orientación la resuelve jugar.html: si el juego es acostado y el celular está
+parado, lo dibuja girado. No hace falta fijarla en la app.
+
+
+CÓMO SE CAMBIAN LOS CONTROLES DE UN JUEGO
+En lib/controles.js, con el nombre del archivo sin ".html":
+
+  'Mi juego nuevo': { izq: 'cruz', der: [[' ', 'Saltar']] }
+
+Arriba de ese archivo está la explicación de cada opción. Un juego que no está en
+la lista también abre: se juega con el dedo, y a la izquierda tiene los botones
+para sacar el teclado o la cruz.
