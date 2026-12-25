@@ -24,4 +24,5 @@ let D=[],c=+mem('cat')||0;
 function ver(){const q=llano($('#b').value.trim()),L=q?D.flatMap(d=>d.games.filter(g=>llano(g.title).includes(q)).map(g=>[g,d.color])):(D[c]||{games:[]}).games.map(g=>[g,D[c].color]);$('#n').innerHTML=D.map((d,i)=>`<button data-i="${i}" class="${!q&&i===c?'on':''}" style="--c:${esc(d.color)}">${esc(d.category)}</button>`).join('');$('#m').innerHTML=L.map(([g,k])=>`<a href="jugar.html?j=${encodeURIComponent(g.url)}" style="--c:${esc(k)}"><i>${esc(g.emoji||'🎮')}</i>${esc(g.title)}</a>`).join('')||'<p>No hay juegos con ese nombre.</p>'}
 $('#n').onclick=e=>{const b=e.target.closest('button');if(b){c=+b.dataset.i;pon('cat',c);$('#b').value='';ver();scrollTo(0,0)}};$('#b').oninput=ver;
 fetch('index.html',{cache:'no-cache'}).then(r=>r.text()).then(t=>{const i=t.indexOf('const data = ['),j=t.indexOf('\n];',i);if(i<0||j<0)throw 0;D=new Function('return '+t.slice(i+13,j+2))().map(d=>({...d,games:d.games.filter(g=>!g.locked&&/\.html$/i.test(g.url||''))})).filter(d=>d.games.length);if(c>=D.length)c=0;ver();const o=$('#n .on');o&&o.scrollIntoView({inline:'center',block:'nearest'})}).catch(()=>$('#m').innerHTML='<p>No pude leer la lista de juegos de index.html. Hace falta abrir esta página desde la web o desde la app, no como archivo suelto.</p>');
-</script></body></html>
+</script><script src="descarga.js"></script>
+</body></html>
