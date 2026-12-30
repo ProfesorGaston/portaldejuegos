@@ -6,6 +6,63 @@
 <meta name="color-scheme" content="dark">
 <title>Portal de Juegos | Prof. Gastón</title>
 
+<!-- Datos para Google y para compartir el link (WhatsApp, Facebook, etc.). No borrar. -->
+<meta name="description" content="Más de 80 juegos educativos gratis para primaria: Lengua, Matemática, Lógica, Programación, Informática y Arduino. Se juegan en la compu y en el celular.">
+<link rel="canonical" href="https://portaldejuegos.com.ar/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Portal de Juegos">
+<meta property="og:locale" content="es_AR">
+<meta property="og:url" content="https://portaldejuegos.com.ar/">
+<meta property="og:title" content="Portal de Juegos | Prof. Gastón">
+<meta property="og:description" content="Más de 80 juegos educativos gratis para primaria: Lengua, Matemática, Lógica, Programación, Informática y Arduino. Se juegan en la compu y en el celular.">
+<meta property="og:image" content="https://portaldejuegos.com.ar/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Portal de Juegos: juegos educativos para la primaria">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://portaldejuegos.com.ar/#sitio",
+   "url": "https://portaldejuegos.com.ar/",
+   "name": "Portal de Juegos",
+   "description": "Más de 80 juegos educativos gratis para primaria: Lengua, Matemática, Lógica, Programación, Informática y Arduino. Se juegan en la compu y en el celular.",
+   "inLanguage": "es-AR",
+   "image": "https://portaldejuegos.com.ar/compartir.jpg",
+   "isAccessibleForFree": true,
+   "author": {
+    "@id": "https://portaldejuegos.com.ar/#profe"
+   },
+   "publisher": {
+    "@id": "https://portaldejuegos.com.ar/#profe"
+   },
+   "about": [
+    "Lengua",
+    "Lógica",
+    "Matemática",
+    "Programación",
+    "Informática",
+    "Arduino"
+   ],
+   "audience": {
+    "@type": "EducationalAudience",
+    "educationalRole": "student"
+   }
+  },
+  {
+   "@type": "Person",
+   "@id": "https://portaldejuegos.com.ar/#profe",
+   "name": "Prof. Gastón",
+   "jobTitle": "Docente",
+   "url": "https://portaldejuegos.com.ar/"
+  }
+ ]
+}
+</script>
+
 <link rel="icon" type="image/png" href="logo.png">
 
 <!-- Conexiones anticipadas: ahorran ~200ms en el primer render -->
@@ -592,6 +649,8 @@ html.glass-on .launch-overlay{backdrop-filter:blur(12px);-webkit-backdrop-filter
 </style>
 </head>
 <body>
+<!-- Título principal: lo leen Google y los lectores de pantalla; no se ve en la página -->
+<h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap">Portal de Juegos: juegos educativos del Prof. Gastón</h1>
 
 <!-- ===== CAPAS DE FONDO ===== -->
 <div id="bg-stack">
@@ -868,7 +927,7 @@ html.glass-on .launch-overlay{backdrop-filter:blur(12px);-webkit-backdrop-filter
    Agregá/sacá juegos acá. Campos: title, url, emoji, locked.
    ============================================================ */
 const data = [
-  { category:"Lengua", color:"#e50914", bgGif:"fondo_gamer_liter.gif", games:[
+  { category:"Lengua", color:"#e50914", bgGif:"fondo_gamer_liter.webp", games:[
     { title:'Lluvia de Letras', url:'Lluvia de letras.html', emoji:'⌨️' },
     { title:'Constructor', url:'Constructor de palabras.html', emoji:'🧩' },
     { title:'Tren de Oraciones', url:'Tren de oraciones.html', emoji:'🚂' },
@@ -889,7 +948,7 @@ const data = [
     { title:'El Corte del Panda', url:'El_Corte_del_Panda.html', emoji:'🐼' },
     { title:'La Colmena de Letras', url:'La_Colmena_de_Letras.html', emoji:'🐝' }
   ]},
-  { category:"Lógica", color:"#f5b041", bgGif:"fondo_gamer_logi.gif", games:[
+  { category:"Lógica", color:"#f5b041", bgGif:"fondo_gamer_logi.webp", games:[
     { title:'La Hormiga', url:'La hormiga.html', emoji:'🐜' },
     { title:'Memoria Gamer', url:'Rompe-cabezas.html', emoji:'🎮' },
     { title:'¿Quién suena?', url:'Juego de sonidos animales.html', emoji:'👂' },
@@ -916,7 +975,7 @@ const data = [
     { title:'La Azotea Florida', url:'La_Azotea_Florida.html', emoji:'🌻' },
     { title:'¡Sacá el Bondi!', url:'Saca_el_Bondi.html', emoji:'🚌' }
   ]},
-  { category:"Matemática", color:"#3498db", bgGif:"fondo_gamer_mtae.gif", games:[
+  { category:"Matemática", color:"#3498db", bgGif:"fondo_gamer_mtae.webp", games:[
     { title:'La Balanza', url:'La_balanza.html', emoji:'⚖️' },
     { title:'Supermercado', url:'Supermercado.html', emoji:'🛒' },
     { title:'Proporción Gamer', url:'prop.html', emoji:'🕹️' },
@@ -940,7 +999,7 @@ const data = [
     { title:'Minigolf de Ángulos', url:'Minigolf_de_Angulos.html', emoji:'⛳' },
     { title:'Expedición Fósil', url:'Expedicion_Fosil.html', emoji:'🦖' }
   ]},
-  { category:"Programación", color:"#2ecc71", bgGif:"fondo_gamer_programa.gif", games:[
+  { category:"Programación", color:"#2ecc71", bgGif:"fondo_gamer_programa.webp", games:[
     { title:'Robot Explorador', url:'Robot explorador.html', emoji:'🤖' },
     { title:'El Infiltrado', url:'El infiltrado.html', emoji:'👾' },
     { title:'Rover', url:'rover.html', emoji:'🚙' },
@@ -956,7 +1015,7 @@ const data = [
     { title:'DJ Bucle', url:'DJ_Bucle.html', emoji:'🎧' },
     { title:'Fábrica de Videojuegos', url:'Fabrica_de_Videojuegos.html', emoji:'🏭' }
   ]},
-  { category:"Informática", color:"#00f2fe", bgGif:"fondo_gamer_info.gif", games:[
+  { category:"Informática", color:"#00f2fe", bgGif:"fondo_gamer_info.webp", games:[
     { title:'System_Search', url:'System_Search.html', emoji:'🔍' },
     { title:'Infiltración Digital', url:'Infiltracion-digital.html', emoji:'💻' },
     { title:'Ahorcado Informático', url:'Ahorcado_informatico.html', emoji:'🖥️' },
@@ -964,7 +1023,7 @@ const data = [
     { title:'Escritorio Patas para Arriba', url:'Escritorio_Patas_para_Arriba.html', emoji:'🗂️' },
     { title:'Taller de PC', url:'Taller_de_PC.html', emoji:'🔧' }
   ]},
-  { category:"Arduino", color:"#e67e22", bgGif:"fondo_gamer_ardu.gif", games:[
+  { category:"Arduino", color:"#e67e22", bgGif:"fondo_gamer_ardu.webp", games:[
     { title:'Caja Fuerte', url:'caja_fuerte.html', emoji:'🔐' },
     { title:'Tetris', url:'tetris arduino.html', emoji:'🧱' }
   ]}
