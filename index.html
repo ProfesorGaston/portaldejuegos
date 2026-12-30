@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<!-- Seguridad: si entran sin candado (http), pasa a la dirección con candado (https). No borrar. -->
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(location.protocol==="http:"&&/(^|\.)portaldejuegos\.com\.ar$/.test(location.hostname))location.replace("https:"+location.href.slice(5));</script>
 <title>Portal de Juegos | Prof. Gastón</title>
 
 <!-- Datos para Google y para compartir el link (WhatsApp, Facebook, etc.). No borrar. -->
